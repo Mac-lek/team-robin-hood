@@ -1,2 +1,6 @@
 # team-robin-hood
- - Emmanuel Adeyemo
+
+## Team Members
+
+- Wiseman Umanah
+- Emmanuel Adeyemo
