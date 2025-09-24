@@ -2,4 +2,5 @@
 
 ## Team Members
 
-- Wiseman Umanah <wisemanumanah@gmail.com>
+- Wiseman Umanah
+- Emmanuel Adeyemo
