@@ -1,0 +1,106 @@
+'use strict';
+module.exports = (sequelize, DataTypes) => {
+    const Car = sequelize.define('Car', {
+        id: {
+            type: DataTypes.INTEGER,
+            primaryKey: true,
+            autoIncrement: true
+        },
+        make: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        model: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        year: {
+            type: DataTypes.INTEGER,
+            allowNull: false
+        },
+        color: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        licensePlate: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            unique: true
+        },
+        vin: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            unique: true
+        },
+        mileage: {
+            type: DataTypes.INTEGER,    
+            allowNull: false
+        },
+        transmission: {
+            type: DataTypes.ENUM('automatic', 'manual'),
+            allowNull: false
+        },
+        fuelType: {
+            type: DataTypes.ENUM('gasoline', 'diesel', 'electric', 'hybrid', 'other'),
+            allowNull: false
+        },
+        dailyRate: {
+            type: DataTypes.DECIMAL(10, 2),
+            allowNull: false
+        },
+        weeklyRate: {
+            type: DataTypes.DECIMAL(10, 2),
+            allowNull: true
+        },
+        monthlyRate: {
+            type: DataTypes.DECIMAL(10, 2),
+            allowNull: true
+        }, 
+        location: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        photos: {
+            type: DataTypes.ARRAY(DataTypes.STRING), // Array of image URLs
+            allowNull: true
+        },
+        description: {
+            type: DataTypes.TEXT,
+            allowNull: true
+        },
+        carType: {
+            type: DataTypes.ENUM('sedan', 'suv', 'truck', 'coupe', 'convertible', 'van', 'wagon', 'other'),
+            allowNull: false
+        },
+        status: {
+            type: DataTypes.ENUM('available', 'reserved', 'unavailable', 'maintenance'),
+            defaultValue: 'available'
+        },
+    }, {
+        tableName: 'cars',
+        timestamps: true,
+        underscored: true
+    });
+
+    // Associations
+    Car.associate = (models) => {
+        Car.belongsTo(models.User, {
+            foreignKey: 'userId',
+            as: 'user'
+        });
+        Car.hasMany(models.Reservation, {
+            foreignKey: 'carId',
+            as: 'reservations'
+        });
+    //     Car.hasMany(models.Review, {
+    //         foreignKey: 'carId',
+    //         as: 'reviews'
+    //     });
+        Car.hasMany(models.CarAvailability, {
+            foreignKey: 'carId',
+            as: 'availability'
+        });
+    };
+
+    return Car;
+};
