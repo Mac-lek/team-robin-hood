@@ -62,29 +62,29 @@ module.exports = (sequelize, DataTypes) => {
     });
 
     // Associations
-    User.associate = (models) => {
-        // the admin/owner associations
-        User.hasMany(models.Car, { foreignKey: 'owner_id', as: 'ownedCars' });
+    // User.associate = (models) => {
+    //     // the admin/owner associations
+    //     User.hasMany(models.Car, { foreignKey: 'owner_id', as: 'ownedCars' });
 
-        // customer association
-        User.hasMany(models.Reservation, { 
-            foreignKey: 'customer_id', 
-            as: 'customerReservations'
-        });
-        User.hasMany(models.Payment, {
-            foreignKey: 'customer_id',
-            as: 'customerPayments'
-        });
-        User.hasMany(models.Reviews, {
-            foreignKey: 'customer_id',
-            as: 'customerReviews'
-        });
+    //     // customer association
+    //     User.hasMany(models.Reservation, { 
+    //         foreignKey: 'customer_id', 
+    //         as: 'customerReservations'
+    //     });
+    //     User.hasMany(models.Payment, {
+    //         foreignKey: 'customer_id',
+    //         as: 'customerPayments'
+    //     });
+    //     User.hasMany(models.Reviews, {
+    //         foreignKey: 'customer_id',
+    //         as: 'customerReviews'
+    //     });
 
-        // both the owner and customer
-        User.hasMany(models.Notification, {
-            foreignKey: 'user_id',
-            as: 'notifications'
-        });
-    };
+    //     // both the owner and customer
+    //     User.hasMany(models.Notification, {
+    //         foreignKey: 'user_id',
+    //         as: 'notifications'
+    //     });
+    // };
     return User;
 };
