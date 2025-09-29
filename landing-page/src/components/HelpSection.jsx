@@ -9,8 +9,8 @@ const faqs = [
 
 export function HelpSection() {
   return (
-    <div className="flex items-center justify-center min-h-screen px-4">
-      <section className="grid md:grid-cols-2 gap-8 p-8 bg-[#F2F2F2] rounded-[20px] shadow-lg w-full max-w-[1200px]">
+    <div className="max-w-7xl mx-auto min-h-screen">
+      <section className="grid md:grid-cols-2 gap-8 p-8 bg-[#F2F2F2] rounded-[20px] shadow-lg w-full">
         <div className="flex flex-col gap-9 items-center md:items-start">
           <div className="bg-[#E6E6E6] flex flex-col gap-1 px-4 py-5 rounded-[10px] w-full md:w-[338px] text-center md:text-left">
             <h2 className="text-3xl md:text-4xl font-bold">Need Help?</h2>

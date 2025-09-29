@@ -1,4 +1,5 @@
 import { HelpSection } from "./components/HelpSection"
+import { Footer } from "./components/Footer"
 
 
 
@@ -9,6 +10,7 @@ function App() {
 		<div>
 			{/*Drop all section here for constitency */}
 			<HelpSection />
+			<Footer />
 		</div>
     </>
   )
