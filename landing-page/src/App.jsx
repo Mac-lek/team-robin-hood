@@ -14,7 +14,7 @@ function App() {
 		<div>
 			{/*Drop all section here for constitency */}
 			<HeroSection />
-			{/* <HowItWork /> */}
+			<HowItWork />
 			<CarCollection />
 			<HelpSection />
 			<Footer />
