@@ -5,3 +5,11 @@
 	font-family: "Ubuntu", sans-serif;
 }
 
+button {
+	font-weight: bold;
+	padding: 10px 25px;
+	border-radius: 15px;
+	border: none;
+	cursor: pointer;
+	transition: all 0.3s ease;
+}
