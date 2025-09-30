@@ -1,10 +1,15 @@
-import Navbar from "./Component/Navbar"
-import HeroSection from "./Sections/HeroSection"
+
+import Navbar from "./components/Navbar"
+import HeroSection from "./components/HeroSection"
+import { HelpSection } from "./components/HelpSection"
+import { Footer } from "./components/Footer"
+
 
 function App() {
  
   return (
     <>
+
 		{/* <h1 className="text-3xl font-bold underline ubuntu">Team RobinHood Landing Page</h1>
 		<p className="ubuntu">Landing Page Assets</p>
 		<img src="logo.png" alt="Logo" />
@@ -14,6 +19,11 @@ function App() {
 		<img src="col3.png" alt="collection" />
 		<img src="help-car.png" alt="help-car" />
 		<img src="hero.png" alt="hero" /> */}
+
+		
+
+		<div>
+			{/*Drop all section here for constitency */}
 
 		{/* background for the Navbar & Hero together on desktop view */}
 		<div className="hidden lg:block bg-[url('public/hero.png')] bg-cover bg-center h-screen">
@@ -28,6 +38,11 @@ function App() {
 			<HeroSection />
 		</section>
 		</div>
+
+			<HelpSection />
+			<Footer />
+		</div>
+
     </>
   )
 }
