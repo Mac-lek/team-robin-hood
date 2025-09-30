@@ -9,7 +9,7 @@ const HeroSection = () => {
     <h1 className='text-white text-5xl md:text-7xl lg:text-5xl font-bold'>Quick and affordable car rentals</h1>
 
       <div className='flex gap-3 lg:gap-4 items-center'>
-     <a href="#" className='whitespace-nowrap px-4 lg:px-8 py-4 lg:py-2 text-[20px] text-white font-bold bg-[#C9A36A] rounded-xl'>
+     <a href="#" className='whitespace-nowrap px-4 lg:px-8 py-4 lg:py-2 text-[20px] text-white font-bold bg-[#C9A36A] rounded-lg transition-colors duration-300 hover:bg-[#b99757]'>
         Rent a car now
       </a>
 
@@ -80,7 +80,7 @@ const HeroSection = () => {
     </div>
 
     
-    <button className="whitespace-nowrap px-6 py-2 self-end text-[16px] text-white font-bold bg-[#C9A36A] rounded-xl">
+    <button className="whitespace-nowrap px-6 py-2 self-end text-[16px] text-white font-bold bg-[#C9A36A] rounded-lg transition-colors duration-300 hover:bg-[#b99757]">
       Show Cars
     </button>
   </form>

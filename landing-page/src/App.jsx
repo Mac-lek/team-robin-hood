@@ -3,6 +3,8 @@ import Navbar from "./components/Navbar"
 import HeroSection from "./components/HeroSection"
 import { HelpSection } from "./components/HelpSection"
 import { Footer } from "./components/Footer"
+import HowItWork from "./components/HowItWork"
+import CarCollection from "./components/CarCollection"
 
 
 function App() {
@@ -26,7 +28,7 @@ function App() {
 			{/*Drop all section here for constitency */}
 
 		{/* background for the Navbar & Hero together on desktop view */}
-		<div className="hidden lg:block bg-[url('public/hero.png')] bg-cover bg-center h-screen">
+		<div className="hidden lg:block bg-[url('/hero.png')] bg-cover bg-center h-screen">
 		<Navbar />
 		<HeroSection />
 		</div>
@@ -34,11 +36,13 @@ function App() {
 		{/* background for the Hero only on mobile view */}
 		<div className="block lg:hidden">
 		<Navbar />
-		<section className="bg-[url('public/Hero-bg-for-mobile.png')] bg-cover bg-center min-h-[calc(100vh-56px)] mt-0">
+		<section className="bg-[url('/Hero-bg-for-mobile.png')] bg-cover bg-center h-screen mt-0">
 			<HeroSection />
 		</section>
 		</div>
 
+			<HowItWork />
+			<CarCollection />
 			<HelpSection />
 			<Footer />
 		</div>

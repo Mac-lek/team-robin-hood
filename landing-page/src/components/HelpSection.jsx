@@ -3,7 +3,7 @@ import { faqs } from "../data/helpData";
 
 export function HelpSection() {
   return (
-    <div className="max-w-7xl mx-auto min-h-screen my-10">
+    <div id="HelpSection" className="max-w-7xl mx-auto min-h-screen my-10">
       <section className="grid md:grid-cols-2 gap-8 p-8 bg-[#F2F2F2] rounded-[20px] shadow-lg w-full">
         <div className="flex flex-col gap-9 items-center md:items-start">
           <div className="bg-[#E6E6E6] flex flex-col gap-1 px-4 py-5 rounded-[10px] w-full md:w-[338px] text-center md:text-left">
