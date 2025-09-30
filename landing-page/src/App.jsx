@@ -11,8 +11,10 @@ function App() {
  
   return (
     <>
+		<Navbar />
 		<div>
 			{/*Drop all section here for constitency */}
+			
 			<HeroSection />
 			<HowItWork />
 			<CarCollection />
