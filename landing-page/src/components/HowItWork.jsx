@@ -3,7 +3,7 @@ import { FaSearch, FaRegCreditCard, FaRegClock, FaArrowRight } from "react-icons
 export function HowItWork() {
   return (
     <section
-      id="HowItWork"
+      id="services"
       className=" bg-[#F2F2F2] flex items-center px-5 md:px-8 py-8 md:py-12 md:min-h-[100svh]"
     >
       <div

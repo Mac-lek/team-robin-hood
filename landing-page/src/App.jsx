@@ -10,20 +10,17 @@ function App() {
  
   return (
     <>
-		<Header />
-		<div>
-			{/*Drop all section here for constitency */}
-			
-			<div id="hero-wrap" className="relative">
+		<div className="relative flex flex-col justify-between">
+			<div className="min-h-screen flex flex-col justify-between">
+				<Header />
 				<HeroSection />
-				<Overlay />
 			</div>
+			<Overlay />
 			<HowItWork />
 			<CarCollection />
 			<HelpSection />
 			<Footer />
 		</div>
-
     </>
   )
 }

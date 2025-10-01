@@ -53,46 +53,13 @@ function DateTimeField({ label, placeholder = "Sep 25, 12:00pm", value, onChange
 }
 
 export function Overlay() {
-  const [isFixed, setIsFixed] = useState(false);
   const formRef = useRef(null);
-  const [formHeight, setFormHeight] = useState(0);
-  const [pickupAt, setPickupAt] = useState("");
-  const [dropoffAt, setDropoffAt] = useState("");
-  const TOP_OFFSET_PX = 50;
-
-  useEffect(() => {
-    if (!formRef.current) return;
-    const measure = () => setFormHeight(formRef.current?.offsetHeight || 0);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(formRef.current);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, []);
-
-  useEffect(() => {
-    const wrapper = document.getElementById("hero-wrap");
-    if (!wrapper) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setIsFixed(!entry.isIntersecting),
-      { root: null, threshold: 0, rootMargin: `-${TOP_OFFSET_PX}px 0px 0px 0px` }
-    );
-    io.observe(wrapper);
-    return () => io.disconnect();
-  }, []);
-
-  const containerClass = isFixed
-    ? "fixed left-0 right-0 z-40"
-    : "absolute left-0 right-0 bottom-0 translate-y-1/2 z-30";
-  const topOffsetStyle = isFixed ? { top: `${TOP_OFFSET_PX}px` } : undefined;
+  const [pickupAt, setPickupAt] = useState(null);
+  const [dropoffAt, setDropoffAt] = useState(null);
 
   return (
-    <div className={`hidden md:block ${isFixed ? "relative" : "relative h-0"}`}>
-      {isFixed && <div style={{ height: formHeight }} aria-hidden />}
-      <div className={`${containerClass} px-4 md:px-6`} style={topOffsetStyle}>
+    <div className="sticky top-20 z-40">
+      <div className="absolute -translate-y-1/4 translate-x-full">
         <form
           ref={formRef}
           className="mx-auto max-w-7xl rounded-2xl bg-white/95 backdrop-blur px-4 py-4 md:px-6 md:py-5 shadow-xl ring-1 ring-black/5"
