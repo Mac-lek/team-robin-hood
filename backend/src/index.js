@@ -16,6 +16,11 @@ db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
 
+db.sequelize.sync({ alter: true })
+  .then(() => console.log("✅ Models synced with database"))
+  .catch(err => console.error("Sync error:", err));
+
+
 // Start server
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
