@@ -1,11 +1,10 @@
-
-import HeroSection from "./components/HeroSection"
+import {HeroSection} from "./components/HeroSection"
 import { HelpSection } from "./components/HelpSection"
 import { Footer } from "./components/Footer"
-import HowItWork from "./components/HowItWork"
-import CarCollection from "./components/CarCollection"
+import { HowItWork } from "./components/HowItWork"
+import {CarCollection} from "./components/CarCollection"
 import Header from "./components/Header"
-
+import { Overlay } from "./components/Overlay"
 
 function App() {
  
@@ -15,7 +14,10 @@ function App() {
 		<div>
 			{/*Drop all section here for constitency */}
 			
-			<HeroSection />
+			<div id="hero-wrap" className="relative">
+				<HeroSection />
+				<Overlay />
+			</div>
 			<HowItWork />
 			<CarCollection />
 			<HelpSection />

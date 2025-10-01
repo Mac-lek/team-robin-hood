@@ -1,10 +1,10 @@
 import { FaSearch, FaRegCreditCard, FaRegClock, FaArrowRight } from "react-icons/fa";
 
-export default function HowItWork() {
+export function HowItWork() {
   return (
     <section
       id="HowItWork"
-      className="bg-[#F2F2F2] flex items-center px-5 md:px-8 py-8 md:py-12 md:min-h-[100svh]"
+      className=" bg-[#F2F2F2] flex items-center px-5 md:px-8 py-8 md:py-12 md:min-h-[100svh]"
     >
       <div
         className="
@@ -13,7 +13,6 @@ export default function HowItWork() {
           md:justify-center
         "
       >
-        
         <header className="text-center">
           <h2 className="mb-3 md:mb-4 text-3xl md:text-5xl font-bold">
             How It Works – and Why Choose Us

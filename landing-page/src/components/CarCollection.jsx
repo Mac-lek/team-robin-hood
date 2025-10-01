@@ -1,6 +1,6 @@
 import { FaChevronDown } from "react-icons/fa";
 
-export default function CarCollection() {
+export function CarCollection() {
   return (
     <section id="CarCollection" className="bg-[#dddddd] flex items-center px-5 md:px-8 py-8 md:py-12 md:min-h-[100svh]">
       <div className="mx-auto flex flex-col md:justify-center max-w-7xl flex-col gap-10 md:gap-16">
