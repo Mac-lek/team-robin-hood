@@ -6,32 +6,61 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY
 // -------------------- SIGNUP --------------------
 exports.signup = async (req, res) => {
     try {
-        const { firstName, lastName, email, password, phoneNumber, dateOfBirth } = req.body;
+        const {
+            firstName,
+            lastName,
+            email,
+            password,
+            phoneNumber,
+            dateOfBirth,
+            emergencyContact,
+            address,
+            driverLicenseNumber
+        } = req.body;
 
+        // Validate required fields
         if (!firstName || !lastName || !email || !password || !phoneNumber || !dateOfBirth) {
-            return res.status(400).json({ error: 'All fields are required' });
+            return res.status(400).json({ error: 'All required fields must be provided' });
         }
 
+        // Check if email already exists locally
+        const existingUser = await User.findOne({ where: { email } });
+        if (existingUser) {
+            return res.status(400).json({ error: 'Email already in use' });
+        }
+
+        // Create user in Supabase
         const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) return res.status(400).json({ error: error.message });
 
         const supabaseUser = data.user;
 
+        // Create user in local DB
         const localUser = await User.create({
             supabaseId: supabaseUser.id,
             firstName,
             lastName,
             email,
             phoneNumber,
-            dateOfBirth
+            dateOfBirth,
+            emergencyContact: emergencyContact || null,
+            address: address || null,
+            driverLicenseNumber: driverLicenseNumber || null
         });
 
         res.status(201).json({ supabaseUser, localUser });
     } catch (error) {
         console.error('Signup Error:', error);
-        res.status(500).json({ error: error.message });
+
+        // Handle unique constraint errors gracefully
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(400).json({ error: 'A user with that unique field already exists' });
+        }
+
+        res.status(500).json({ error: 'Internal server error' });
     }
 };
+
 
 // -------------------- LOGIN --------------------
 exports.login = async (req, res) => {

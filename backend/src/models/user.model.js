@@ -59,7 +59,7 @@ module.exports = (sequelize, DataTypes) => {
         },
         emergencyContact: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
             field: 'emergency_contact'
         },
         accountType: {
