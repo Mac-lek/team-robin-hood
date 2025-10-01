@@ -1,22 +1,14 @@
 const { createClient } = require('@supabase/supabase-js');
 const { User } = require("../../models");
 
-// Supabase client
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
-
-// Helper: extract token from cookie or Authorization header
-function getAccessToken(req) {
-    return req.cookies?.supabase_access_token || req.headers.authorization?.split(' ')[1];
-}
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
 // -------------------- SIGNUP --------------------
 exports.signup = async (req, res) => {
     try {
-        const { firstName, lastName, email, password, phoneNumber, dateOfBirth, driverLicenseNumber, address, emergencyContact } = req.body;
+        const { firstName, lastName, email, password, phoneNumber, dateOfBirth } = req.body;
 
-        if (!firstName || !lastName || !email || !password || !phoneNumber || !dateOfBirth || !driverLicenseNumber || !address || !emergencyContact) {
+        if (!firstName || !lastName || !email || !password || !phoneNumber || !dateOfBirth) {
             return res.status(400).json({ error: 'All fields are required' });
         }
 
@@ -31,10 +23,7 @@ exports.signup = async (req, res) => {
             lastName,
             email,
             phoneNumber,
-            dateOfBirth,
-            driverLicenseNumber,
-            address,
-            emergencyContact
+            dateOfBirth
         });
 
         res.status(201).json({ supabaseUser, localUser });
@@ -79,67 +68,6 @@ exports.logout = async (req, res) => {
     }
 };
 
-// -------------------- GET PROFILE --------------------
-exports.getProfile = async (req, res) => {
-    try {
-        const token = getAccessToken(req);
-        if (!token) return res.status(401).json({ error: 'Missing auth token' });
-
-        const { data, error } = await supabase.auth.getUser(token);
-        if (error) return res.status(401).json({ error: error.message });
-
-        const supabaseUser = data.user;
-        let localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
-
-        if (!localUser) {
-            localUser = await User.create({
-                supabaseId: supabaseUser.id,
-                email: supabaseUser.email,
-                firstName: 'Pending',
-                lastName: 'Pending',
-                phoneNumber: 'Pending',
-                emergencyContact: 'Pending'
-            });
-        }
-
-        res.status(200).json({ user: localUser });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
-
-// -------------------- UPDATE PROFILE --------------------
-exports.updateProfile = async (req, res) => {
-    try {
-        const token = getAccessToken(req);
-        if (!token) return res.status(401).json({ error: 'Missing auth token' });
-
-        const { data: userData, error: userError } = await supabase.auth.getUser(token);
-        if (userError) return res.status(401).json({ error: userError.message });
-
-        const supabaseUser = userData.user;
-
-        const { firstName, lastName, phoneNumber, dateOfBirth, driverLicenseNumber, address, emergencyContact } = req.body;
-
-        let localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
-        if (!localUser) return res.status(404).json({ error: 'User not found' });
-
-        const updatedUser = await localUser.update({
-            firstName: firstName || localUser.firstName,
-            lastName: lastName || localUser.lastName,
-            phoneNumber: phoneNumber || localUser.phoneNumber,
-            dateOfBirth: dateOfBirth || localUser.dateOfBirth,
-            driverLicenseNumber: driverLicenseNumber || localUser.driverLicenseNumber,
-            address: address || localUser.address,
-            emergencyContact: emergencyContact || localUser.emergencyContact
-        });
-
-        res.status(200).json({ message: 'Profile updated successfully', user: updatedUser });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-};
-
 // -------------------- FORGOT PASSWORD --------------------
 exports.forgotPassword = async (req, res) => {
     try {
@@ -172,12 +100,6 @@ exports.resetPassword = async (req, res) => {
 
         const { data, error } = await supabaseWithAuth.auth.updateUser({ password });
         if (error) return res.status(400).json({ error: error.message });
-
-        const localUser = await User.findOne({ where: { supabaseId: data.user.id } });
-        if (localUser) {
-            // Optionally update hashed password locally
-            // await localUser.update({ password: hashedPassword });
-        }
 
         res.status(200).json({ message: 'Password reset successfully', user: data.user });
     } catch (error) {

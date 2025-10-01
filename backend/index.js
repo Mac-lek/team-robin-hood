@@ -1,41 +1,43 @@
+// backend/index.js
 const express = require('express');
 const bodyParser = require('body-parser');
 const dotenv = require("dotenv");
 const cookieParser = require('cookie-parser');
-const morgan = require('morgan');  // 👈 add this
+const morgan = require('morgan'); // logging middleware
+
 dotenv.config();
 
-// Import models/index.js (Sequelize instance + models)
+// Import models (Sequelize instance + models)
 const db = require('./src/models');
 
 // Import routes
-const authRoutes = require('./src/modules/auth/auth.route');
+const authRouter = require('./src/modules/auth/auth.route');
+const userRouter = require('./src/modules/user/user.route');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Middleware
-app.use(morgan('dev')); // 👈 add this before routes
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(cookieParser());
+// ------------------ MIDDLEWARE ------------------
+app.use(morgan('dev')); // logs HTTP requests
+app.use(bodyParser.json()); // parse JSON bodies
+app.use(bodyParser.urlencoded({ extended: true })); // parse URL-encoded bodies
+app.use(cookieParser()); // parse cookies
 
-//database connection
+// ------------------ DATABASE ------------------
 db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
-  .catch(err => console.log('Error in connecting database: ' + err));
+  .catch(err => console.log('Error connecting database: ' + err));
 
-// Use routes
-app.use('/api/auth', authRoutes);
+// ------------------ ROUTES ------------------
+app.use('/api/auth', authRouter);
+app.use('/api/user', userRouter);
 
-// Health check route
+// Health check
 app.get('/health', (req, res) => {
   res.status(200).send('OK');
 });
 
-// Start server
+// ------------------ SERVER ------------------
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
-
-module.exports = app;
