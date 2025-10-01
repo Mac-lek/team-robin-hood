@@ -47,6 +47,23 @@ This guide explains how to set up the project, follow coding standards, and subm
    ```bash
    cp .env.example .env
    # Edit .env with your configuration
+
+      # Server
+      PORT=4000
+
+      # Database (development)
+      DB_USER=postgres
+      DB_PASS=your_password_here
+      DB_NAME=mydb_dev
+      DB_HOST=127.0.0.1
+      DB_DIALECT=postgres
+
+      # Database (test)
+      DB_NAME_TEST=mydb_test
+
+      # Production (Heroku/Render)
+      # DATABASE_URL=postgres://username:password@host:5432/dbname
+
    ```
 
 4. **Start the development server**
