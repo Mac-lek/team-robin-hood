@@ -1,3 +1,4 @@
+// Data Transfer Object for Updating Car
 class UpdateCarDto {
   constructor({ color, mileage, status, location, description }) {
     this.color = color;

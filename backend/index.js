@@ -24,10 +24,6 @@ db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
 
-db.sequelize.sync({ alter: true })
-  .then(() => console.log("Models synced with database"))
-  .catch(err => console.error("Sync error:", err));
-
 // Use routes
 app.use('/api/auth', authRoutes);
 app.use("/api/cars", carRoutes);

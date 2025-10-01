@@ -1,3 +1,4 @@
+// Data Transfer Object for Viewing Car
 class CarResponseDto {
   constructor(car) {
     this.id = car.id;

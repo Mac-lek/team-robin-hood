@@ -3,7 +3,7 @@ const carService = require("./car.service");
 const CreateCarDto = require("./dto/create-car.dto");
 const UpdateCarDto = require("./dto/update-car.dto");
 
-
+//create a new car
 exports.createCar = async (req, res) => {
   try {
     const dto = new CreateCarDto(req.body);
@@ -14,7 +14,7 @@ exports.createCar = async (req, res) => {
   }
 };
 
-
+//get all cars
 exports.getAllCars = async (req, res) => {
   try {
     const cars = await carService.getAllCars();
@@ -24,7 +24,7 @@ exports.getAllCars = async (req, res) => {
   }
 };
 
-
+//get car by id
 exports.getCarById = async (req, res) => {
   try {
     const car = await carService.getCarById(req.params.id);
@@ -35,6 +35,7 @@ exports.getCarById = async (req, res) => {
   }
 };
 
+//update existing cars
 exports.updateCar = async (req, res) => {
   try {
     const dto = new UpdateCarDto(req.body);
@@ -46,7 +47,7 @@ exports.updateCar = async (req, res) => {
   }
 };
 
-
+// delete car by id
 exports.deleteCar = async (req, res) => {
   try {
     const car = await carService.deleteCar(req.params.id);
