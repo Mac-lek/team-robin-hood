@@ -10,8 +10,8 @@ function App() {
  
   return (
     <>
-		<div className="relative flex flex-col justify-between">
-			<div className="min-h-screen flex flex-col justify-between">
+		<div className="relative flex flex-col">
+			<div className="min-h-screen flex flex-col">
 				<Header />
 				<HeroSection />
 			</div>

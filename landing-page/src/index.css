@@ -16,3 +16,10 @@ button {
 	cursor: pointer;
 	transition: all 0.3s ease;
 }
+
+.container {
+	display: flex;
+	max-width: 90%;
+	margin: auto;
+	height: 100vh;
+}

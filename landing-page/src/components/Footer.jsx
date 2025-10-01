@@ -60,9 +60,9 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="m-h-screen py-5">
+    <footer>
       <div className="bg-[#C5C5C5] text-[#3A3A3A]">
-        <div className="mx-auto max-w-7xl py-15">
+        <div className="mx-auto max-w-[90%] py-15">
           {/* Desktop grid */}
           <div className="hidden grid-cols-4 gap-10 md:grid">
             <Section title="Company" items={company} />
@@ -81,7 +81,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-7xl py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-[90%] py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="text-sm text-[#3A3A3A] text-center md:text-left">
           &copy; {year} C Car Connect Lagos ·{" "}
           <a href="#" className="hover:underline">

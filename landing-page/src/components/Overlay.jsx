@@ -58,11 +58,11 @@ export function Overlay() {
   const [dropoffAt, setDropoffAt] = useState(null);
 
   return (
-    <div className="sticky top-20 z-40">
-      <div className="absolute -translate-y-1/4 translate-x-full">
+    <div className="hidden lg:block sticky top-20 z-40">
+      <div className="absolute -translate-y-1/4 left-0 right-0">
         <form
           ref={formRef}
-          className="mx-auto max-w-7xl rounded-2xl bg-white/95 backdrop-blur px-4 py-4 md:px-6 md:py-5 shadow-xl ring-1 ring-black/5"
+          className="mx-auto max-w-[90%] w-full rounded-2xl bg-white/95 backdrop-blur px-4 py-4 md:px-6 md:py-5 shadow-xl ring-1 ring-black/5"
           onSubmit={(e) => e.preventDefault()}
         >
           <div className="grid md:grid-cols-5 gap-3">
