@@ -16,6 +16,7 @@ db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
 
+
 // Start server
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);

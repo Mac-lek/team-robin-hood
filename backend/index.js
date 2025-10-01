@@ -9,6 +9,7 @@ const db = require('./src/models');
 
 // Import routes
 const authRoutes = require('./src/modules/auth/auth.route');
+const carRoutes = require('./src/modules/car/car.route');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -23,9 +24,10 @@ db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
 
-
 // Use routes
 app.use('/api/auth', authRoutes);
+app.use("/api/cars", carRoutes);
+
 
 // Health check route
 app.get('/health', (req, res) => {
