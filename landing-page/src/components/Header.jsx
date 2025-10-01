@@ -6,7 +6,7 @@ const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <nav className='absolute z-10 left-0 right-0 flex justify-between px-6 md:px-0 py-3 md:py-10 max-w-7xl mx-auto '>
+    <nav className='lg:bg-transparent bg-white absolute z-10 left-0 right-0 flex justify-between px-6 py-3 md:py-10 max-w-7xl mx-auto '>
       <img src="logo1.png" alt="Logo" className='h-8 w-auto md:10' />
 
       <div>
