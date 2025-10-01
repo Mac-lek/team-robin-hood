@@ -4,7 +4,7 @@ export default function HeroSection() {
       <div className="z-3 max-w-7xl w-full mx-auto"> 
         <div className="flex flex-col gap-5 max-w-[550px]"> 
           <h1 className="text-5xl font-bold">Quick and affordable car rentals</h1> 
-          <div className="hidden md:flex gap-2 items-center"> 
+          <div className="flex flex-col gap-2 md:flex-row md:items-center"> 
             <button className="bg-[#C9A36A]"> Rent a car now </button> 
             <p className="font-bold">Not ready to sign up? Book as guest</p> 
           </div> 
