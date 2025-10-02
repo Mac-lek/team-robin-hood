@@ -1,9 +1,11 @@
 import Header from "./components/Header"
+import HeroSection from "./CarReservation/HeroSection"
 import { Footer } from "./components/Footer"
 import BrowseCars from "./pages/BrowseCars"
 import CarReservation from "./pages/CarReservation"
 import Signup from "./pages/Signup"
 import { Routes, Route, Navigate } from "react-router-dom"
+
 
 /**
  * Every Image used in the project is stored in the public folder
@@ -25,6 +27,7 @@ function App() {
 				<Route default element={<Navigate to="/cars" />} />
 				<Route path="/cars" element={<BrowseCars />} />
 				<Route path="/rent" element={<CarReservation />} />
+				
 				<Route path="/signup" element={<Signup />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
