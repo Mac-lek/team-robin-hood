@@ -7,7 +7,7 @@ import { company, makes, categories, serving } from "../data/footerData";
 function Section({ title, items, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="w-[95%] mx-auto">
+    <div>
       {/* Mobile header */}
       <button
         onClick={() => setOpen((v) => !v)}
@@ -61,24 +61,24 @@ export function Footer() {
 
   return (
     <footer>
-      <div className="bg-[#C5C5C5] text-[#3A3A3A]">
-        <div className="mx-auto max-w-[90%] py-15">
-          {/* Desktop grid */}
-          <div className="hidden grid-cols-4 gap-10 md:grid">
-            <Section title="Company" items={company} />
-            <Section title="Makes" items={makes} />
-            <Section title="Categories" items={categories} />
-            <Section title="Serving" items={serving} />
-          </div>
+		<div className="bg-[#C5C5C5] text-[#3A3A3A]">
+			<div className="max-w-[90%] mx-auto py-15">
+			{/* Desktop grid */}
+				<div className="hidden md:flex justify-between">
+					<Section title="Company" items={company} />
+					<Section title="Makes" items={makes} />
+					<Section title="Categories" items={categories} />
+					<Section title="Serving" items={serving} />
+				</div>
 
-          {/* Mobile accordions */}
-          <div className="md:hidden">
-            <Section title="Company" items={company} />
-            <Section title="Makes" items={makes} />
-            <Section title="Categories" items={categories} />
-            <Section title="Serving" items={serving} />
-          </div>
-        </div>
+			{/* Mobile accordions */}
+				<div className="md:hidden">
+					<Section title="Company" items={company} />
+					<Section title="Makes" items={makes} />
+					<Section title="Categories" items={categories} />
+					<Section title="Serving" items={serving} />
+				</div>
+			</div>
       </div>
 
       <div className="mx-auto flex max-w-[90%] py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">

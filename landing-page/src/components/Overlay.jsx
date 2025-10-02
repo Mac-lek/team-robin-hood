@@ -62,10 +62,10 @@ export function Overlay() {
       <div className="absolute -top-5 left-0 right-0">
         <form
           ref={formRef}
-          className="w-full rounded-2xl bg-white/95 backdrop-blur px-4 py-4 md:px-6 md:py-5 shadow-xl ring-1 ring-black/5"
+          className="w-full rounded-2xl bg-white py-4 md:py-5 shadow-xl ring-1 ring-black/5"
           onSubmit={(e) => e.preventDefault()}
         >
-          <div className="grid md:grid-cols-5 gap-3">
+          <div className="max-w-[90%] mx-auto grid md:grid-cols-5 gap-3">
             <div className="flex flex-col gap-5">
               <label className="text-sm font-semibold text-gray-700">Pick Up Address</label>
               <div className="relative">
@@ -114,7 +114,7 @@ export function Overlay() {
             <div className="flex items-end">
               <button
                 type="submit"
-                className="w-full whitespace-nowrap rounded-lg bg-[#C9A36A] px-6 py-2 font-bold text-white transition-colors hover:bg-[#b99757]"
+                className="w-full rounded-lg whitespace-nowrap bg-[#C9A36A] text-white hover:bg-[#b99757]"
               >
                 Show Cars
               </button>
