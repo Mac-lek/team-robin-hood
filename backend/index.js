@@ -7,7 +7,12 @@ const morgan = require('morgan'); // logging middleware
 
 dotenv.config();
 
+
+// Import RabbitMQ connection
+const { connectRabbitMQ } = require('./src/utils/rabbitmq');
+
 // Import models (Sequelize instance + models)
+
 const db = require('./src/models');
 
 // Import routes
@@ -27,7 +32,18 @@ app.use(cookieParser()); // parse cookies
 // ------------------ DATABASE ------------------
 db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
-  .catch(err => console.log('Error connecting database: ' + err));
+  .catch(err => console.log('Error in connecting database: ' + err));
+
+// RabbitMQ connection
+connectRabbitMQ()
+    .then(() => {
+        console.log("RabbitMQ connection established.");
+
+    })
+    .catch((error) => {
+        console.error("Application failed to start due to connection error:", error);
+        process.exit(1); // Exit the process if the connection fails
+    });
 
 // ------------------ ROUTES ------------------
 app.use('/api/auth', authRouter);
