@@ -2,12 +2,26 @@ const CarMapper = require("./car.mapper");
 const carService = require("./car.service");
 const CreateCarDto = require("./dto/create-car.dto");
 const UpdateCarDto = require("./dto/update-car.dto");
+const { publishNotification, buildNotification } = require("../../services/notificationPublisher");
 
 //create a new car
 exports.createCar = async (req, res) => {
   try {
     const dto = new CreateCarDto(req.body);
     const car = await carService.createCar(dto);
+    // fire-and-forget example notification publish (does not affect response)
+    try {
+      const notification = buildNotification({
+        type: "new_reservation",
+        title: "New car created",
+        message: `Car ${car?.id || ''} created successfully`,
+        sent_via: "email",
+        to: req.user?.email || process.env.NOTIFICATION_FALLBACK_EMAIL
+      });
+      publishNotification(notification);
+    } catch (e) {
+      // swallow publish errors to avoid impacting API response
+    }
     res.status(201).json(CarMapper.toResponse(car));
   } catch (error) {
     res.status(400).json({ error: error.message });

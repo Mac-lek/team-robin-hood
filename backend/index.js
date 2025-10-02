@@ -10,13 +10,14 @@ dotenv.config();
 
 // Import RabbitMQ connection
 const { connectRabbitMQ } = require('./src/utils/rabbitmq');
+const { startNotificationConsumer } = require('./src/services/notificationConsumer');
 
 // Import models (Sequelize instance + models)
 
 const db = require('./src/models');
 
 // Import routes
-const userRouter = require('./src/modules/user/user.route');
+const userRoutes = require('./src/modules/user/user.route');
 const authRoutes = require('./src/modules/auth/auth.route');
 const carRoutes = require('./src/modules/car/car.route');
 
@@ -38,6 +39,8 @@ db.sequelize.authenticate()
 connectRabbitMQ()
     .then(() => {
         console.log("RabbitMQ connection established.");
+        // Start notification consumer
+        startNotificationConsumer();
 
     })
     .catch((error) => {
@@ -46,8 +49,8 @@ connectRabbitMQ()
     });
 
 // ------------------ ROUTES ------------------
-app.use('/api/auth', authRouter);
-app.use('/api/user', userRouter);
+app.use('/api/auth', authRoutes);
+app.use('/api/user', userRoutes);
 app.use("/api/cars", carRoutes);
 
 // Health check
