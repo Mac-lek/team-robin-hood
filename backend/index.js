@@ -11,8 +11,9 @@ dotenv.config();
 const db = require('./src/models');
 
 // Import routes
-const authRouter = require('./src/modules/auth/auth.route');
 const userRouter = require('./src/modules/user/user.route');
+const authRoutes = require('./src/modules/auth/auth.route');
+const carRoutes = require('./src/modules/car/car.route');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -31,6 +32,7 @@ db.sequelize.authenticate()
 // ------------------ ROUTES ------------------
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);
+app.use("/api/cars", carRoutes);
 
 // Health check
 app.get('/health', (req, res) => {
