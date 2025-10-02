@@ -1,5 +1,5 @@
 import HeroSection from "../CarReservation/HeroSection";
-import Overlay from "../component/Overlay"
+import { Overlay } from "../components/Overlay"
 
 export default function CarReservation() {
 	return (
