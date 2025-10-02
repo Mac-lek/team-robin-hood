@@ -1,55 +1,136 @@
 const { createClient } = require('@supabase/supabase-js');
-const User = require("../../models/uer.model");
+const { User } = require("../../models");
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
-const supabase = createClient(supabaseUrl, supabaseKey);
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
+// -------------------- SIGNUP --------------------
 exports.signup = async (req, res) => {
-    try{
-    const { email, password } = req.body;
-        const { data, error } = await supabase.auth.signUp({
+    try {
+        const {
+            firstName,
+            lastName,
             email,
-            password
-        });
-        if (error) {
-            return res.status(400).json({ error: error.message });
-        }
-        res.status(201).json({ user: data.user });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
-}
+            password,
+            phoneNumber,
+            dateOfBirth,
+            emergencyContact,
+            address,
+            driverLicenseNumber
+        } = req.body;
 
+        // Validate required fields
+        if (!firstName || !lastName || !email || !password || !phoneNumber || !dateOfBirth) {
+            return res.status(400).json({ error: 'All required fields must be provided' });
+        }
+
+        // Check if email already exists locally
+        const existingUser = await User.findOne({ where: { email } });
+        if (existingUser) {
+            return res.status(400).json({ error: 'Email already in use' });
+        }
+
+        // Create user in Supabase
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) return res.status(400).json({ error: error.message });
+
+        const supabaseUser = data.user;
+
+        // Create user in local DB
+        const localUser = await User.create({
+            supabaseId: supabaseUser.id,
+            firstName,
+            lastName,
+            email,
+            phoneNumber,
+            dateOfBirth,
+            emergencyContact: emergencyContact || null,
+            address: address || null,
+            driverLicenseNumber: driverLicenseNumber || null
+        });
+
+        res.status(201).json({ supabaseUser, localUser });
+    } catch (error) {
+        console.error('Signup Error:', error);
+
+        // Handle unique constraint errors gracefully
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            return res.status(400).json({ error: 'A user with that unique field already exists' });
+        }
+
+        res.status(500).json({ error: 'Internal server error' });
+    }
+};
+
+
+// -------------------- LOGIN --------------------
 exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email,
-            password
-        });
-        if (error) {
-            return res.status(401).json({ error: error.message });
-        }
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) return res.status(401).json({ error: error.message });
+
         res.cookie('supabase_access_token', data.session.access_token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production', // Use secure cookies in production
+            secure: process.env.NODE_ENV === 'production',
             maxAge: data.session.expires_in * 1000,
         });
-        res.status(200).json({ message: 'Logged in successfully!' });
+
+        const supabaseUser = data.user;
+        const localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
+
+        res.status(200).json({ message: 'Logged in successfully!', supabaseUser, localUser });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
 
+// -------------------- LOGOUT --------------------
 exports.logout = async (req, res) => {
     try {
         const { error } = await supabase.auth.signOut();
-        if (error) {
-            return res.status(400).json({ error: error.message });
-        }
+        if (error) return res.status(400).json({ error: error.message });
+
         res.clearCookie('supabase_access_token');
         res.status(200).json({ message: 'Logged out successfully!' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// -------------------- FORGOT PASSWORD --------------------
+exports.forgotPassword = async (req, res) => {
+    try {
+        const { email } = req.body;
+        if (!email) return res.status(400).json({ error: 'Email is required' });
+
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: `${process.env.CLIENT_URL}/reset-password`
+        });
+
+        if (error) return res.status(400).json({ error: error.message });
+
+        res.status(200).json({ message: 'Password reset email sent successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+// -------------------- RESET PASSWORD --------------------
+exports.resetPassword = async (req, res) => {
+    try {
+        const { password, access_token } = req.body;
+        if (!password || !access_token) {
+            return res.status(400).json({ error: 'Password and access token are required' });
+        }
+
+        const supabaseWithAuth = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY, {
+            global: { headers: { Authorization: `Bearer ${access_token}` } }
+        });
+
+        const { data, error } = await supabaseWithAuth.auth.updateUser({ password });
+        if (error) return res.status(400).json({ error: error.message });
+
+        res.status(200).json({ message: 'Password reset successfully', user: data.user });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
