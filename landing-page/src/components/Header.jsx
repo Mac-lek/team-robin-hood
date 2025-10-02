@@ -6,8 +6,8 @@ const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-	<header className='py-3 lg:pb-[100px] lg:pt-[50px]'>
-		<nav className='lg:bg-transparent bg-white items-center  flex justify-between px-6 lg:px-0 max-w-[90%] mx-auto '>
+	<header className='fixed inset-x-0 top-0 z-30 bg-white h-20 lg:h-28 flex items-center justify-between'>
+		<nav className='lg:bg-transparent bg-white items-center  flex justify-between px-6 lg:px-0 w-full max-w-[90%] mx-auto '>
 		<img src="logo1.png" alt="Logo" className='h-8 w-auto md:10' />
 
 		<div>
@@ -35,6 +35,15 @@ const Header = () => {
 		<div onClick={() => setIsOpen(!isOpen)}className='lg:hidden flex items-center text-[25px] cursor-pointer text-[#344f1f]'>
 			{isOpen ? <FaTimes /> : <FaBars />}
 		</div>
+
+		{/* Click-away backdrop for mobile menu */}
+		{isOpen && (
+			<div
+				className='fixed inset-0 z-40 lg:hidden'
+				onClick={() => setIsOpen(false)}
+				aria-hidden='true'
+			/>
+		)}
 
 		{isOpen && (
 			<ul className='absolute top-14 left-0 w-full bg-white shadow-md flex flex-col

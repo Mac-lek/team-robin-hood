@@ -1,20 +1,21 @@
-import { FaChevronDown } from "react-icons/fa";
+import { FaChevronDown, FaChevronRight } from "react-icons/fa";
 
 export function CarCollection() {
   return (
-    <section id="collections" className="bg-[#dddddd] pt-20">
-		<div className="container gap-16 flex-col justify-start items-start">
+    <section id="collections" className="bg-[#dddddd] py-20">
+		<div className="max-w-[90%] flex mx-auto lg:container gap-16 flex-col justify-start items-start">
 			<div className="flex items-center w-full justify-between">
-				<h2 className="text-4xl font-bold">
-					Our Car Collections
+				<div className="flex items-center justify-between w-full">
+					<h2 className="text-3xl lg:text-4xl font-bold">
+						Our Car Collections	
+					</h2>
 					<FaChevronDown className="ml-3 mt-1 text-[17px] text-gray-600 md:hidden" />
-				</h2>
-				<div>
+
 					<a
 						href="#"
-						className="hidden items-center text-[15px] font-medium text-[#317764] md:flex"
+						className="hidden items-center text-[15px] font-medium text-[#317764] lg:flex"
 					>
-						See All Collection <span className="ml-2">&gt;</span>
+						See All Collection <span className="ml-2"><FaChevronRight /></span>
 					</a>
 				</div>
 				

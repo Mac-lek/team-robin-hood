@@ -11,10 +11,10 @@ function App() {
   return (
     <>
 		<div className="relative flex flex-col">
-			<div className="min-h-screen flex flex-col">
-				<Header />
-				<HeroSection />
-			</div>
+			<Header />
+			{/* Spacer for fixed header height */}
+			<div className="h-20 lg:h-28" aria-hidden="true" />
+			<HeroSection />
 			<Overlay />
 			<HowItWork />
 			<CarCollection />

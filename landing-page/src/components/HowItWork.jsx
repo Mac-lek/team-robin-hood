@@ -4,11 +4,11 @@ export function HowItWork() {
   return (
     <section
       id="services"
-      className=" bg-[#F2F2F2]"
+      className=" bg-[#F2F2F2] py-10"
     >
       <div
         className="
-          container items-center justify-center"
+          max-w-[90%] mx-auto min-h-[100svh] flex items-center justify-center"
       >
 		<div 
 			className="
@@ -29,7 +29,7 @@ export function HowItWork() {
 				relative
 				grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3
 				gap-6 md:gap-8
-				items-start md:items-center
+				place-items-center
 			"
 			>
 			<div className="flex flex-col justify-center md:items-center">

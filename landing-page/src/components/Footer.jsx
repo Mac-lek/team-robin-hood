@@ -21,7 +21,7 @@ function Section({ title, items, defaultOpen = false }) {
       </button>
 
       {/* Mobile body */}
-      <div className={`md:hidden ${open ? "block" : "hidden"} pb-4`}>
+      <div className={`md:hidden ${open ? "block" : "hidden"} pb-4 pl-10`}>
         <ul className="space-y-3">
           {items.map((it) => (
             <li key={it.label}>
