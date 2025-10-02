@@ -7,7 +7,7 @@ import { company, makes, categories, serving } from "../data/footerData";
 function Section({ title, items, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="w-[95%] mx-auto">
+    <div>
       {/* Mobile header */}
       <button
         onClick={() => setOpen((v) => !v)}
@@ -21,7 +21,7 @@ function Section({ title, items, defaultOpen = false }) {
       </button>
 
       {/* Mobile body */}
-      <div className={`md:hidden ${open ? "block" : "hidden"} pb-4`}>
+      <div className={`md:hidden ${open ? "block" : "hidden"} pb-4 pl-10`}>
         <ul className="space-y-3">
           {items.map((it) => (
             <li key={it.label}>
@@ -60,28 +60,28 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="m-h-screen py-5">
-      <div className="bg-[#C5C5C5] text-[#3A3A3A]">
-        <div className="mx-auto max-w-7xl py-15">
-          {/* Desktop grid */}
-          <div className="hidden grid-cols-4 gap-10 md:grid">
-            <Section title="Company" items={company} />
-            <Section title="Makes" items={makes} />
-            <Section title="Categories" items={categories} />
-            <Section title="Serving" items={serving} />
-          </div>
+    <footer>
+		<div className="bg-[#C5C5C5] text-[#3A3A3A]">
+			<div className="max-w-[90%] mx-auto py-15">
+			{/* Desktop grid */}
+				<div className="hidden md:flex justify-between">
+					<Section title="Company" items={company} />
+					<Section title="Makes" items={makes} />
+					<Section title="Categories" items={categories} />
+					<Section title="Serving" items={serving} />
+				</div>
 
-          {/* Mobile accordions */}
-          <div className="md:hidden">
-            <Section title="Company" items={company} />
-            <Section title="Makes" items={makes} />
-            <Section title="Categories" items={categories} />
-            <Section title="Serving" items={serving} />
-          </div>
-        </div>
+			{/* Mobile accordions */}
+				<div className="md:hidden">
+					<Section title="Company" items={company} />
+					<Section title="Makes" items={makes} />
+					<Section title="Categories" items={categories} />
+					<Section title="Serving" items={serving} />
+				</div>
+			</div>
       </div>
 
-      <div className="mx-auto flex max-w-7xl py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-[90%] py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="text-sm text-[#3A3A3A] text-center md:text-left">
           &copy; {year} C Car Connect Lagos ·{" "}
           <a href="#" className="hover:underline">
