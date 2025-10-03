@@ -1,12 +1,14 @@
 import HeroSection from "../CarReservation/HeroSection";
-import { Overlay } from "../components/Overlay"
+import InputField from "../CarReservation/InputField";
+
 
 export default function CarReservation() {
+	
+
 	return (
 		<>
 		<HeroSection />
-		<Overlay />
-		
+		<InputField />
 		</>
 	);
 };

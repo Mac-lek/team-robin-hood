@@ -58,11 +58,11 @@ export function Overlay() {
   const [dropoffAt, setDropoffAt] = useState(null);
 
   return (
-    <div className="hidden lg:block sticky top-20 z-40">
+    <div className=" ">
       <div className="absolute -translate-y-1/4 left-0 right-0">
         <form
           ref={formRef}
-          className="mx-auto max-w-[90%] w-full rounded-2xl bg-white/95 backdrop-blur px-4 py-4 md:px-6 md:py-5 shadow-xl ring-1 ring-black/5"
+          className="mx-auto max-w-[80%] md:max-w-[90%] w-full rounded-2xl md:bg-[#e8e8e8] md:backdrop-blur px-4 py-4 md:px-6 md:py-5 md:shadow-xl md:ring-1 md:ring-black/5"
           onSubmit={(e) => e.preventDefault()}
         >
           <div className="grid md:grid-cols-5 gap-3">
@@ -111,7 +111,7 @@ export function Overlay() {
               min={pickupAt || undefined}
             />
 
-            <div className="flex items-end">
+            <div className="hidden  md:flex items-end">
               <button
                 type="submit"
                 className="w-full whitespace-nowrap rounded-lg bg-[#C9A36A] px-6 py-2 font-bold text-white transition-colors hover:bg-[#b99757]"
