@@ -24,13 +24,15 @@ function App() {
 								<Route default element={<Navigate to="/dashboard" />} />
 								<Route path="/" element={<Navigate to="/dashboard" />} />
 								<Route path="/dashboard" element={<Dashboard />} />
-								<Route path="/reservation" element={<Reservation />} />
-								<Route path="/fleet" element={<Fleet />} />
-								<Route path="/payment" element={<Payment />} />
-								<Route path="/report" element={<Report />} />
+								<Route path="/reservations" element={<Reservation />} />
+								<Route path="/fleets" element={<Fleet />} />
+								<Route path="/payments" element={<Payment />} />
+								<Route path="/reports" element={<Report />} />
 								{/* <Route path="/settings" element={<Settings />} />
 								<Route path="/help" element={<Help />} />
 								<Route path="/logout" element={<Logout />} /> */}
+								{/* <Route path="/login" element={<Login />} /> */}
+								<Route path="/*" element={<Navigate to="/dashboard" />} /> {/* catch all, Should be updated with 404 page */}
 							</Routes>
 						</main>
 					</div>

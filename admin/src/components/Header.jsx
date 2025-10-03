@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { FiMenu, FiBell, FiSearch, FiSliders } from "react-icons/fi";
 
 export function Header({
@@ -8,6 +9,20 @@ export function Header({
   onViewReport,
 }) {
   const [q, setQ] = useState("");
+  const location = useLocation();
+  const path = location.pathname.replace(/\/$/, "");
+  const pageTitleMap = {
+    "": "Dashboard",
+    "/": "Dashboard",
+    "/dashboard": "Dashboard",
+    "/fleets": "Fleets",
+    "/reservations": "Reservations",
+    "/payments": "Payments",
+    "/reports": "Reports",
+    "/settings": "Settings",
+    "/help": "Help",
+  };
+  const pageTitle = pageTitleMap[path] || "Dashboard";
 
   return (
     <header className="sticky top-0 z-40 w-full shadow-lg bg-white rounded-full">
@@ -68,7 +83,7 @@ export function Header({
 			<FiMenu className="text-xl" />
 			</button>
 
-			<h1 className="text-xl font-bold text-[#0C3B2E]">Dashboard</h1>
+			<h1 className="text-xl font-bold text-[#0C3B2E]">{pageTitle}</h1>
 		</div>
         <div className="flex items-center gap-5">
 			<button
