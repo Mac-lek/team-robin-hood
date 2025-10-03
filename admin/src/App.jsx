@@ -15,7 +15,7 @@ function App() {
 	return (
 		<>
 			<div className='bg-[#F4E9D8] min-h-screen flex flex-col'>
-				<div className='w-full max-w-[90%] mx-auto pt-13 flex-1 flex flex-col min-h-0'>
+				<div className='w-full max-w-[90%] mx-auto pt-8 flex-1 flex flex-col min-h-0'>
 					<Header onOpenSidebar={() => setOpenSidebar(true)} />
 					<div className="flex-1 py-4 flex gap-4 min-h-0 overflow-hidden">
 						<Sidebar openSidebar={openSidebar} onClose={() => setOpenSidebar(false)} />
