@@ -1,5 +1,6 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-body {
-  margin: 0;
+
+.ubuntu {
+	font-family: "Ubuntu", sans-serif;
 }
