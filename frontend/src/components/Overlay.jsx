@@ -62,10 +62,10 @@ export function Overlay() {
       <div className="absolute -translate-y-1/4 left-0 right-0">
         <form
           ref={formRef}
-          className="mx-auto max-w-[80%] md:max-w-[90%] w-full rounded-2xl md:bg-[#e8e8e8] md:backdrop-blur px-4 py-4 md:px-6 md:py-5 md:shadow-xl md:ring-1 md:ring-black/5"
+          className="mx-auto max-w-[80%] md:max-w-[80%] w-full rounded-2xl md:bg-[#e8e8e8] md:backdrop-blur px-4 py-4 md:px-6 md:py-5 md:shadow-xl md:ring-1 md:ring-black/5"
           onSubmit={(e) => e.preventDefault()}
         >
-          <div className="grid md:grid-cols-5 gap-3">
+          <div className="grid md:grid-cols-4 gap-7">
             <div className="flex flex-col gap-5">
               <label className="text-sm font-semibold text-gray-700">Pick Up Address</label>
               <div className="relative">
@@ -111,14 +111,7 @@ export function Overlay() {
               min={pickupAt || undefined}
             />
 
-            <div className="hidden  md:flex items-end">
-              <button
-                type="submit"
-                className="w-full whitespace-nowrap rounded-lg bg-[#C9A36A] px-6 py-2 font-bold text-white transition-colors hover:bg-[#b99757]"
-              >
-                Show Cars
-              </button>
-            </div>
+           
           </div>
         </form>
       </div>
