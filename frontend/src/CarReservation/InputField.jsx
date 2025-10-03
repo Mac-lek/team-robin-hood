@@ -18,9 +18,9 @@ const InputField = () => {
 			<p className="text-sm sm:text-base">Kindly fill in your details</p>
 		</div>
 
-		<div className="flex mb-28 md:mb-14 bg-[#e2dede] font-medium  rounded-sm items-start w-fit px-4 py-1 ml-20 md:ml-40  ">
-			<p className="text-[17px]">When and Where</p>
-		</div>
+	<div className="flex justify-center  items-center mb-28 md:mb-14 bg-[#e2dede] font-medium rounded-sm w-[160px] h-[38px] md:w-[182px] md:h-[43px] p-[10px] mx-auto md:mx-0 md:ml-[10%]">
+  <p className="text-[17px] justify-center items-center">When and Where</p>
+</div>
 
     {showModal &&
     <AutoChoiceModal />
@@ -29,7 +29,7 @@ const InputField = () => {
 		
 
 
-		 <form onSubmit={handleSubmit} className='grid grid-cols-1 md:grid-cols-2 gap-6 mt-120 px-10  md:px-34 md:mt-50'>
+		 <form onSubmit={handleSubmit} className='grid grid-cols-1 md:grid-cols-2 gap-6 mt-120 max-w-[80%] md:max-w-[80%] mx-auto  md:mt-50'>
 
     
        
