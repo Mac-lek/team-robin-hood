@@ -1,1 +1,9 @@
 @import 'tailwindcss';
+
+
+.ubuntu {
+  font-family: 'Ubuntu', sans-serif;
+}
+.roboto {
+  font-family: 'Roboto', sans-serif;
+}
