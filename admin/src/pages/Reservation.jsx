@@ -2,9 +2,9 @@ import data from "../data/Reservation"
 
 const Reservation = () => {
   return ( 
-    <div>
+    <div className="w-full overflow-x-auto">
 
-      <table>
+      <table className="w-full table-auto">
         <thead className=" text-[#C9A36A] bg-[#064F3B] roboto mx-0 leading-[100%] text-[20px] font-bold">
             <tr>
                 <th className="px-[15px] py-2 text-center whitespace-nowrap">
@@ -83,4 +83,3 @@ const Reservation = () => {
 }
 
 export default Reservation
-

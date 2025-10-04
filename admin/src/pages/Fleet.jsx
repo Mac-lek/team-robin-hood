@@ -3,23 +3,20 @@ import React from 'react'
 const Fleet = () => {
   return (
     <section>
-        <div className='flex items-center justify-center gap-3 md:gap-10'>
-
-      <div className=' roboto bg-[#ff0000]/20 w-fit rounded-[11.88px]  px-3 py-2 whitespace-nowrap'>
-        <h2 className='text-[#064f3b] text-[8px] sm:text-[10px] md:text-[15px] font-bold'>TOTAL AVAILABLE CARS</h2>
-        <p className='text-[10px] sm:text-[10px] md:text-[15px] text-[#01251b] font-bold'>38 Cars</p>
-      </div>
-
-      <div className='roboto bg-[#ff9500]/20  w-fit rounded-[11.88px]  px-3 py-2 whitespace-nowrap'>
-        <h2 className='text-[#064f3b]  text-[8px] sm:text-[10px] md:text-[15px] font-bold'>TOTAL RESERVATIONS</h2>
-        <p className='text-[10px] sm:text-[10px] md:text-[15px] text-[#01251b]  font-bold'>40 Cars</p>
-      </div>
-
-      <div className='roboto bg-[#09e9ac]/20  w-fit rounded-[11.88px] px-3 py-2 whitespace-nowrap'>
-        <h2 className='text-[#064f3b] text-[8px] sm:text-[10px] md:text-[15px] font-bold'>CARS IN MAINTENANCE</h2>
-        <p className='text-[10px] sm:text-[10px] md:text-[15px] text-[#01251b]  font-bold'>8 Cars</p>
-      </div>
-      </div>
+		<div className="hidden lg:flex items-center justify-between gap-10">
+			<div className="w-full rounded-full bg-[#FF0000]/20 px-9 py-2">
+				<h4 className="font-bold text-[#064F3B]">Total Available Cars</h4>
+				<p className="font-bold">100 cars</p>
+			</div>
+			<div className="w-full rounded-full bg-[#FF9500]/20 px-9 py-2">
+				<h4 className="font-bold text-[#064F3B]">Total Reservations</h4>
+				<p className="font-bold">100 cars</p>
+			</div>
+			<div className="w-full rounded-full bg-[#09E9AC]/20 px-9 py-2">
+				<h4 className="font-bold text-[#064F3B]">Cars In Maintenance</h4>
+				<p className="font-bold">100 cars</p>
+			</div>
+		</div>
 
 
           <div className='mt-8 md:mt-15 space-y-20 md:space-y-5'>
