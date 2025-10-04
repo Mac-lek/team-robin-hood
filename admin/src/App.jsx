@@ -21,7 +21,7 @@ function App() {
 					<Header onOpenSidebar={() => setOpenSidebar(true)} onAddCar={() => setIsOpen(true)} />
 					<div className="flex-1 py-4 flex gap-4 min-h-0 overflow-hidden">
 						<Sidebar openSidebar={openSidebar} onClose={() => setOpenSidebar(false)} />
-						<main className="flex-1 min-h-0 overflow-auto bg-white rounded-3xl p-4 shadow-sm">
+						<main className="flex-1 max-h-[calc(100vh-8rem)] overflow-auto bg-white rounded-3xl p-4 shadow-sm">
 							<Routes>
 								<Route default element={<Navigate to="/dashboard" />} />
 								<Route path="/" element={<Navigate to="/dashboard" />} />
