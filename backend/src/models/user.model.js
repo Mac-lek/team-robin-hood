@@ -76,30 +76,39 @@ module.exports = (sequelize, DataTypes) => {
     }, {
         tableName: 'users',
         timestamps: true,
-        underscored: true
+        underscored: true,
+        defaultScope: {
+            attributes: {
+                exclude: [
+                    'supabaseId',
+                    // 'passwordHash',
+                    'createdAt',
+                    'updatedAt'
+                ]
+            }
+        }
     });
-
     // Associations
     User.associate = (models) => {
-        User.hasMany(models.Car, { foreignKey: 'owner_id', as: 'ownedCars' });
+        User.hasMany(models.Car, { foreignKey: 'userId', as: 'ownedCars' });
 
-        User.hasMany(models.Reservation, { 
-            foreignKey: 'customer_id', 
+        User.hasMany(models.Reservation, {
+            foreignKey: 'userId',
             as: 'customerReservations'
         });
 
         User.hasMany(models.Payment, {
-            foreignKey: 'customer_id',
+            foreignKey: 'userId',
             as: 'customerPayments'
         });
 
         User.hasMany(models.Review, {
-            foreignKey: 'customer_id',
+            foreignKey: 'userId',
             as: 'customerReviews'
         });
 
         User.hasMany(models.Notification, {
-            foreignKey: 'user_id',
+            foreignKey: 'userId',
             as: 'notifications'
         });
     };
