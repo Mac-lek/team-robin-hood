@@ -1,11 +1,11 @@
 import data from "../data/Reservation"
 
 const Reservation = () => {
-  return (
+  return ( 
     <div>
 
       <table>
-        <thead className="text-[#C9A36A] bg-[#064F3B] roboto mx-0 leading-[100%] text-[20px] font-bold">
+        <thead className=" text-[#C9A36A] bg-[#064F3B] roboto mx-0 leading-[100%] text-[20px] font-bold">
             <tr>
                 <th className="px-[15px] py-2 text-center whitespace-nowrap">
                     Car Id
