@@ -1,5 +1,4 @@
 import Header from "./components/Header"
-import HeroSection from "./CarReservation/HeroSection"
 import { Footer } from "./components/Footer"
 import BrowseCars from "./pages/BrowseCars"
 import CarReservation from "./pages/CarReservation"
