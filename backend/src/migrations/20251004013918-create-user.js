@@ -1,12 +1,14 @@
 'use strict';
 
+/** @type {import('sequelize-cli').Migration} */
 module.exports = {
-  async up(queryInterface, Sequelize) {
+  async up (queryInterface, Sequelize) {
     await queryInterface.createTable('users', {
       id: {
-        type: Sequelize.INTEGER,
+        allowNull: false,
+        autoIncrement: true,
         primaryKey: true,
-        autoIncrement: true
+        type: Sequelize.INTEGER
       },
       supabase_id: {
         type: Sequelize.UUID,
@@ -31,22 +33,10 @@ module.exports = {
         allowNull: false,
         unique: true
       },
-      date_of_birth: {
-        type: Sequelize.DATEONLY,
-        allowNull: true
-      },
       driver_license_number: {
         type: Sequelize.STRING,
         allowNull: true,
         unique: true
-      },
-      address: {
-        type: Sequelize.STRING,
-        allowNull: true
-      },
-      emergency_contact: {
-        type: Sequelize.STRING,
-        allowNull: false
       },
       account_type: {
         type: Sequelize.ENUM('customer', 'admin'),
@@ -58,19 +48,18 @@ module.exports = {
         defaultValue: false
       },
       created_at: {
-        type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.fn('NOW')
+        type: Sequelize.DATE
       },
       updated_at: {
-        type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.fn('NOW')
+        type: Sequelize.DATE
       }
     });
   },
 
-  async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('users');
+  async down (queryInterface, Sequelize) {
+      await queryInterface.dropTable('users');
+  
   }
 };
