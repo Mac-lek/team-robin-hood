@@ -8,7 +8,7 @@ module.exports = (sequelize, DataTypes) => {
             autoIncrement: true
         },
         type: { 
-            type: DataTypes.ENUM('new_reservation','cancellation','payment_failure','reminder','conflict_alert') 
+            type: DataTypes.ENUM('welcome','password_reset','new_reservation','cancellation','payment_failure','reminder','conflict_alert') 
         },
         title: { 
             type: DataTypes.STRING,

@@ -10,6 +10,7 @@ dotenv.config();
 
 // Import RabbitMQ connection
 const { connectRabbitMQ } = require('./src/utils/rabbitmq');
+const { startNotificationConsumer } = require('./src/services/notificationConsumer');
 
 // Import models (Sequelize instance + models)
 
@@ -39,6 +40,8 @@ db.sequelize.authenticate()
 connectRabbitMQ()
     .then(() => {
         console.log("RabbitMQ connection established.");
+        // Start notification consumer
+        startNotificationConsumer();
 
     })
     .catch((error) => {
