@@ -1,6 +1,8 @@
 import HeroSection from "../CarReservation/HeroSection";
 import CarTile from "../components/BrowseCars/CarTile";
 import { useState, useEffect } from "react";
+import Header from "../components/Header";
+import { Footer } from "../components/Footer";
 
 export default function BrowseCars() {
 	// Tabs and images mapping (20 images split into 5 categories, 4 each)
@@ -33,6 +35,7 @@ export default function BrowseCars() {
 
 	return (
 		<>
+		  <Header />
 			<HeroSection />
 
 			<section className="max-w-[90%] mx-auto w-full flex flex-col py-20 gap-10">
@@ -64,6 +67,7 @@ export default function BrowseCars() {
 					))}
 				</div>
 			</section>
+			<Footer />
 		</>
 	);
 }

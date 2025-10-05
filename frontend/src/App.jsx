@@ -19,7 +19,7 @@ function App() {
   return (
     <>
 		<div className="relative flex flex-col">
-			<Header />
+			
 
 			<div className="h-20 lg:h-28" aria-hidden="true" />
 			<Routes>
@@ -30,7 +30,7 @@ function App() {
 				<Route path="/signup" element={<Signup />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
-			<Footer />
+			
 		</div>
     </>
   )
