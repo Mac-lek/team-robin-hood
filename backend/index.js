@@ -33,7 +33,11 @@ app.use(cookieParser()); // parse cookies
 
 // ------------------ DATABASE ------------------
 db.sequelize.authenticate()
-  .then(() => console.log('Database connected...'))
+  .then(async () => {
+    console.log('Database connected...');
+    await db.sequelize.sync({ alter: true }); // ✅ creates or updates all tables automatically
+    console.log('All models synchronized successfully.');
+  })
   .catch(err => console.log('Error in connecting database: ' + err));
 
 // RabbitMQ connection
