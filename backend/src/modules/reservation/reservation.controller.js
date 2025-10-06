@@ -106,7 +106,8 @@ exports.createReservation = async (req, res) => {
         dropoffLocation, 
         firstName, 
         lastName, 
-        email, 
+        email,
+        specialRequests,
         phoneNumber,
         driverLicenseNumber,
     } = req.body;
@@ -206,6 +207,7 @@ exports.createReservation = async (req, res) => {
             endDate,
             pickupLocation,
             dropoffLocation,
+            specialRequests,
             status: finalStatus,
         }, { transaction });
         await transaction.commit();
