@@ -1,13 +1,28 @@
 import React from 'react'
 import { useState } from 'react';
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import OTPModal from '../modals/OTPModal';
+import SuccessfulModal from '../modals/SuccessfulModal';
 
 const InputField = () => {
-const [showPassword, setShowPassword] = useState(false)
+const [showPassword, setShowPassword] = useState(true);
+const [showVerifyPassword, setShowVerifyPassword] =useState(true);
+const [showModal, setShowModal] = useState(false);
+const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const handleSubmit = (e) => {
 		e.preventDefault();
-	}
+    setShowModal(true);
+	};
+
+  const handleOTPContinue = () => {
+    setShowModal(false);
+    setShowSuccessModal(true);
+  };
+
+  const handleCloseSuccess = () => {
+    setShowSuccessModal(false);
+  }
 
 	
   return (
@@ -36,6 +51,13 @@ const [showPassword, setShowPassword] = useState(false)
       </p>
     </div>
   </div>
+
+{ showModal && 
+    <OTPModal onContinue={handleOTPContinue}/>
+}
+{ showSuccessModal &&
+   <SuccessfulModal  onClose={handleCloseSuccess} />
+}
 
   
   <div className="order-2 md:order-1 w-full md:w-1/2 flex justify-center">
@@ -81,17 +103,17 @@ const [showPassword, setShowPassword] = useState(false)
 
   <div className="relative w-full">
     <input
-      type={showPassword ? "text" : "password"}
+      type={showVerifyPassword ? "text" : "password"}
       id="verify"
       placeholder="******"
       className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
     />
 
     <span
-      onClick={() => setShowPassword(!showPassword)}
+      onClick={() => setShowVerifyPassword(!showVerifyPassword)}
       className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500"
     >
-      {showPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
+      {showVerifyPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
     </span>
   </div>
 </div>

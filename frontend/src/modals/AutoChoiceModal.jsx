@@ -14,7 +14,7 @@ export default function AuthChoiceModal() {
        
         <button
           onClick={() => setIsOpen(false)}
-          className="absolute top-3 right-8 text-gray-100  bg-gray-400 px-2"
+          className="absolute top-3 right-8 text-gray-100  bg-gray-400 px-2 "
         >
           <FaTimes size={24} />
         </button>

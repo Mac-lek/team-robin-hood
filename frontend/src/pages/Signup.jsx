@@ -3,7 +3,9 @@ import Header from '../components/Header'
 import { SignupFooter } from '../SignUp/SignupFooter';
 import InputField from '../SignUp/InputField';
 
+
 const Signup = () => {
+
 	
 	return (
 		<>
