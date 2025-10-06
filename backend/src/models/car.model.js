@@ -76,6 +76,11 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.ENUM('available', 'reserved', 'unavailable', 'maintenance'),
             defaultValue: 'available'
         },
+        tag: {
+            type: DataTypes.ENUM('economy', 'business', 'luxury', 'family', 'lifestyle'),
+            allowNull: false,
+            defaultValue: 'economy'
+        },
     }, {
         tableName: 'cars',
         timestamps: true,

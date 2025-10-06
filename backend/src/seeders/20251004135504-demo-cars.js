@@ -22,7 +22,7 @@ module.exports = {
       }
     ], { ignoreDuplicates: true });
 
-    // --- 2. Seed Cars (6 cars) ---
+    // --- 2. Seed Cars (6 cars) with tags ---
     await queryInterface.bulkInsert('cars', [
       {
         id: 1,
@@ -44,6 +44,7 @@ module.exports = {
         car_type: 'sedan',
         status: 'available',
         user_id: 1,
+        tag: 'economy',
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -67,6 +68,7 @@ module.exports = {
         car_type: 'sedan',
         status: 'reserved',
         user_id: 1,
+        tag: 'family',
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -90,6 +92,7 @@ module.exports = {
         car_type: 'sedan',
         status: 'available',
         user_id: 1,
+        tag: 'lifestyle',
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -113,6 +116,7 @@ module.exports = {
         car_type: 'suv',
         status: 'unavailable',
         user_id: 1,
+        tag: 'family',
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -136,6 +140,7 @@ module.exports = {
         car_type: 'sedan',
         status: 'available',
         user_id: 1,
+        tag: 'luxury',
         created_at: new Date(),
         updated_at: new Date()
       },
@@ -159,6 +164,7 @@ module.exports = {
         car_type: 'van',
         status: 'maintenance',
         user_id: 1,
+        tag: 'business',
         created_at: new Date(),
         updated_at: new Date()
       }
