@@ -6,6 +6,7 @@ module.exports = {
     username: process.env.DB_USER || "postgres",
     password: process.env.DB_PASS || "password",
     database: process.env.DB_NAME || "mydb_dev",
+    port: process.env.DB_PORT || 5432,
     host: process.env.DB_HOST || "127.0.0.1",
     dialect: process.env.DB_DIALECT || "postgres",
     dialectOptions: {
@@ -29,12 +30,16 @@ module.exports = {
     }
   },
   production: {
-    use_env_variable: "DATABASE_URL",
-    dialect: "postgres",
+    username: process.env.DB_USER || "postgres",
+    password: process.env.DB_PASS || "password",
+    database: process.env.DB_NAME || "mydb_dev",
+    port: process.env.DB_PORT || 5432,
+    host: process.env.DB_HOST || "127.0.0.1",
+    dialect: process.env.DB_DIALECT || "postgres",
     dialectOptions: {
       ssl: {
         require: true,
-        rejectUnauthorized: false // needed for Heroku/Render/etc
+        rejectUnauthorized: false
       }
     }
   }
