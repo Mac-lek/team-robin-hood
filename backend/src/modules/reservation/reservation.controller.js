@@ -45,6 +45,7 @@ exports.getAvailableCars = async (req, res) => {
             dailyRate: car.dailyRate,
             weeklyRate: car.weeklyRate,
             monthlyRate: car.monthlyRate,
+            tag: car.tag,
             location: car.location,
             photos: car.photos,
         }));
@@ -78,6 +79,7 @@ exports.getCarById = async (req, res) => {
                 "dailyRate",
                 "weeklyRate",
                 "monthlyRate",
+                "tag",
                 "location",
                 "photos",
                 "description",
