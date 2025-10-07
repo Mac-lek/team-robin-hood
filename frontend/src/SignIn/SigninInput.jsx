@@ -18,10 +18,9 @@ const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Feature coming soon")
   };
 
-  const Google = () => {
+  const forgot = () => {
     setShowEmailModal(true);
   }
 
@@ -133,12 +132,13 @@ const [showSuccess, setShowSuccess] = useState(false);
    <span className=''>Remember me</span>
    </label>
 
-   <Link
+   <button
+   onClick={forgot}
    to="/forgot-password"
    className='bg-[#C9A36A] text-white px-2 py-1 rounded-[2px] font-medium transition-colors duration-300 hover:bg-[#b99757]'
    >
    Forgot password
-   </Link>
+   </button>
 </div>
       <button
         type="submit"
@@ -150,7 +150,6 @@ const [showSuccess, setShowSuccess] = useState(false);
     <div className='mt-3 flex flex-col gap-3 items-center w-[90%] md:w-[100%]'>
     <span className=''>Or</span>
     <button 
-    onClick={Google}
     className='bg-white text-black py-2 px- border border-[#3a3a3a] hover:bg-gray-100 rounded-md font-semibold transition-colors duration-300 w-[70%] md:w-[90%] mx-auto'>Sign in with Google</button>
     </div>
     <Link to="/signup" className='text-[#696969] mt-2'>Don't have an account? sign up for free</Link>
