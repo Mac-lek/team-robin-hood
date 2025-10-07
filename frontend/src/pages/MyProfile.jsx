@@ -1,7 +1,6 @@
 import { SignupFooter } from "../SignUp/SignupFooter"
 import { Link } from "react-router-dom"
 import { FaLessThan } from "react-icons/fa"
-import { FaGreaterThan } from "react-icons/fa"
 import { FaRegUser } from "react-icons/fa"
 import { FaCamera } from "react-icons/fa"
 import { FaChevronRight } from "react-icons/fa"
@@ -10,20 +9,15 @@ import { FaChevronRight } from "react-icons/fa"
 const MyProfile = () => {
 
     const profile = [
-      {
-      name: "Booking History"
-      },
-      {
-        name: "Downloads"
-      },
-      {
-        name: "Languages"
-      },
-      {
-        name: "Clear History"
-      },
+      { name: "Booking History" },
+      
+      { name: "Downloads"  },
+        
+      { name: "Languages" },
+        
+      { name: "Clear History" },
+    
       { name: "Log Out" }
-         
     ]
 
   return (
@@ -52,7 +46,7 @@ const MyProfile = () => {
           <p className="ubuntu text-[18px] md:text-[30px]  text-[#064F3B] leading-none">Team Robinhood</p>
           <p className="ubuntu text-[#064F3B] text-[15px]">teamrobinhood@gmail.com</p>
           <p className="text-1xl text-[#064F3B]">Booking ID; 123DE34</p>
-          <button className="bg-[#C9A36A] text-white py-1 px-2 rounded-md font-semibold transition-colors duration-300 hover:bg-[#b99757] w-fit">Edit Profile</button>
+          <Link to='/editprofile' className="bg-[#C9A36A] text-white py-1 px-2 rounded-md font-semibold transition-colors duration-300 hover:bg-[#b99757] w-fit">Edit Profile</Link>
       </div>
       </div>
 
