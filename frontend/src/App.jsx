@@ -4,6 +4,7 @@ import BrowseCars from "./pages/BrowseCars"
 import CarReservation from "./pages/CarReservation"
 import Signup from "./pages/Signup"
 import { Routes, Route, Navigate } from "react-router-dom"
+import SignIn from "./pages/SignIn"
 
 
 /**
@@ -21,13 +22,13 @@ function App() {
 		<div className="relative flex flex-col">
 			
 
-			<div className="h-20 lg:h-28" aria-hidden="true" />
+			<div className="" aria-hidden="true" />
 			<Routes>
 				<Route default element={<Navigate to="/cars" />} />
 				<Route path="/cars" element={<BrowseCars />} />
 				<Route path="/rent" element={<CarReservation />} />
-				
 				<Route path="/signup" element={<Signup />} />
+				<Route path="/signin" element={<SignIn />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
 			

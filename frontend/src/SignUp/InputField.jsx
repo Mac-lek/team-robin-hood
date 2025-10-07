@@ -1,7 +1,7 @@
 import React from 'react'
 import { useState } from 'react';
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
-import OTPModal from '../modals/OTPModal';
+import SignUpOTPModal from '../modals/SignUpOTPModal';
 import SuccessfulModal from '../modals/SuccessfulModal';
 
 const InputField = () => {
@@ -26,9 +26,9 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
 
 	
   return (
-    	<section className="flex flex-col md:flex-row  gap-6 md:gap-10 w-[90%]  mx-auto md:h-[65vh]  ">
+    	<section className="flex flex-col md:flex-row  gap-6 md:gap-10 w-[90%]  mx-auto md:h-auto mt-20 md:mt-30">
   
-  <div className="order-1 md:order-2 relative w-full md:w-1/2 h-[60vh] max-w-[90%] mx-auto md:h-auto  ">
+  <div className="order-1 md:order-2 relative w-full md:w-1/2 h-[60vh] max-w-[90%] mx-auto md:h-[70vh]">
     <img
       src="/image.png"
       alt="A car"
@@ -53,7 +53,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
   </div>
 
 { showModal && 
-    <OTPModal onContinue={handleOTPContinue}/>
+    <SignUpOTPModal onContinue={handleOTPContinue}/>
 }
 { showSuccessModal &&
    <SuccessfulModal  onClose={handleCloseSuccess} />

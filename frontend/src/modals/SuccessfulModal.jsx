@@ -5,9 +5,9 @@ export default function SuccessfulModal({ onClose }) {
     alert("Feature coming soon")
  }
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50">
+    <div className="fixed inset-0 flex items-center justify-center z-50 ">
       
-      <div className="bg-white rounded-lg shadow-lg w-[90%] max-w-md px-6 py-15 relative">
+      <div className="bg-white rounded-lg shadow-lg w-[70%] max-w-md px-6 py-10 relative border border-[#3a3a3a]">
         
        
         <button
@@ -23,7 +23,7 @@ export default function SuccessfulModal({ onClose }) {
         
         <button 
         onClick={feature}
-        className="w-full py-3 text-white font-semibold rounded-lg mb-4 bg-[#C9A36A] transition-colors duration-300 hover:bg-[#b99757]">
+        className="w-full py-2 text-white font-semibold rounded-lg bg-[#C9A36A] transition-colors duration-300 hover:bg-[#b99757]">
           Proceed to pay
         </button>
         </div>
