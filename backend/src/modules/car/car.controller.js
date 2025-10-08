@@ -53,14 +53,24 @@ exports.getCarById = async (req, res) => {
 //update existing cars
 exports.updateCar = async (req, res) => {
   try {
+    const { id } = req.params;
     const dto = new UpdateCarDto(req.body);
-    const car = await carService.updateCar(req.params.id, dto);
-    if (!car) return res.status(404).json({ message: "Car not found" });
-    res.json(CarMapper.toResponse(car));
+
+    const updatedCar = await carService.updateCar(id, dto, req.files);
+
+    if (!updatedCar) {
+      return res.status(404).json({ message: 'Car not found' });
+    }
+
+    res.json({
+      message: 'Car updated successfully',
+      car: CarMapper.toResponse(updatedCar),
+    });
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
 };
+
 
 // delete car by id
 exports.deleteCar = async (req, res) => {
