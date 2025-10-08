@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import Header from "../components/Header";
 import {Footer} from "../components/Footer";
 import { FaLongArrowAltDown } from "react-icons/fa";
+import ConfirmModal from "../modals/ConfirmModal";
 
 
 export default function Checkout() {
@@ -12,6 +13,7 @@ export default function Checkout() {
   const [billingAddress, setBillingAddress] = useState("");
   const [country, setCountry] = useState("");
   const [zip, setZip] = useState("");
+  const [showModal, setShowModal] = useState(false);
 
   // Refs for focusing invalid fields
   const nameRef = useRef(null);
@@ -85,6 +87,7 @@ export default function Checkout() {
 
     if (allFilled && nameValid && cardValid && expValid && cvvValid && billingValid && countryValid && zipValid) {
       console.log("Completed");
+      setShowModal(true);
     } else {
       const focusAndScroll = (ref) => {
         if (ref?.current) {
@@ -115,8 +118,8 @@ export default function Checkout() {
   return (
     <>
       <Header />
-      <div className="relative max-w-[90%] mx-auto">
-        <div className="mt-28 h-[90vh] flex items-center ">
+      <div className="relative max-w-[90%] mx-auto py-5">
+        <div className="mt-28 flex items-center ">
           <div className="w-full max-w-7xl bg-white rounded-2xl grid md:grid-cols-2 gap-6">
             <div>
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Card info</h2>
@@ -165,7 +168,7 @@ export default function Checkout() {
                 </div>
 
                 <div className="flex gap-4 col-span-2 grid grid-cols-2">
-                  <div className="relative">
+                  <div className="relative col-span-2 lg:col-span-1">
                     <input
                       type="text"
                       id="cardexpiration"
@@ -188,7 +191,7 @@ export default function Checkout() {
                     </label>
                   </div>
 
-                  <div className="relative">
+                  <div className="relative col-span-2 lg:col-span-1">
                     <input
                       type="text"
                       id="cardcvv"
@@ -233,7 +236,7 @@ export default function Checkout() {
                 </div>
 
                 <div className="flex gap-4 grid grid-cols-2 col-span-2">
-                  <div className="relative">
+                  <div className="relative col-span-2 lg:col-span-1">
                     <input
                       type="text"
                       id="country"
@@ -253,7 +256,7 @@ export default function Checkout() {
                       Country*
                     </label>
                   </div>
-                  <div className="relative">
+                  <div className="relative col-span-2 lg:col-span-1">
                     <input
                       type="text"
                       id="zip"
@@ -275,6 +278,77 @@ export default function Checkout() {
                     </label>
                   </div>
                 </div>
+				
+				<div className="col-span-2 md:hidden">
+					<div className="flex flex-col justify-center">
+						<h3 className="font-semibold text-center text-gray-800 mb-5">BMW 7 Series 2022/2024</h3>
+						<div className="flex flex-col gap-4">
+							<div className="flex-1 w-[100%] overflow-hidden rounded-lg">
+								<img
+									src="/cars/10.png"
+									alt="BMW"
+									className="w-full h-full object-contain"
+								/>
+							</div>
+							<div className="flex flex-col gap-2">
+								<div className="flex items-center gap-2">
+									<div className="w-3 h-3 bg-black"></div>
+									<p>
+										Oct 1, 2025 at 10:00 AM
+										65 Olaribiro,
+										Alade Ikeja
+									</p>
+								</div>
+								<div className="flex justify-center">
+										<FaLongArrowAltDown className="h-10 w-10" />
+								</div>
+								<div className="flex items-center gap-2">
+									<div className="w-3 h-3 bg-gray-500"></div>
+									<p>
+										Oct 1, 2025 at 10:00 AM
+										65 Olaribiro,
+										Alade Ikeja
+									</p>
+								</div>
+								
+							</div>
+						</div> 
+						<div>
+
+							<div className="flex items-center gap-5 my-4">
+								<div>
+									<img src="/logo.png" />
+								</div>
+								<div>
+									<p className="font-medium text-gray-800">Team Robinhood / 25+</p>
+									<p className="text-sm text-gray-500">
+									+234 706 644 4053 / robinhood@gmail.com
+									</p>
+								</div>
+							</div>
+
+							<div className="flex justify-between items-center text-gray-700 border-t border-gray-200 border-b py-5">
+								Promo code
+							</div>
+
+							<div className="flex flex-col font-semibold border-gray-200 border-b py-5">
+								<div className="flex justify-between">
+									<span>$1,195 x 10d</span>
+									<span>$11,950</span>
+								</div>
+								<div className="flex justify-between">
+									<span>Taxes & fee</span>
+									<span>$150</span>
+								</div>
+							</div>
+
+							<div className="flex justify-between items-center font-bold py-5">
+								<span>Total Charges</span>
+								<span>$12,100</span>
+							</div>
+						</div>
+					</div>
+				</div>
 
                 <p className="font-bold col-span-2 text-sm">
                   By placing this order, I agree to the{" "}
@@ -309,18 +383,17 @@ export default function Checkout() {
               </form>
             </div>
 
-            {/* RIGHT SIDE: ORDER SUMMARY */}
-            <div className="border border-slate-200 shadow-lg h-max rounded-xl p-5 flex flex-col justify-between">
+            <div className="hidden border border-slate-200 shadow-lg h-max rounded-xl p-5 md:flex flex-col justify-between">
 				<h3 className="font-semibold text-gray-800 mb-5">BMW 7 Series 2022/2024</h3>
 				<div className="flex gap-4">
-					<div className="flex-1 w-[70%] overflow-hidden rounded-lg">
+					<div className="w-1/2 overflow-hidden rounded-lg">
 						<img
 							src="/cars/10.png"
 							alt="BMW"
 							className="w-full h-full object-contain"
 						/>
 					</div>
-					<div className="flex flex-col gap-2">
+					<div className="w-1/2 flex flex-col gap-2">
 						<div className="flex items-center gap-2">
 							<div className="w-3 h-3 bg-black"></div>
 							<p>
@@ -382,6 +455,7 @@ export default function Checkout() {
         </div>
       </div>
       <Footer />
+	  <ConfirmModal isOpen={showModal} onClose={() => setShowModal(false)} />
     </>
   );
 }
