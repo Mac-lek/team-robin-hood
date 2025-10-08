@@ -28,7 +28,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
   return (
     	<section className="flex flex-col md:flex-row  gap-6 md:gap-10 w-[90%]  mx-auto md:h-auto mt-20 md:mt-30">
   
-  <div className="order-1 md:order-2 relative w-full md:w-1/2 h-[60vh] max-w-[90%] mx-auto md:h-[70vh]">
+  <div className="order-1 md:order-2 relative w-full md:w-1/2 h-[60vh] max-w-[90%] mx-auto md:h-auto">
     <img
       src="/image.png"
       alt="A car"
@@ -60,8 +60,8 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
 }
 
   
-  <div className="order-2 md:order-1 w-full md:w-1/2 flex justify-center">
-    <form onSubmit={handleSubmit} className="w-[90%] md:w-[100%] flex flex-col gap-6 md:gap-8">
+  <div className="order-2 md:order-1 w-full md:w-1/2 flex justify-center gap-2">
+    <form onSubmit={handleSubmit} className="w-[90%] md:w-[100%] flex flex-col gap-6 md:gap-10 items-center">
       <div>
         <label htmlFor="email" className="block mb-3 font-semibold">
           Email
@@ -70,7 +70,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
           type="email"
           id="email"
           placeholder="Enter your email"
-          className="w-full px-4  py-2  border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
+          className="w-[319px] h-[65px] lg:w-[580px] lg:h-[81px] p-[10px] border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none "
         />
       </div>
 
@@ -84,7 +84,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
       type={showPassword ? "text" : "password"}
       id="password"
       placeholder="******"
-      className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
+      className="w-[319px] h-[65px] md:w-[580px] md:h-[81px] p-[10px] border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
     />
 
     <span
@@ -106,7 +106,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
       type={showVerifyPassword ? "text" : "password"}
       id="verify"
       placeholder="******"
-      className="w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
+      className="w-[319px] h-[65px] md:w-[580px] md:h-[81px] p-[10px] border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
     />
 
     <span
@@ -120,7 +120,7 @@ const [showSuccessModal, setShowSuccessModal] = useState(false);
 
       <button
         type="submit"
-        className="bg-[#C9A36A] text-white py-2 rounded-md font-semibold transition-colors duration-300 hover:bg-[#b99757] w-[70%] md:w-[90%] mx-auto"
+        className="bg-[#C9A36A] text-white rounded-md font-semibold transition-colors duration-300 hover:bg-[#b99757] w-[319px] h-[65px] md:w-[580px] md:h-[81px] p-[10px]"
       >
         Submit
       </button>
