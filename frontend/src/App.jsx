@@ -7,6 +7,7 @@ import { Routes, Route, Navigate } from "react-router-dom"
 import SignIn from "./pages/SignIn"
 import MyProfile from "./pages/MyProfile"
 import EditProfile from "./pages/EditProfile"
+import Disclaimer from "./pages/Disclaimer"
 
 
 /**
@@ -33,6 +34,7 @@ function App() {
 				<Route path="/signin" element={<SignIn />} />
 				<Route path="/profile" element={<MyProfile />} />
 				<Route path="/editprofile" element={<EditProfile />} />
+				<Route path="/disclamer" element={<Disclaimer />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
 			

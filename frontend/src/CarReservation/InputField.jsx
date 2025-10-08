@@ -148,7 +148,7 @@ const InputField = () => {
           </button>
           <button
             type="button"
-            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] border rounded-[10px] bg-gray-200 text-[#3a3a3a] font-semibold  hover:bg-gray-300"
+            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] border rounded-[10px] bg-gray-100 text-[#3a3a3a] font-semibold  hover:bg-gray-300"
           >
             Cancel
           </button>
