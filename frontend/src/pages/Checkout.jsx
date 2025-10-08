@@ -118,8 +118,8 @@ export default function Checkout() {
   return (
     <>
       <Header />
-      <div className="relative max-w-[90%] mx-auto py-5">
-        <div className="mt-28 flex items-center ">
+      <main className="relative max-w-[90%] mx-auto">
+        <div className="my-28 flex items-center ">
           <div className="w-full max-w-7xl bg-white rounded-2xl grid md:grid-cols-2 gap-6">
             <div>
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Card info</h2>
@@ -453,7 +453,7 @@ export default function Checkout() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
       <Footer />
 	  <ConfirmModal isOpen={showModal} onClose={() => setShowModal(false)} />
     </>
