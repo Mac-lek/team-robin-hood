@@ -8,7 +8,7 @@ const { publishNotification, buildNotification } = require("../../services/notif
 exports.createCar = async (req, res) => {
   try {
     const dto = new CreateCarDto(req.body);
-    const car = await carService.createCar(dto);
+    const car = await carService.createCar(dto, req.files);
     // fire-and-forget example notification publish (does not affect response)
     try {
       const notification = buildNotification({
@@ -21,6 +21,7 @@ exports.createCar = async (req, res) => {
       publishNotification(notification);
     } catch (e) {
       // swallow publish errors to avoid impacting API response
+      console.warn('Notification failed:', e.message);
     }
     res.status(201).json(CarMapper.toResponse(car));
   } catch (error) {

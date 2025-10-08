@@ -1,6 +1,7 @@
 // Data Transfer Object for Car Creation
 class CreateCarDto {
-  constructor({ make, model, year, color, licensePlate, vin, mileage, transmission, fuelType, dailyRate, carType, location, description }) {
+  constructor({ make, model, year, color, licensePlate, vin, mileage, transmission, fuelType, dailyRate, carType, location, description, photos = [],
+   }) {
     this.make = make;
     this.model = model;
     this.year = year;
@@ -14,6 +15,7 @@ class CreateCarDto {
     this.carType = carType;
     this.location = location;
     this.description = description;
+    this.photos = photos;
   }
 }
 module.exports = CreateCarDto;

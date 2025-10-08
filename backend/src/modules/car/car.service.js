@@ -1,8 +1,24 @@
 const { Car } = require("../../models");
+const cloudinary = require("../../config/cloudinary");
+const fs = require("fs");
 
 // create
-async function createCar(data) {
-  return await Car.create(data);
+async function createCar(data, files) {
+  // If there are files to upload
+  let photoUrls = [];
+  if (files && files.length > 0) {
+    const uploads = files.map( async (file) => {
+      const result = await cloudinary.uploader.upload(file.path, { folder: "cars" });
+      // Delete the file from local uploads folder after upload
+      fs.unlinkSync(file.path);
+      return result.secure_url;
+    });
+    photoUrls = await Promise.all(uploads);
+  }
+
+  // Merge photo URLs into data
+  const carData = { ...data, photos: photoUrls };
+  return await Car.create(carData);
 }
 
 // get all
