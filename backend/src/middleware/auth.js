@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { User } = require("../models");
 
 /**
  * Creates an authentication middleware with an optional Supabase client.
@@ -15,12 +16,29 @@ function createAuthMiddleware(customSupabase) {
 
       // Validate token with Supabase
       const { data, error } = await supabase.auth.getUser(token);
-      if (error) return res.status(401).json({ error: error.message });
+      if (error || !data?.user) return res.status(401).json({ error: "Invalid or expired token" });
 
-      req.user = data.user; // attach Supabase user to request
+      // Fetch matching user from DB using Supabase ID or email
+      const dbUser = await User.findOne({
+        where: { supabaseId: data.user.id },
+        attributes: ["id", "email", "accountType", "firstName", "lastName"]
+      });
+
+      if (!dbUser) {
+        return res.status(403).json({ error: "User not found in database" });
+      }
+
+      req.user = {
+        id: dbUser.id,
+        email: dbUser.email,
+        accountType: dbUser.accountType,
+        name: `${dbUser.firstName} ${dbUser.lastName}`
+      };
+
       next();
     } catch (err) {
-      res.status(500).json({ error: 'Auth middleware failed' });
+      console.error("Auth middleware error:", err);
+      res.status(500).json({ error: "Authentication failed" });
     }
   };
 }

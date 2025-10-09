@@ -3,12 +3,18 @@ const router = express.Router();
 const upload = require("../../middleware/multer");
 const cloudinary = require("../../config/cloudinary");
 const carController = require("./car.controller");
+const createAuthMiddleware = require("../../middleware/auth");
+const authorize = require("../../middleware/authorize");
 
-// CRUD routes
-router.post("/", upload.array("photos"), carController.createCar);
+const authenticate = createAuthMiddleware();
+
+// public routes
 router.get("/", carController.getAllCars);
 router.get("/:id", carController.getCarById);
-router.put("/:id", upload.array("photos"), carController.updateCar);
-router.delete("/:id", carController.deleteCar);
+
+//admin specific routes
+router.post("/", authenticate, authorize("admin"), upload.array("photos"), carController.createCar);
+router.put("/:id", authenticate, authorize("admin"), upload.array("photos"), carController.updateCar);
+router.delete("/:id", authenticate, authorize("admin"), carController.deleteCar);
 
 module.exports = router;
