@@ -6,7 +6,11 @@ export function HeroSection() {
         <div className="flex flex-col gap-5 max-w-[550px]"> 
           <h1 className="text-5xl font-bold">Quick and affordable car rentals</h1> 
           <div className="flex flex-col gap-2 md:flex-row md:items-center"> 
-            <button className="bg-[#C9A36A] rounded-lg"> Rent a car now </button> 
+            <button
+              type="button"
+              className="bg-[#C9A36A] rounded-lg"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-booking-modal'))}
+            > Rent a car now </button> 
             <p className="font-bold">Not ready to sign up? Book as guest</p> 
           </div> 
         </div> 
