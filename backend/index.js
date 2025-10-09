@@ -1,40 +1,65 @@
+// backend/index.js
 const express = require('express');
 const bodyParser = require('body-parser');
 const dotenv = require("dotenv");
 const cookieParser = require('cookie-parser');
+const morgan = require('morgan'); // logging middleware
+
 dotenv.config();
 
-// // Import models/index.js (Sequelize instance + models)
+
+// Import RabbitMQ connection
+const { connectRabbitMQ } = require('./src/utils/rabbitmq');
+const { startNotificationConsumer } = require('./src/services/notificationConsumer');
+
+// Import models (Sequelize instance + models)
+
 const db = require('./src/models');
 
 // Import routes
+const userRoutes = require('./src/modules/user/user.route');
 const authRoutes = require('./src/modules/auth/auth.route');
+const carRoutes = require('./src/modules/car/car.route');
+const reservationRoutes = require('./src/modules/reservation/reservation.routes');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// Middleware
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-app.use(cookieParser());
+// ------------------ MIDDLEWARE ------------------
+app.use(morgan('dev')); // logs HTTP requests
+app.use(bodyParser.json()); // parse JSON bodies
+app.use(bodyParser.urlencoded({ extended: true })); // parse URL-encoded bodies
+app.use(cookieParser()); // parse cookies
 
-//database connection
+// ------------------ DATABASE ------------------
 db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
 
+// RabbitMQ connection
+connectRabbitMQ()
+    .then(() => {
+        console.log("RabbitMQ connection established.");
+        // Start notification consumer
+        startNotificationConsumer();
 
-// Use routes
+    })
+    .catch((error) => {
+        console.error("Application failed to start due to connection error:", error);
+        process.exit(1); // Exit the process if the connection fails
+    });
+
+// ------------------ ROUTES ------------------
 app.use('/api/auth', authRoutes);
-
-// Health check route
+app.use('/api/user', userRoutes);
+app.use("/api/cars", carRoutes);
+app.use("/api/reserve", reservationRoutes);
+// Health check
 app.get('/health', (req, res) => {
   res.status(200).send('OK');
 });
 
-// Start server
+// ------------------ SERVER ------------------
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
-
-module.exports = app;

@@ -35,8 +35,7 @@ function App() {
 				<Route path="/signin" element={<SignIn />} />
 				<Route path="/profile" element={<MyProfile />} />
 				<Route path="/editprofile" element={<EditProfile />} />
-				<Route path="/disclamer" element={<Disclaimer />} />
-				<Route path="/checkout" element={<Checkout />} />
+				<Route path="/disclaimer" element={<Disclaimer />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
 			

@@ -69,24 +69,32 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: true
         },
         carType: {
-            type: DataTypes.ENUM('sedan', 'suv', 'truck', 'coupe', 'convertible', 'van', 'wagon', 'other'),
+            type: DataTypes.ENUM('sedan', 'suv', 'hatchback', 'truck', 'coupe', 'convertible', 'van', 'wagon', 'other'),
             allowNull: false
         },
         status: {
             type: DataTypes.ENUM('available', 'reserved', 'unavailable', 'maintenance'),
             defaultValue: 'available'
         },
+        tag: {
+            type: DataTypes.ENUM('economy', 'business', 'luxury', 'family', 'lifestyle'),
+            allowNull: false,
+            defaultValue: 'economy'
+        },
     }, {
         tableName: 'cars',
         timestamps: true,
-        underscored: true
+        underscored: true,
+        defaultScope: {
+            attributes: { exclude: ['vin', 'licensePlate', 'createdAt', 'updatedAt'] }
+        }
     });
 
     // Associations
     Car.associate = (models) => {
         Car.belongsTo(models.User, {
             foreignKey: 'userId',
-            as: 'user'
+            as: 'owner'
         });
         Car.hasMany(models.Reservation, {
             foreignKey: 'carId',

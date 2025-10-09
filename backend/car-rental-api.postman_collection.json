@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "Car Rental API",
+    "_postman_id": "7b8f9a2c-3e4d-4f7b-b1e2-9c8f3a6d5e1f",
+    "description": "Postman collection for testing the Car Rental API endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth: Signup",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"firstName\":\"John\",\"lastName\":\"Doe\",\"email\":\"john.doe@example.com\",\"password\":\"securePassword123\",\"phoneNumber\":\"1234567890\",\"dateOfBirth\":\"1990-01-01\",\"emergencyContact\":\"Jane Doe, 9876543210\",\"address\":\"123 Main St\",\"driverLicenseNumber\":\"DL123456\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/signup",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "signup"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth: Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"kingmatthewohimai@gmail.com\",\"password\":\"Abc@123\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "login"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth: Logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/logout",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "logout"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth: Forgot Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"kingmatthewohimai@gmail.com\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/forgot-password",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "forgot-password"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth: Reset Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"password\":\"newSecurePassword123\",\"access_token\":\"{{access_token}}\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/reset-password",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "auth", "reset-password"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "User: Get Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Cookie",
+            "value": "supabase_access_token={{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "user", "profile"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "User: Update Profile",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "supabase_access_token={{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"firstName\":\"Jane\",\"lastName\":\"Doe\",\"phoneNumber\":\"0987654321\",\"dateOfBirth\":\"1990-02-02\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/profile",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "user", "profile"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cars: Create Car",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"make\":\"Toyota\",\"model\":\"Camry\",\"year\":2020,\"color\":\"Blue\",\"licensePlate\":\"ABC123\",\"vin\":\"1HGCM82633A004352\",\"mileage\":15000,\"transmission\":\"automatic\",\"fuelType\":\"gasoline\",\"dailyRate\":50.0,\"carType\":\"sedan\",\"location\":\"New York\",\"description\":\"Well-maintained sedan\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cars",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cars"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cars: Get All Cars",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cars",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cars"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cars: Get Car by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cars/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cars", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cars: Update Car",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"color\":\"Red\",\"mileage\":20000,\"status\":\"available\",\"location\":\"Los Angeles\",\"description\":\"Updated description\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/cars/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cars", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Cars: Delete Car",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/cars/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cars", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reservations: Get Available Cars",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reserve/cars/available?pickupLocation=New%20York&startDate=2025-11-01&endDate=2025-11-05&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reserve", "cars", "available"],
+          "query": [
+            {
+              "key": "pickupLocation",
+              "value": "New York"
+            },
+            {
+              "key": "startDate",
+              "value": "2025-11-01"
+            },
+            {
+              "key": "endDate",
+              "value": "2025-11-05"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reservations: Get Car by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reserve/cars/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reserve", "cars", "1"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reservations: Create Firm Reservation (User)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "supabase_access_token={{access_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"carId\":1,\"startDate\":\"2025-11-01\",\"endDate\":\"2025-11-05\",\"pickupLocation\":\"New York\",\"dropoffLocation\":\"New York\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/reserve/reservations/user",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reserve", "reservations", "user"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reservations: Create Soft Reservation (Guest)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"carId\":1,\"startDate\":\"2025-11-01\",\"endDate\":\"2025-11-05\",\"pickupLocation\":\"New York\",\"dropoffLocation\":\"New York\",\"firstName\":\"Guest\",\"lastName\":\"User\",\"email\":\"guest@example.com\",\"phoneNumber\":\"1234567890\",\"driverLicenseNumber\":\"DL987654\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/reserve/reservations/guest",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reserve", "reservations", "guest"]
+        }
+      },
+      "response": []
+    }
+  ]
+}

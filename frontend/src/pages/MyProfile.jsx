@@ -21,7 +21,7 @@ const MyProfile = () => {
     ]
 
   return (
-    <section>
+    <section className="min-h-screen">
       <div className="h-20 lg:h-28 flex items-center mx-auto max-w-[90%]">
       <img src="/logo1.png" alt="logo" className="h-8 w-auto md:10" />
       </div>
@@ -37,7 +37,7 @@ const MyProfile = () => {
         <h2 className="mx-auto">My Profile</h2>
       </div>
 
-      <div className="flex gap-5 md:gap-10 justify-center md:justify-start w-[70%] md:w-[65%] mx-auto mt-15 mb-15">
+      <div className="flex gap-5 md:gap-10 justify-center md:justify-start w-[70%] md:w-[65%] mx-auto mt-15 mb-20">
       <div className="relative bg-[#EAEAEA] p-[15px] md:p-3 h-fit">
           <FaRegUser className="text-7xl md:text-9xl"/>
           <FaCamera className="absolute bottom-1 right-1"/>
@@ -51,7 +51,7 @@ const MyProfile = () => {
       </div>
 
       {profile.map((item, id) => 
-      <div key={id} className="flex flex-col mt-5 text-1xl text-[#3a3a3a] w-[80%] mx-auto md:w-[75%] md:mx-auto">
+      <div key={id} className="flex flex-col gap-[40px] mt-10 text-1xl text-[#3a3a3a] w-[80%] mx-auto md:w-[75%] md:mx-auto justify-between">
         <div className="flex justify-between items-center text-[20px]">
         <div>
           {item.name}

@@ -7,13 +7,21 @@ module.exports = (sequelize, DataTypes) => {
             primaryKey: true,
             autoIncrement: true
         },
+        supabaseId: {
+            type: DataTypes.UUID,
+            allowNull: false,
+            unique: true,
+            field: 'supabase_id'   // maps camelCase → snake_case
+        },
         firstName: {
             type: DataTypes.STRING,
-            allowNull: false
+            allowNull: false,
+            field: 'first_name'
         },
         lastName: {
             type: DataTypes.STRING,
-            allowNull: false
+            allowNull: false,
+            field: 'last_name'
         },
         email: {
             type: DataTypes.STRING,
@@ -23,68 +31,87 @@ module.exports = (sequelize, DataTypes) => {
                 isEmail: true
             }
         },
-        password_hash: {
-            type: DataTypes.STRING,
-            allowNull: false
-        },
+        // passwordHash: {
+        //     type: DataTypes.STRING,
+        //     allowNull: true,
+        //     field: 'password_hash'
+        // },
         phoneNumber: {
             type: DataTypes.STRING,
             allowNull: false,
-            unique: true
+            unique: true,
+            field: 'phone_number'
         },
-
         dateOfBirth: {
             type: DataTypes.DATEONLY,
-            allowNull: true
+            allowNull: true,
+            field: 'date_of_birth'
         },
         driverLicenseNumber: {
             type: DataTypes.STRING,
             allowNull: true,
-            unique: true
+            unique: true,
+            field: 'driver_license_number'
         },
         address: {
             type: DataTypes.STRING,
             allowNull: true
         },
+        emergencyContact: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'emergency_contact'
+        },
         accountType: {
             type: DataTypes.ENUM('customer', 'admin'),
             allowNull: false,
-            defaultValue: 'customer'
+            defaultValue: 'customer',
+            field: 'account_type'
         },
         isVerified: {
             type: DataTypes.BOOLEAN,
-            defaultValue: false
+            defaultValue: false,
+            field: 'is_verified'
         }
     }, {
         tableName: 'users',
         timestamps: true,
-        underscored: true
+        underscored: true,
+        defaultScope: {
+            attributes: {
+                exclude: [
+                    'supabaseId',
+                    // 'passwordHash',
+                    'createdAt',
+                    'updatedAt'
+                ]
+            }
+        }
     });
-
     // Associations
     User.associate = (models) => {
-        // the admin/owner associations
-        User.hasMany(models.Car, { foreignKey: 'owner_id', as: 'ownedCars' });
+        User.hasMany(models.Car, { foreignKey: 'userId', as: 'ownedCars' });
 
-        // customer association
-        User.hasMany(models.Reservation, { 
-            foreignKey: 'customer_id', 
+        User.hasMany(models.Reservation, {
+            foreignKey: 'userId',
             as: 'customerReservations'
         });
+
         User.hasMany(models.Payment, {
-            foreignKey: 'customer_id',
+            foreignKey: 'userId',
             as: 'customerPayments'
         });
+
         User.hasMany(models.Review, {
-            foreignKey: 'customer_id',
+            foreignKey: 'userId',
             as: 'customerReviews'
         });
 
-        // both the owner and customer
         User.hasMany(models.Notification, {
-            foreignKey: 'user_id',
+            foreignKey: 'userId',
             as: 'notifications'
         });
     };
+
     return User;
 };
