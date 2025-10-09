@@ -8,6 +8,7 @@ import SignIn from "./pages/SignIn"
 import MyProfile from "./pages/MyProfile"
 import EditProfile from "./pages/EditProfile"
 import Disclaimer from "./pages/Disclaimer"
+import Checkout from "./pages/Checkout"
 
 
 /**
