@@ -7,14 +7,14 @@ export default function AuthChoiceModal() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center z-50">
+    <div className="fixed inset-0 flex items-center justify-center z-50 ">
       
-      <div className="bg-white rounded-lg shadow-lg w-[90%] max-w-md px-6 py-15 relative">
+      <div className="bg-white rounded-lg shadow-lg w-[70%] max-w-md px-6 py-20 relative border border-[#3a3a3a]">
         
        
         <button
           onClick={() => setIsOpen(false)}
-          className="absolute top-3 right-8 text-gray-100  bg-gray-400 px-2"
+          className="absolute top-3 right-8 text-gray-100  bg-gray-400 px-2 "
         >
           <FaTimes size={24} />
         </button>
