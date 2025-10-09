@@ -1,3 +1,5 @@
+import Header from "../components/Header"
+import { Footer } from "../components/Footer";
 import HeroSection from "../CarReservation/HeroSection";
 import CarTile from "../components/BrowseCars/CarTile";
 import { useState, useEffect } from "react";
