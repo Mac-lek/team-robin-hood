@@ -1,5 +1,3 @@
-import Header from "./components/Header"
-import { Footer } from "./components/Footer"
 import BrowseCars from "./pages/BrowseCars"
 import CarReservation from "./pages/CarReservation"
 import Signup from "./pages/Signup"
