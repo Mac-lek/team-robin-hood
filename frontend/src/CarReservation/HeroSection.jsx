@@ -3,7 +3,7 @@ import React from 'react'
 const HeroSection = () => {
   return (
   	<section className="">
-		<div className="relative max-w-[90%] mx-auto">
+		<div className="relative max-w-[90%] mt-28 mx-auto">
 			<div className="w-full h-[60vh] sm:h-[70vh] lg:h-[90vh]">
 				<img src="/hero.png" loading="lazy" className="w-full h-full object-cover" />
 			</div>
