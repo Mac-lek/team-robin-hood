@@ -1,11 +1,13 @@
 import { useRef } from "react";
 import { FaCalendar, FaSearch } from "react-icons/fa";
 
+
 function todayISO() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
 
 const COL_WRAPPER =
   "flex-none shrink-0 min-w-[280px] snap-start md:flex-auto md:min-w-0 md:shrink";
@@ -25,7 +27,6 @@ function DateField({
   required,
 }) {
   const inputRef = useRef(null);
-
   const openPicker = () => {
     const el = inputRef.current;
     if (!el) return;
@@ -82,17 +83,62 @@ function DateField({
   );
 }
 
+function DatalistAddressField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder = "Airport, city or address",
+  required,
+  options = [],
+}) {
+  const listId = `${id}-list`;
+  return (
+    <div className={`${COL_WRAPPER} flex flex-col gap-2`}>
+      <label htmlFor={id} className="text-sm font-semibold text-gray-700">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          list={listId}
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="w-full h-11 rounded-md border pl-10 pr-3 outline-none focus:ring-2 focus:ring-[#C9A36A]"
+          autoComplete="off"
+          required={required}
+        />
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <FaSearch />
+        </span>
+        <datalist id={listId}>
+          {options.map((opt) => (
+            <option key={opt} value={opt} />
+          ))}
+        </datalist>
+      </div>
+    </div>
+  );
+}
+
 export function BookingForm({
-  pickupAddress,
-  setPickupAddress,
-  dropoffAddress,
-  setDropoffAddress,
-  pickupAt,
-  setPickupAt,
-  dropoffAt,
-  setDropoffAt,
+  pickupAddress, setPickupAddress,
+  dropoffAddress, setDropoffAddress,
+  pickupAt, setPickupAt,
+  dropoffAt, setDropoffAt,
   onApply,
 }) {
+  const CITY_OPTIONS = [
+    "Uyo, Akwa Ibom",
+    "Airport Road, Uyo",
+    "Port Harcourt, Rivers",
+    "Calabar, Cross River",
+    "Lagos, Lagos",
+    "Abuja, FCT",
+  ];
+
   const minPickup = todayISO();
   const minDropoff = pickupAt || todayISO();
 
@@ -127,29 +173,20 @@ export function BookingForm({
 
   return (
     <form
-      className="w-full rounded-2xl bg-white p-4 shadow-xl ring-1 ring-black/5"
+      className="w-full rounded-2xl bg-white py-4 md:py-5 shadow-xl ring-1 ring-black/5"
       onSubmit={onSubmit}
       noValidate
     >
       <div className="max-w-[100%] mx-auto">
         <div className={ROW_WRAPPER}>
-          <div className={`${COL_WRAPPER} flex flex-col gap-2`}>
-            <label className="text-sm font-semibold text-gray-700">
-              Pick Up Address <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                value={pickupAddress}
-                onChange={(e) => setPickupAddress(e.target.value)}
-                placeholder="Airport, city or address"
-                className="w-full h-11 rounded-md border pl-10 pr-3 outline-none focus:ring-2 focus:ring-[#C9A36A]"
-              />
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <FaSearch />
-              </span>
-            </div>
-          </div>
+          <DatalistAddressField
+            id="pickup-address"
+            label="Pick Up Address"
+            value={pickupAddress}
+            onChange={setPickupAddress}
+            options={CITY_OPTIONS}
+            required
+          />
 
           <DateField
             id="pickup-date"
@@ -161,23 +198,14 @@ export function BookingForm({
             required
           />
 
-          <div className={`${COL_WRAPPER} flex flex-col gap-2`}>
-            <label className="text-sm font-semibold text-gray-700">
-              Drop Off Address <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                value={dropoffAddress}
-                onChange={(e) => setDropoffAddress(e.target.value)}
-                placeholder="Airport, city or address"
-                className="w-full h-11 rounded-md border pl-10 pr-3 outline-none focus:ring-2 focus:ring-[#C9A36A]"
-              />
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-                <FaSearch />
-              </span>
-            </div>
-          </div>
+          <DatalistAddressField
+            id="dropoff-address"
+            label="Drop Off Address"
+            value={dropoffAddress}
+            onChange={setDropoffAddress}
+            options={CITY_OPTIONS}
+            required
+          />
 
           <DateField
             id="dropoff-date"

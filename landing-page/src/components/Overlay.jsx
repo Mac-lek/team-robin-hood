@@ -80,6 +80,48 @@ function DateField({
   );
 }
 
+
+function DatalistAddressField({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder = "Airport, city or address",
+  required,
+  options = [],
+}) {
+  const listId = `${id}-list`;
+  return (
+	<>
+	  <label htmlFor={id} className="text-sm font-semibold text-gray-700">
+		{label} {required && <span className="text-red-500">*</span>}
+	  </label>
+	  <div className="relative">
+		<input
+		  id={id}
+		  list={listId}
+		  type="text"
+		  value={value}
+		  onChange={(e) => onChange(e.target.value)}
+		  placeholder={placeholder}
+		  className="w-full h-11 rounded-md border pl-10 pr-3 outline-none focus:ring-2 focus:ring-[#C9A36A]"
+		  autoComplete="off"
+		  required={required}
+		/>
+		<span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+		  <FaSearch />
+		</span>
+		<datalist id={listId}>
+		  {options.map((opt) => (
+			<option key={opt} value={opt} />
+		  ))}
+		</datalist>
+	  </div>
+	</>
+  );
+}
+
+
 export function BookingForm() {
   const [pickupAt, setPickupAt] = useState("");
   const [dropoffAt, setDropoffAt] = useState("");
@@ -87,7 +129,16 @@ export function BookingForm() {
 	const [dropoffAddress, setDropoffAddress] = useState("");
   const minPickup = todayISO();
   const minDropoff = pickupAt || todayISO();
+	const CITY_OPTIONS = [
+    "Uyo, Akwa Ibom",
+    "Airport Road, Uyo",
+    "Port Harcourt, Rivers",
+    "Calabar, Cross River",
+    "Lagos, Lagos",
+    "Abuja, FCT",
+  ];
 
+  
   const handlePickupChange = (v) => {
     setPickupAt(v);
     if (dropoffAt && v && dropoffAt < v) {
@@ -128,19 +179,14 @@ export function BookingForm() {
     >
       <div className="max-w-[90%] mx-auto grid md:grid-cols-5 gap-3">
         <div className="flex flex-col gap-5">
-          <label className="text-sm font-semibold text-gray-700">Pick Up Address<span className="text-red-500">*</span></label>
-          <div className="relative">
-            <input
-              type="text"
-              value={pickupAddress}
-              onChange={(e) => setPickupAddress(e.target.value)}
-              placeholder="Airport, city or address"
-              className="w-full rounded-md border px-10 py-2 outline-none focus:ring-2 focus:ring-[#C9A36A]"
-            />
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              <FaSearch />
-            </span>
-          </div>
+          <DatalistAddressField
+            id="pickup-address"
+            label="Pick Up Address"
+            value={pickupAddress}
+            onChange={setPickupAddress}
+            options={CITY_OPTIONS}
+            required
+          />
         </div>
 
         {/* Pick Up Date */}
@@ -157,19 +203,14 @@ export function BookingForm() {
 
         {/* Drop Off Address */}
         <div className="flex flex-col gap-5">
-          <label className="text-sm font-semibold text-gray-700">Drop Off Address<span className="text-red-500">*</span></label>
-          <div className="relative">
-            <input
-              type="text"
-              value={dropoffAddress}
-              onChange={(e) => setDropoffAddress(e.target.value)}
-              placeholder="Airport, city or address"
-              className="w-full rounded-md border px-10 py-2 outline-none focus:ring-2 focus:ring-[#C9A36A]"
-            />
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
-              <FaSearch />
-            </span>
-          </div>
+			<DatalistAddressField
+				id="dropoff-address"
+				label="Drop Off Address"
+				value={dropoffAddress}
+				onChange={setDropoffAddress}
+				options={CITY_OPTIONS}
+				required
+			/>
         </div>
 
         {/* Drop Off Date */}
