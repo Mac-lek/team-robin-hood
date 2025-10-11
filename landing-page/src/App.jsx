@@ -1,10 +1,8 @@
-import {HeroSection} from "./components/HeroSection"
-import { HelpSection } from "./components/HelpSection"
-import { Footer } from "./components/Footer"
-import { HowItWork } from "./components/HowItWork"
-import {CarCollection} from "./components/CarCollection"
+import {Footer} from "./components/Footer"
 import Header from "./components/Header"
-import { Overlay } from "./components/Overlay"
+import Home from "./pages/Home"
+import Contact from "./pages/Contact"
+import { Routes, Route } from 'react-router-dom'
 
 function App() {
  
@@ -14,11 +12,10 @@ function App() {
 			<Header />
 			{/* Spacer for fixed header height */}
 			<div className="h-20 lg:h-28" aria-hidden="true" />
-			<HeroSection />
-			<Overlay />
-			<HowItWork />
-			<CarCollection />
-			<HelpSection />
+			<Routes>
+				<Route path="/" element={<Home />} />
+				<Route path="/contact" element={<Contact />} />
+			</Routes>
 			<Footer />
 		</div>
     </>

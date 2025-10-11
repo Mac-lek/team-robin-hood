@@ -1,11 +1,43 @@
-import { useState } from 'react'
+import BrowseCars from "./pages/BrowseCars"
+import CarReservation from "./pages/CarReservation"
+import Signup from "./pages/Signup"
+import { Routes, Route, Navigate } from "react-router-dom"
+import SignIn from "./pages/SignIn"
+import MyProfile from "./pages/MyProfile"
+import EditProfile from "./pages/EditProfile"
+import Disclaimer from "./pages/Disclaimer"
+import Checkout from "./pages/Checkout"
+
+
+/**
+ * Every Image used in the project is stored in the public folder
+ * Add will be replaced with the actual images coming from the backend
+ * Also image will be deleted once that setup is done
+ */
+
 
 
 function App() {
 
   return (
     <>
-      <h1 className="underline text-5xl font-bold">TEAM ROBIN HOOD FRONTEND SCAFFOLD</h1>
+		<div className="relative flex flex-col">
+			
+
+			<div className="" aria-hidden="true" />
+			<Routes>
+				<Route default element={<Navigate to="/cars" />} />
+				<Route path="/cars" element={<BrowseCars />} />
+				<Route path="/rent" element={<CarReservation />} />
+				<Route path="/signup" element={<Signup />} />
+				<Route path="/signin" element={<SignIn />} />
+				<Route path="/profile" element={<MyProfile />} />
+				<Route path="/editprofile" element={<EditProfile />} />
+				<Route path="/disclaimer" element={<Disclaimer />} />
+				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
+			</Routes>
+			
+		</div>
     </>
   )
 }
