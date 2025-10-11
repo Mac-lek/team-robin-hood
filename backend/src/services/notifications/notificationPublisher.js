@@ -1,0 +1,182 @@
+const { getChannel } = require('../../utils/rabbitmq');
+const { 
+  getGuestSoftReservationTemplate, 
+  getGuestReminderTemplate, 
+  getLoggedInUserReservationTemplate 
+} = require('../../utils/emailTemplates');
+
+// Generic notification publisher
+async function publishNotification(notification) {
+  try {
+    const channel = getChannel();
+    await channel.assertQueue('notifications', { durable: true });
+    channel.sendToQueue('notifications', Buffer.from(JSON.stringify(notification)), { persistent: true });
+    console.log(`Notification published: ${notification.type} to ${notification.to}`);
+  } catch (error) {
+    console.error('Failed to publish notification:', error);
+    throw error;
+  }
+}
+
+// Generic notification builder (legacy support)
+function buildNotification({ type, title, message, to, sent_via, channel }) {
+  return { type, title, message, to, sent_via: sent_via || channel };
+}
+
+// Reservation-specific notification builders
+async function publishGuestSoftReservation(reservationData) {
+  try {
+    const template = getGuestSoftReservationTemplate(reservationData);
+    
+    const notification = {
+      type: 'guest_soft_reservation',
+      to: reservationData.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      reservationId: reservationData.reservationId,
+      userId: reservationData.userId,
+      metadata: {
+        reservationType: 'guest',
+        status: 'soft',
+        expirationTime: reservationData.expirationTime
+      }
+    };
+
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish guest soft reservation notification:', error);
+    throw error;
+  }
+}
+
+async function publishGuestReminder(reservationData) {
+  try {
+    const template = getGuestReminderTemplate(reservationData);
+    
+    const notification = {
+      type: 'guest_reminder',
+      to: reservationData.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      reservationId: reservationData.reservationId,
+      userId: reservationData.userId,
+      metadata: {
+        reservationType: 'guest',
+        status: 'soft',
+        reminderType: 'expiration_warning'
+      }
+    };
+
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish guest reminder notification:', error);
+    throw error;
+  }
+}
+
+async function publishLoggedInUserReservation(reservationData) {
+  try {
+    const template = getLoggedInUserReservationTemplate(reservationData);
+    
+    const notification = {
+      type: 'logged_in_reservation',
+      to: reservationData.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      reservationId: reservationData.reservationId,
+      userId: reservationData.userId,
+      metadata: {
+        reservationType: 'personal_account',
+        status: 'pending',
+        requiresPayment: true
+      }
+    };
+
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish logged-in user reservation notification:', error);
+    throw error;
+  }
+}
+
+// Future payment notification builders (commented out for now)
+/*
+async function publishPaymentSuccess(reservationData) {
+  // Implementation for payment success notifications
+}
+
+async function publishPaymentFailure(reservationData) {
+  // Implementation for payment failure notifications
+}
+*/
+
+// Helper function to build reservation data for notifications
+function buildReservationNotificationData(reservation, car, user, reservationType) {
+  const reservationDetails = {
+    startDate: reservation.startDate,
+    endDate: reservation.endDate,
+    pickupLocation: reservation.pickupLocation,
+    dropoffLocation: reservation.dropoffLocation,
+    totalDays: reservation.totalDays
+  };
+
+  const carDetails = {
+    make: car.make,
+    model: car.model,
+    year: car.year,
+    color: car.color,
+    location: car.location
+  };
+
+  const baseData = {
+    reservationId: reservation.id,
+    userId: user.id,
+    firstName: user.firstName,
+    email: user.email,
+    carDetails,
+    reservationDetails,
+    totalCost: reservation.totalCost
+  };
+
+  // Add type-specific data
+  if (reservationType === 'guest') {
+    return {
+      ...baseData,
+      expirationTime: reservation.expiresAt ? new Date(reservation.expiresAt).toLocaleString() : null,
+      timeRemaining: reservation.expiresAt ? Math.ceil((new Date(reservation.expiresAt) - new Date()) / (1000 * 60 * 60)) : null
+    };
+  }
+
+  return baseData;
+}
+
+// Non-blocking notification publisher (doesn't throw errors)
+async function publishNotificationSafe(notificationFunction, ...args) {
+  try {
+    await notificationFunction(...args);
+  } catch (error) {
+    console.error('Safe notification publish failed:', error);
+    // Don't throw - this ensures notifications don't break the main flow
+  }
+}
+
+module.exports = { 
+  publishNotification, 
+  buildNotification,
+  publishGuestSoftReservation,
+  publishGuestReminder,
+  publishLoggedInUserReservation,
+  buildReservationNotificationData,
+  publishNotificationSafe
+  // publishPaymentSuccess,
+  // publishPaymentFailure,
+};

@@ -1,22 +1,23 @@
 const express = require('express');
 const router = express.Router();
-const { getAvailableCars, getCarById,createReservation } = require('./reservation.controller');
-const validationMiddleware = require('../../middleware/validationMiddleware');
-const guestMiddleware = require('../../middleware/guestMiddleware');
-const createAuthMiddleware = require('../../middleware/auth');
-const authMiddleware = createAuthMiddleware();
+const { getAvailableCars, getCarById,createReservation, updateReservation, getUserReservations } = require('./reservation.controller');
 const {
-    getAvailableCarsSchema,
-    getCarByIdSchema,
-    createReservationSchema
-} = require('../../validations/reservationSchemas');
+    validateGetAvailableCars,
+    validateGetCarById,
+    validateCreateReservation,
+    validateGetUserReservations,
+    validateUpdateReservation
+
+} = require('../../middleware/validationMiddleware');
+const {  requireAuth, identifyUser } = require('../../middleware/auth');
+
 
 
 // GET /api/cars/available
 // Searches and filters cars based on date and location.
 router.get(
     '/cars/available', 
-    validationMiddleware(getAvailableCarsSchema, 'query'), 
+    validateGetAvailableCars, 
     getAvailableCars
 );
 
@@ -24,28 +25,28 @@ router.get(
 // Retrieves detailed information about a single car.
 router.get(
     '/cars/:id', 
-    validationMiddleware(getCarByIdSchema, 'params'), 
+    validateGetCarById, 
     getCarById
 );
 
-
-// --- Reservation Endpoints ---
-
-// POST /api/reservations/user
-// FIRM RESERVE: Requires authentication (logged-in user) and validates the reservation data.
-router.post(
-    '/reservations/user', 
-    authMiddleware, // Authenticates and attaches req.user (which contains the ID)
-    validationMiddleware(createReservationSchema, 'body'), 
-    createReservation
+router.patch(
+    '/reservations/:id',
+    requireAuth,
+    validateUpdateReservation,
+    updateReservation
 );
 
-// POST /api/reservations/guest
-// SOFT RESERVE: Requires a visitor ID (guestMiddleware) and full guest details.
+router.get(
+    '/reservations/my-reservations',
+    requireAuth,
+    validateGetUserReservations,
+    getUserReservations
+);
+
 router.post(
-    '/reservations/guest', 
-    guestMiddleware, // Attaches req.guestId
-    validationMiddleware(createReservationSchema, 'body'), 
+    '/reservations/createreservation', 
+    identifyUser,       
+    validateCreateReservation,
     createReservation
 );
 

@@ -4,13 +4,15 @@ const bodyParser = require('body-parser');
 const dotenv = require("dotenv");
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan'); // logging middleware
+require("./src/config/redisConfig");
+
 
 dotenv.config();
 
 
 // Import RabbitMQ connection
 const { connectRabbitMQ } = require('./src/utils/rabbitmq');
-const { startNotificationConsumer } = require('./src/services/notificationConsumer');
+const { startNotificationConsumer } = require('./src/services/notifications/notificationConsumer');
 
 // Import models (Sequelize instance + models)
 
@@ -62,4 +64,8 @@ app.get('/health', (req, res) => {
 // ------------------ SERVER ------------------
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
+  // Start the cron job when the server starts
+  scheduleGuestReminders();
+  scheduleReservationExpiry();
+  console.log('Reservation schedulers (reminders and expiry) have been started.');
 });

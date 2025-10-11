@@ -2,7 +2,7 @@ const CarMapper = require("./car.mapper");
 const carService = require("./car.service");
 const CreateCarDto = require("./dto/create-car.dto");
 const UpdateCarDto = require("./dto/update-car.dto");
-const { publishNotification, buildNotification } = require("../../services/notificationPublisher");
+const { publishNotification, buildNotification } = require("../../services/notifications/notificationPublisher");
 
 //create a new car
 exports.createCar = async (req, res) => {
