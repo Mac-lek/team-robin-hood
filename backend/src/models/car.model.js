@@ -73,7 +73,7 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: false
         },
         status: {
-            type: DataTypes.ENUM('available', 'reserved', 'unavailable', 'maintenance'),
+            type: DataTypes.ENUM('available', 'unavailable', 'maintenance'),
             defaultValue: 'available'
         },
         tag: {
@@ -87,6 +87,35 @@ module.exports = (sequelize, DataTypes) => {
         underscored: true,
         defaultScope: {
             attributes: { exclude: ['vin', 'licensePlate', 'createdAt', 'updatedAt'] }
+        },
+
+        scopes: {
+            availableIn(startDate, endDate) {
+                return {
+                    where: {
+                        [Op.and]: [
+                            // 1. The car should not be in maintenance or manually disabled
+                            { status: 'available' },
+
+                            // 2. The car must NOT have conflicting reservations
+                            literal(`
+                                NOT EXISTS (
+                                    SELECT 1 
+                                    FROM reservations AS r
+                                    WHERE
+                                        r.car_id = "Car"."id"
+                                        AND r.status IN ('confirmed', 'pending')
+               a                         AND (
+                                            r.start_date, r.end_date
+                                        ) OVERLAPS (
+                                            '${startDate}'::DATE, '${endDate}'::DATE
+                                        )
+                                )
+                            `)
+                        ]
+                    }
+                };
+            }
         }
     });
 

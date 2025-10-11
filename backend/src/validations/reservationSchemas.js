@@ -1,56 +1,71 @@
 const Joi = require('joi');
 
-/**
- * @description Schema for validating the query parameters for fetching available cars.
- */
 const getAvailableCarsSchema = Joi.object({
-    pickupLocation: Joi.string().trim().required(),
-    dropoffLocation: Joi.string().trim(),
+    pickupLocation: Joi.string().trim().min(3).required(),
     startDate: Joi.date().iso().required().messages({
-        'date.format': 'Start date must be in ISO 8601 format (e.g., YYYY-MM-DD)'
+        'date.format': 'Start date must be in YYYY-MM-DD format',
     }),
-    endDate: Joi.date().iso().greater(Joi.ref('startDate')).required().messages({
-        'date.format': 'End date must be in ISO 8601 format (e.g., YYYY-MM-DD)',
-        'date.greater': 'End date must be after the start date'
+    endDate: Joi.date().iso().min(Joi.ref('startDate')).required().messages({
+        'date.format': 'End date must be in YYYY-MM-DD format',
+        'date.min': 'End date must be on or after the start date',
     }),
+    page: Joi.number().integer().min(1).default(1),
+    limit: Joi.number().integer().min(1).default(10),
+});
+
+const getCarByIdSchema = Joi.object({
+    id: Joi.number().integer().positive().required(),
+});
+
+const baseReservationSchema = Joi.object({
+    carId: Joi.number().integer().positive().required(),
+    startDate: Joi.date().iso().min('now').required().messages({
+        'date.format': 'Start date must be in YYYY-MM-DD format',
+        'date.min': 'Start date cannot be in the past',
+    }),
+    endDate: Joi.date().iso().min(Joi.ref('startDate')).required().messages({
+        'date.min': 'End date must be on or after the start date',
+    }),
+    pickupLocation: Joi.string().trim().min(3).required(),
+    dropoffLocation: Joi.string().trim().min(3).required(),
+    specialRequests: Joi.string().trim().allow('').optional(),
+    paystackReference: Joi.string().trim().required(),
+});
+
+const guestReservationSchema = baseReservationSchema.keys({
+    firstName: Joi.string().trim().min(2).required(),
+    lastName: Joi.string().trim().min(2).required(),
+    email: Joi.string().email().required(),
+    phoneNumber: Joi.string().trim().min(10).required(),
+    driverLicenseNumber: Joi.string().trim().min(5).required(),
+});
+
+const getUserReservationsSchema = Joi.object({
     page: Joi.number().integer().min(1).default(1),
     limit: Joi.number().integer().min(1).default(10)
 });
 
-/**
- * @description Schema for validating the ID parameter when fetching a single car.
- */
-const getCarByIdSchema = Joi.object({
-    id: Joi.number().integer().positive().required()
-});
-
-/**
- * @description Schema for validating the body of a reservation creation request.
- */
-const createReservationSchema = Joi.object({
-    carId: Joi.number().integer().positive().required(),
-    startDate: Joi.date().iso().min('now').required().messages({
-        'date.format': 'Start date must be in ISO 8601 format (e.g., YYYY-MM-DD)',
+// Schema for PATCH /reservations/:id
+const updateReservationSchema = Joi.object({
+    // Fields that can be updated
+    startDate: Joi.date().iso().min('now').messages({
+        'date.format': 'Start date must be in YYYY-MM-DD format',
         'date.min': 'Start date cannot be in the past'
     }),
-    endDate: Joi.date().iso().greater(Joi.ref('startDate')).required().messages({
-        'date.format': 'End date must be in ISO 8601 format (e.g., YYYY-MM-DD)',
-        'date.greater': 'End date must be after the start date'
+    endDate: Joi.date().iso().min(Joi.ref('startDate')).messages({
+        'date.min': 'End date must be on or after the start date'
     }),
-    pickupLocation: Joi.string().trim().required(),
-    dropoffLocation: Joi.string().trim().required(),
-    
-    // Guest-specific fields. They are optional in the schema because the controller
-    // itself contains the logic to conditionally require them if no authenticated user is found.
-    firstName: Joi.string().trim().optional(),
-    lastName: Joi.string().trim().optional(),
-    email: Joi.string().email().optional(),
-    phoneNumber: Joi.string().trim().optional(),
-    driverLicenseNumber: Joi.string().trim().optional()
-});
+    pickupLocation: Joi.string().trim().min(3),
+    dropoffLocation: Joi.string().trim().min(3),
+    specialRequests: Joi.string().trim().allow('').optional()
+}).min(1); 
+
 
 module.exports = {
     getAvailableCarsSchema,
     getCarByIdSchema,
-    createReservationSchema
+    baseReservationSchema,
+    guestReservationSchema,
+    getUserReservationsSchema,
+    updateReservationSchema
 };
