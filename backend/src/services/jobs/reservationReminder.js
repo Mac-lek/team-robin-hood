@@ -1,5 +1,5 @@
 const cron = require('node-cron');
-const { Op } = require('sequelize');
+const { Op, literal } = require('sequelize');
 const { Reservation, User, Car } = require('../../models'); 
 const { 
   publishGuestReminder,

@@ -30,21 +30,21 @@ router.get(
 );
 
 router.patch(
-    '/reservations/:id',
+    '/:id',
     requireAuth,
     validateUpdateReservation,
     updateReservation
 );
 
 router.get(
-    '/reservations/my-reservations',
+    '/my-reservations',
     requireAuth,
     validateGetUserReservations,
     getUserReservations
 );
 
 router.post(
-    '/reservations/createreservation', 
+    '/createreservation', 
     identifyUser,       
     validateCreateReservation,
     createReservation

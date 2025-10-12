@@ -1,4 +1,5 @@
 'use strict';
+const { Op, literal } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
     const Car = sequelize.define('Car', {
         id: {
@@ -105,7 +106,7 @@ module.exports = (sequelize, DataTypes) => {
                                     WHERE
                                         r.car_id = "Car"."id"
                                         AND r.status IN ('confirmed', 'pending')
-               a                         AND (
+                                        AND (
                                             r.start_date, r.end_date
                                         ) OVERLAPS (
                                             '${startDate}'::DATE, '${endDate}'::DATE

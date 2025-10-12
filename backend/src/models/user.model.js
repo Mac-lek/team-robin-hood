@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) => {
         },
         supabaseId: {
             type: DataTypes.UUID,
-            allowNull: false,
+            allowNull: true,
             unique: true,
             field: 'supabase_id'   // maps camelCase → snake_case
         },
@@ -63,7 +63,7 @@ module.exports = (sequelize, DataTypes) => {
             field: 'emergency_contact'
         },
         accountType: {
-            type: DataTypes.ENUM('customer', 'admin'),
+            type: DataTypes.ENUM('customer', 'admin', 'guest'),
             allowNull: false,
             defaultValue: 'customer',
             field: 'account_type'

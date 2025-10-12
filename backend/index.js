@@ -9,6 +9,8 @@ require("./src/config/redisConfig");
 
 dotenv.config();
 
+const { scheduleGuestReminders, scheduleReservationExpiry } = require('./src/services/jobs/reservationReminder');
+
 
 // Import RabbitMQ connection
 const { connectRabbitMQ } = require('./src/utils/rabbitmq');
@@ -55,7 +57,7 @@ connectRabbitMQ()
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use("/api/cars", carRoutes);
-app.use("/api/reserve", reservationRoutes);
+app.use("/api/reservation", reservationRoutes);
 // Health check
 app.get('/health', (req, res) => {
   res.status(200).send('OK');
