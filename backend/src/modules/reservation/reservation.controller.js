@@ -1,11 +1,13 @@
 const { Op, literal } = require('sequelize');
-const { Car, Reservation, User, CarAvailability } = require('../../models');
+const { sequelize, Car, Reservation, User, CarAvailability } = require('../../models');
+const { calculateReservationCost } = require('../../utils/calculateReservationCost')
 const { 
   publishGuestSoftReservation, 
   publishLoggedInUserReservation,
   buildReservationNotificationData,
   publishNotificationSafe 
 } = require('../../services/notifications/notificationPublisher');
+const redisClient = require("../../config/redisConfig");
 
 exports.getAvailableCars = async (req, res) => {
     try {
@@ -117,25 +119,30 @@ exports.createReservation = async (req, res) => {
             // Find or create the guest user record
             [user] = await User.findOrCreate({
                 where: { email },
-                defaults: { firstName, lastName, email, phoneNumber, driverLicenseNumber, accountType: 'customer', isVerified: false },
-                    transaction
-                });
+                defaults: {
+                    firstName, lastName, email, phoneNumber,
+                    driverLicenseNumber, accountType: 'guest', isVerified: false
+                },
+                transaction
+            });
         } else {
             user = await User.findByPk(customerId, { transaction });
         }
 
         // Check if car exists & is available
-        const car = await Car.findByPk(carId, { transaction, attributes: ['id', 'dailyRate', 'weeklyRate', 'monthlyRate', 'make', 'model', 'year'] });
+        const car = await Car.findByPk(carId, {
+            transaction,
+            attributes: ['id', 'dailyRate', 'weeklyRate', 'monthlyRate', 'make', 'model', 'year']
+        });
         if (!car) {
             await transaction.rollback();
             return res.status(404).json({ message: "Car not found." });
         }
 
-        const tempReservation = Reservation.build({ carId, startDate, endDate });
-        await tempReservation.runHooks('beforeSave', { transaction }); // Manually run hook
-        const totalCost = tempReservation.totalCost;
+        const { totalCost, totalDays } = calculateReservationCost(car, startDate, endDate);
 
-        const paymentResult = await paymentService.verifyPayment({
+
+        /**const paymentResult = await paymentService.verifyPayment({
             amount: totalCost,
             reference: paystackReference,
         });
@@ -144,7 +151,7 @@ exports.createReservation = async (req, res) => {
             await transaction.rollback();
             return res.status(400).json({ message: `Payment verification failed: ${paymentResult.message}` });
         }
-
+        **/
         // Conflict Handling (against firm holds: 'confirmed' or 'pending')
         const firmConflict = await Reservation.findOne({
             where: {
@@ -191,6 +198,8 @@ exports.createReservation = async (req, res) => {
             specialRequests,
             status: finalStatus,
             paymentStatus: 'paid', 
+            totalCost,
+            totalDays,
 
         }, { transaction });
         await transaction.commit();
@@ -231,11 +240,19 @@ exports.createReservation = async (req, res) => {
 };
 
 exports.getUserReservations = async (req, res) => {
-    const { userId } = req;
-    const { page, limit } = req.query;
-    const cacheKey = `user:${userId}:reservations:page:${page}:limit:${limit}`;
-
     try {
+        const supabaseUserId = req.user?.id; // Supabase UUID
+        const { page = 1, limit = 10 } = req.query;
+
+        // Get local user that matches the Supabase user
+        const localUser = await User.findOne({ where: { supabaseId: supabaseUserId } });
+            if (!localUser) {
+            return res.status(404).json({ message: "User not found in local database." });
+        }
+
+        const userId = localUser.id; // ✅ Integer ID (local database)
+        const cacheKey = `user:${userId}:reservations:page:${page}:limit:${limit}`;
+
         // Check cache first
         const cachedReservations = await redisClient.get(cacheKey);
         if (cachedReservations) {
@@ -272,11 +289,19 @@ exports.getUserReservations = async (req, res) => {
 
 exports.updateReservation = async (req, res) => {
     const { id } = req.params;
-    const { userId } = req;
+    const supabaseUserId = req.user?.id;
     const newDetails = req.body;
     let transaction;
 
+
     try {
+        // Get local user (since Supabase uses UUID)
+        const localUser = await User.findOne({ where: { supabaseId: supabaseUserId } });
+        if (!localUser) {
+        return res.status(404).json({ message: "User not found in local database." });
+        }
+
+        const userId = localUser.id; // ✅ Integer ID (used in foreign key)
         transaction = await sequelize.transaction();
 
         // Find the user's reservation

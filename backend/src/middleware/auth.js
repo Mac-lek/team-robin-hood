@@ -16,8 +16,12 @@ exports.requireAuth = async (req, res, next) => {
       return res.status(401).json({ message: 'Authentication required. Please log in.' });
     }
 
-    const { data, error } = await supabase.auth.getUser(token);
-    
+    const supabaseWithAuth = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY, {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+
+    const { data, error } = await supabaseWithAuth.auth.getUser();
+
     // If token is invalid, block the request.
     if (error) {
       return res.status(401).json({ message: 'Invalid or expired token.' });
