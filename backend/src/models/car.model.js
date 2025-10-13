@@ -69,6 +69,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.TEXT,
             allowNull: true
         },
+        rules: {
+            type: DataTypes.JSONB,
+            allowNull: true,
+        },
         carType: {
             type: DataTypes.ENUM('sedan', 'suv', 'hatchback', 'truck', 'coupe', 'convertible', 'van', 'wagon', 'other'),
             allowNull: false

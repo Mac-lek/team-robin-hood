@@ -25,6 +25,9 @@ const userRoutes = require('./src/modules/user/user.route');
 const authRoutes = require('./src/modules/auth/auth.route');
 const carRoutes = require('./src/modules/car/car.route');
 const reservationRoutes = require('./src/modules/reservation/reservation.routes');
+const adminAvailabilityRoutes = require('./src/modules/admin/adminAvailability.route');
+const adminReservationRoutes = require('./src/modules/admin/adminReservation.route');
+const adminReportsRoutes = require('./src/modules/admin/adminReports.route');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -39,7 +42,7 @@ app.use(cookieParser()); // parse cookies
 db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
-
+  
 // RabbitMQ connection
 connectRabbitMQ()
     .then(() => {
@@ -58,6 +61,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use("/api/cars", carRoutes);
 app.use("/api/reservation", reservationRoutes);
+app.use('/api/admin/availability', adminAvailabilityRoutes);
+app.use('/api/admin/reservations', adminReservationRoutes);
+app.use('/api/admin/reports', adminReportsRoutes);
 // Health check
 app.get('/health', (req, res) => {
   res.status(200).send('OK');
