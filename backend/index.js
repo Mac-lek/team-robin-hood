@@ -6,13 +6,17 @@ const cookieParser = require('cookie-parser');
 const morgan = require('morgan'); // logging middleware
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require("./src/config/swagger")
+require("./src/config/redisConfig");
+
 
 dotenv.config();
+
+const { scheduleGuestReminders, scheduleReservationExpiry } = require('./src/services/jobs/reservationReminder');
 
 
 // Import RabbitMQ connection
 const { connectRabbitMQ } = require('./src/utils/rabbitmq');
-const { startNotificationConsumer } = require('./src/services/notificationConsumer');
+const { startNotificationConsumer } = require('./src/services/notifications/notificationConsumer');
 
 // Import models (Sequelize instance + models)
 
@@ -56,7 +60,7 @@ connectRabbitMQ()
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use("/api/cars", carRoutes);
-app.use("/api/reserve", reservationRoutes);
+app.use("/api/reservation", reservationRoutes);
 // Health check
 app.get('/health', (req, res) => {
   res.status(200).send('OK');
@@ -65,4 +69,8 @@ app.get('/health', (req, res) => {
 // ------------------ SERVER ------------------
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
+  // Start the cron job when the server starts
+  scheduleGuestReminders();
+  scheduleReservationExpiry();
+  console.log('Reservation schedulers (reminders and expiry) have been started.');
 });

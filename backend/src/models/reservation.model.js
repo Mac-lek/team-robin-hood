@@ -1,6 +1,6 @@
 'use strict';
 const { differenceInCalendarDays } = require('date-fns');
-const GUEST_RESERVE_WINDOW = parseInt(process.env.GUEST_RESERVE_WINDOW || "30", 10); 
+const GUEST_RESERVE_WINDOW = parseInt(process.env.GUEST_RESERVE_WINDOW || "720", 10); // 12 hours in minutes 
 
 
 // Helper function to calculate expiration time
@@ -76,10 +76,6 @@ module.exports = (sequelize, DataTypes) => {
         totalDays: {
             type: DataTypes.INTEGER,
             allowNull: false
-        },
-        depositAmount: {
-            type: DataTypes.DECIMAL(10, 2),
-            allowNull: true
         },
         confirmationSentAt: {
             type: DataTypes.DATE,

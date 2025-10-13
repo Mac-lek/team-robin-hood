@@ -5,6 +5,12 @@ import { FaGlobe, FaChevronDown, FaBars, FaTimes } from "react-icons/fa";
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
 
+  const openBooking = (e) => {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('open-booking-modal'));
+    setIsOpen(false);
+  };
+
   return (
 	<header className='fixed inset-x-0 top-0 z-30 bg-white h-20 lg:h-28 flex items-center justify-between'>
 		<nav className='lg:bg-transparent bg-white items-center  flex justify-between px-6 lg:px-0 w-full max-w-[90%] mx-auto '>
@@ -28,7 +34,11 @@ const Header = () => {
 			</ul>
 		</div>
 
-		<a href="#" className='hidden lg:block px-8 py-2 text-[20px] text-white font-bold bg-[#C9A36A] rounded-lg transition-colors duration-300 hover:bg-[#b99757]'>
+		<a
+        href="#"
+        onClick={openBooking}
+        className='hidden lg:block px-8 py-2 text-[20px] text-white font-bold bg-[#C9A36A] rounded-lg transition-colors duration-300 hover:bg-[#b99757]'
+      >
 			Reserve Now
 		</a>
 
@@ -36,7 +46,6 @@ const Header = () => {
 			{isOpen ? <FaTimes /> : <FaBars />}
 		</div>
 
-		{/* Click-away backdrop for mobile menu */}
 		{isOpen && (
 			<div
 				className='fixed inset-0 z-40 lg:hidden'
@@ -62,7 +71,7 @@ const Header = () => {
 				</li>
 
 			<li>
-				<a href="#" className='px-8 py-2 text-[20px] text-white font-bold bg-[#C9A36A] rounded-lg transition-colors duration-300 hover:bg-[#b99757]'>
+				<a href="#" onClick={openBooking} className='px-8 py-2 text-[20px] text-white font-bold bg-[#C9A36A] rounded-lg transition-colors duration-300 hover:bg-[#b99757]'>
 			Reserve Now
 		</a>
 			</li>

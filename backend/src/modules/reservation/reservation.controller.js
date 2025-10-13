@@ -1,35 +1,27 @@
 const { Op, literal } = require('sequelize');
-const { Car, Reservation, User, CarAvailability } = require('../../models');
-const GUEST_RESERVE_WINDOW = parseInt(process.env.GUEST_RESERVE_WINDOW || "30", 10);
-
+const { sequelize, Car, Reservation, User, CarAvailability } = require('../../models');
+const { calculateReservationCost } = require('../../utils/calculateReservationCost')
+const { 
+  publishGuestSoftReservation, 
+  publishLoggedInUserReservation,
+  buildReservationNotificationData,
+  publishNotificationSafe 
+} = require('../../services/notifications/notificationPublisher');
+const redisClient = require("../../config/redisConfig");
 
 exports.getAvailableCars = async (req, res) => {
     try {
         const { pickupLocation, dropoffLocation, startDate, endDate, page = 1, limit = 10 } = req.query;
-        if (!pickupLocation || !startDate || !endDate) {
-            return res.status(400)
-            .json({ message: "Missing required parameters" });
-        }
 
         const pageInt = parseInt(page, 10);
         const limitInt = parseInt(limit, 10);
 
         //Find cars available in that time range
-        const {rows: cars, count } = await Car.findAndCountAll({
+        const {rows: cars, count } = await Car.scope(
+            ({method: ['availableIn', startDate, endDate] })
+        ).findAndCountAll({
             where: {
                 location: { [Op.iLike]: `%${pickupLocation}%` },
-                [Op.and]: literal(`
-                    NOT EXISTS (
-                        SELECT 1 
-                        FROM reservations r
-                        WHERE r.car_id = "Car"."id"
-                        AND r.status IN ('confirmed','pending')
-                        AND NOT (
-                            r.end_date < '${startDate}' OR 
-                            r.start_date > '${endDate}'
-                        )
-                    )
-                `),
             },
             distinct: true,
             offset: (pageInt - 1) * limitInt,
@@ -110,23 +102,56 @@ exports.createReservation = async (req, res) => {
         specialRequests,
         phoneNumber,
         driverLicenseNumber,
+        paystackReference
     } = req.body;
 
     const customerId = req.userId;
-    const guestId = req.guestId; // from guestMiddleware
 
     let transaction;
 
     try {
-        transaction = await Car.sequelize.transaction();
-        // Check if car exists & is available
-        const car = await Car.findByPk(carId, { transaction });
-        if (!car || car.status !== "available") {
-            await transaction.rollback();
-            return res.status(404)
-                    .json({ message: "Car not found or unavailable" });
+        transaction = await sequelize.transaction();
+
+        let user;
+        const isGuest = !customerId;
+
+        if (isGuest) {
+            // Find or create the guest user record
+            [user] = await User.findOrCreate({
+                where: { email },
+                defaults: {
+                    firstName, lastName, email, phoneNumber,
+                    driverLicenseNumber, accountType: 'guest', isVerified: false
+                },
+                transaction
+            });
+        } else {
+            user = await User.findByPk(customerId, { transaction });
         }
 
+        // Check if car exists & is available
+        const car = await Car.findByPk(carId, {
+            transaction,
+            attributes: ['id', 'dailyRate', 'weeklyRate', 'monthlyRate', 'make', 'model', 'year']
+        });
+        if (!car) {
+            await transaction.rollback();
+            return res.status(404).json({ message: "Car not found." });
+        }
+
+        const { totalCost, totalDays } = calculateReservationCost(car, startDate, endDate);
+
+
+        /**const paymentResult = await paymentService.verifyPayment({
+            amount: totalCost,
+            reference: paystackReference,
+        });
+
+        if (!paymentResult.success) {
+            await transaction.rollback();
+            return res.status(400).json({ message: `Payment verification failed: ${paymentResult.message}` });
+        }
+        **/
         // Conflict Handling (against firm holds: 'confirmed' or 'pending')
         const firmConflict = await Reservation.findOne({
             where: {
@@ -140,68 +165,31 @@ exports.createReservation = async (req, res) => {
 
         if (firmConflict) {
             await transaction.rollback();
+            //trigger refund
             return res.status(409).json({ error: "Car is unavailable; a firm reservation already exists." });
         }
 
-        
-        // Determine Reservation Details
-        let userId = customerId || null;
-        let reservationType;
-        let finalStatus;
-        
-        if (customerId) {
-            // logged-in user
-            reservationType = "personal_account";
-            finalStatus = "pending";
-        } else {
-            // guest user
-            reservationType = "guest";
-            finalStatus = "soft";
-
-            // guest details validation
-            if (!email || !firstName || !lastName || !phoneNumber || !driverLicenseNumber) {
-                await transaction.rollback();
-                return res.status(400).json({
-                    message: "As a guest, you must provide full name, email, phone number, and driver license number."
-                });
-            }
-
-            // Create/Find Guest User record (for FK)
-            const [guestUser, created] = await User.findOrCreate({
-                where: { email },
-                defaults: {
-                    firstName, lastName, email, phoneNumber, driverLicenseNumber,
-                    accountType: 'customer',
-                    isVerified: false,
-                    supabaseId: literal('gen_random_uuid()') 
-                },
-                transaction
-            });
-            userId = guestUser.id;
-        }
-
-        // Handle Soft Reserve Overrides (If an account holder is booking, they override any soft reserves)
-        if (customerId) {
+        if (!isGuest) { // Only logged-in users can override
             await Reservation.update({
-                status: 'canceled', // Cancel the soft reservation
+                status: 'canceled',
                 overridenBy: customerId,
-                notes: literal(`CONCAT(COALESCE(notes, ''), ' | Overriden by User ID: ${customerId} at ${new Date().toISOString()}')`)
+                notes: literal(`CONCAT(COALESCE(notes, ''), ' | Overridden by User ID: ${customerId} on ${new Date().toISOString()}')`)
             }, {
                 where: {
                     carId,
-                    status: 'soft',
+                    status: 'soft', // Target only soft reservations
                     startDate: { [Op.lte]: endDate },
                     endDate: { [Op.gte]: startDate }
                 },
                 transaction
             });
         }
-    
+        const finalStatus = isGuest ? 'soft' : 'confirmed';
+        const reservationType = isGuest ? 'guest' : 'personal_account';
         // Create reservation
         const reservation = await Reservation.create({
-            userId,
+            userId: user.id,
             carId,
-            guestId: guestId || null,
             reservationType,
             startDate,
             endDate,
@@ -209,25 +197,165 @@ exports.createReservation = async (req, res) => {
             dropoffLocation,
             specialRequests,
             status: finalStatus,
+            paymentStatus: 'paid', 
+            totalCost,
+            totalDays,
+
         }, { transaction });
         await transaction.commit();
 
-        let successMessage;
-        if (reservationType === 'guest') {
-            const expirationMinutes = GUEST_RESERVE_WINDOW;
-            successMessage = `Your soft-reserve has been successfully placed! You have exactly ${expirationMinutes} minutes to create an account using the email address (${email}) and complete the payment. If you do not create an account and confirm payment within this time, your soft-reserve hold will expire and the car may become available to others.`;
-        } else {
-            successMessage = "Firm reservation created successfully. Please proceed to payment to confirm the booking.";
+        // Send email notifications (non-blocking)
+        try {
+            const cacheKey = `user:${user.id}:reservation:${reservation.id}`;
+            const reservationDetailsForCache = {
+                ...reservation.toJSON(),
+                car: { make: car.make, model: car.model, year: car.year },
+                customer: { firstName: user.firstName, lastName: user.lastName, email: user.email }
+            };
+            const cacheExpirySeconds = (new Date(endDate).getTime() - Date.now()) / 1000;
+            await redisClient.set(cacheKey, JSON.stringify(reservationDetailsForCache), { EX: Math.round(cacheExpirySeconds) });
+        } catch (cacheError) {
+            console.error("Failed to cache reservation:", cacheError);
         }
 
-        return res.status(201).json({
-            message: successMessage,
+        // Send notification
+        const notificationData = buildReservationNotificationData(reservation, car, user, reservationType);
+        if (isGuest) {
+            publishNotificationSafe(publishGuestSoftReservation, notificationData);
+        } else {
+            publishNotificationSafe(publishLoggedInUserReservation, notificationData);
+        }
+        
+        res.status(201).json({
+            message: `Reservation successfully created with status: ${finalStatus}`,
             reservation,
-            confirmationWindowMinutes: reservationType === 'guest' ? GUEST_RESERVE_WINDOW : null
         });
+
+        
     } catch (error) {
         if (transaction) await transaction.rollback();
-        console.error(error);
-        return res.status(500).json({ error: "Error reserving car" });
+        console.error("Error during final reservation creation:", error);
+        res.status(500).json({ message: "An error occurred during the reservation process." });
     }
 };
+
+exports.getUserReservations = async (req, res) => {
+    try {
+        const supabaseUserId = req.user?.id; // Supabase UUID
+        const { page = 1, limit = 10 } = req.query;
+
+        // Get local user that matches the Supabase user
+        const localUser = await User.findOne({ where: { supabaseId: supabaseUserId } });
+            if (!localUser) {
+            return res.status(404).json({ message: "User not found in local database." });
+        }
+
+        const userId = localUser.id; // ✅ Integer ID (local database)
+        const cacheKey = `user:${userId}:reservations:page:${page}:limit:${limit}`;
+
+        // Check cache first
+        const cachedReservations = await redisClient.get(cacheKey);
+        if (cachedReservations) {
+            return res.json(JSON.parse(cachedReservations));
+        }
+
+        // If not in cache, query the database
+        const { rows: reservations, count } = await Reservation.findAndCountAll({
+            where: { userId },
+            include: { model: Car, as: 'car', attributes: ['make', 'model', 'year', 'photos'] },
+            order: [['startDate', 'DESC']],
+            offset: (page - 1) * limit,
+            limit: limit
+        });
+
+        const response = {
+            reservations,
+            total: count,
+            page: parseInt(page, 10),
+            totalPages: Math.ceil(count / limit)
+        };
+
+        //  Store the result in cache for future requests (e.g., for 5 minutes)
+        await redisClient.set(cacheKey, JSON.stringify(response), { EX: 300 });
+
+        res.json(response);
+    } catch (error) {
+        console.error("Error fetching user reservations:", error);
+        res.status(500).json({ message: "Failed to retrieve reservations." });
+    }
+};
+
+
+
+exports.updateReservation = async (req, res) => {
+    const { id } = req.params;
+    const supabaseUserId = req.user?.id;
+    const newDetails = req.body;
+    let transaction;
+
+
+    try {
+        // Get local user (since Supabase uses UUID)
+        const localUser = await User.findOne({ where: { supabaseId: supabaseUserId } });
+        if (!localUser) {
+        return res.status(404).json({ message: "User not found in local database." });
+        }
+
+        const userId = localUser.id; // ✅ Integer ID (used in foreign key)
+        transaction = await sequelize.transaction();
+
+        // Find the user's reservation
+        const reservation = await Reservation.findOne({ where: { id, userId }, transaction });
+        if (!reservation) {
+            await transaction.rollback();
+            return res.status(404).json({ message: "Reservation not found or you do not have permission to edit it." });
+        }
+
+        // Check for conflicts with the new dates, EXCLUDING the current reservation
+        if (newDetails.startDate || newDetails.endDate) {
+            const startDate = newDetails.startDate || reservation.startDate;
+            const endDate = newDetails.endDate || reservation.endDate;
+
+            const conflict = await Reservation.findOne({
+                where: {
+                    id: { [Op.ne]: id }, // Exclude the current reservation from the check
+                    carId: reservation.carId,
+                    status: { [Op.in]: ['confirmed', 'pending'] },
+                    [Op.or]: [
+                        { startDate: { [Op.between]: [startDate, endDate] } },
+                        { endDate: { [Op.between]: [startDate, endDate] } },
+                        { [Op.and]: [{ startDate: { [Op.lte]: startDate } }, { endDate: { [Op.gte]: endDate } }] }
+                    ]
+                },
+                transaction
+            });
+
+            if (conflict) {
+                await transaction.rollback();
+                return res.status(409).json({ message: "The car is not available for the newly selected dates." });
+            }
+        }
+
+        // Update the reservation. The 'beforeSave' hook will auto-recalculate cost and days.
+        await reservation.update(newDetails, { transaction });
+        await transaction.commit();
+
+        // Invalidate cache entries related to this user's reservations
+        await redisClient.del(`user:${userId}:reservation:${id}`);
+        // For simplicity, we can also delete the list cache. More advanced patterns exist.
+        const keys = await redisClient.keys(`user:${userId}:reservations:*`);
+        if (keys.length > 0) {
+            await redisClient.del(keys);
+        }
+
+        res.json({ message: "Reservation updated successfully.", reservation });
+    } catch (error) {
+        if (transaction) await transaction.rollback();
+        console.error("Error updating reservation:", error);
+        res.status(500).json({ message: "Failed to update reservation." });
+    }
+};
+
+
+
+

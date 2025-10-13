@@ -23,19 +23,65 @@ exports.signup = async (req, res) => {
             return res.status(400).json({ error: 'All required fields must be provided' });
         }
 
-        // Check if email already exists locally
+        // Check if the user exists locally
         const existingUser = await User.findOne({ where: { email } });
+
         if (existingUser) {
+            // Case 1: Guest trying to upgrade to full customer
+            if (existingUser.accountType === 'guest') {
+                let { data, error } = await supabase.auth.signUp({ email, password });
+
+                // If the Supabase account already exists, sign in instead of failing
+                if (error && error.message.toLowerCase().includes('already registered')) {
+                    const loginResult = await supabase.auth.signInWithPassword({ email, password });
+                    if (loginResult.error) return res.status(400).json({ error: loginResult.error.message });
+                    data = loginResult.data;
+                }
+
+                //  Any other signup error → return
+                if (error && !error.message.toLowerCase().includes('already registered')) {
+                    return res.status(400).json({ error: error.message });
+                }
+
+                const supabaseUser = data.user;
+
+                // 🧱 Upgrade the guest to a full verified customer
+                await existingUser.update({
+                    supabaseId: supabaseUser.id,
+                    firstName,
+                    lastName,
+                    phoneNumber,
+                    dateOfBirth,
+                    emergencyContact: emergencyContact || null,
+                    address: address || null,
+                    driverLicenseNumber: driverLicenseNumber || null,
+                    accountType: 'customer',
+                    isVerified: true,
+                });
+
+                return res.status(200).json({
+                    message: 'Guest account upgraded to full customer account successfully',
+                    supabaseUser,
+                    localUser: existingUser,
+                });
+            }
+
+            // 🧱 Case 2: Already a registered full customer or admin
             return res.status(400).json({ error: 'Email already in use' });
         }
 
-        // Create user in Supabase
-        const { data, error } = await supabase.auth.signUp({ email, password });
-        if (error) return res.status(400).json({ error: error.message });
+        // 🧩 Case 3: Fresh new user (no guest record)
+        let { data, error } = await supabase.auth.signUp({ email, password });
+        if (error && error.message.toLowerCase().includes('already registered')) {
+            const loginResult = await supabase.auth.signInWithPassword({ email, password });
+            if (loginResult.error) return res.status(400).json({ error: loginResult.error.message });
+            data = loginResult.data;
+        } else if (error) {
+            return res.status(400).json({ error: error.message });
+        }
 
         const supabaseUser = data.user;
 
-        // Create user in local DB
         const localUser = await User.create({
             supabaseId: supabaseUser.id,
             firstName,
@@ -45,12 +91,18 @@ exports.signup = async (req, res) => {
             dateOfBirth,
             emergencyContact: emergencyContact || null,
             address: address || null,
-            driverLicenseNumber: driverLicenseNumber || null
+            driverLicenseNumber: driverLicenseNumber || null,
+            accountType: 'customer', // default new signup is a customer
+            isVerified: true,
         });
 
-        res.status(201).json({ supabaseUser, localUser });
-    } catch (error) {
-        console.error('Signup Error:', error);
+        return res.status(201).json({
+            message: 'User registered successfully',
+            supabaseUser,
+            localUser,
+        }); 
+        } catch (error) {
+            console.error('Signup Error:', error);
 
         // Handle unique constraint errors gracefully
         if (error.name === 'SequelizeUniqueConstraintError') {
