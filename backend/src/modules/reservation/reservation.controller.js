@@ -126,7 +126,13 @@ exports.createReservation = async (req, res) => {
                 transaction
             });
         } else {
-            user = await User.findByPk(customerId, { transaction });
+            // ✅ Supabase users use UUID, but local DB uses integer PK
+            user = await User.findOne({ where: { supabaseId: customerId }, transaction });
+
+            if (!user) {
+                await transaction.rollback();
+                return res.status(404).json({ message: "Linked user not found in local database." });
+            }
         }
 
         // Check if car exists & is available
@@ -172,8 +178,8 @@ exports.createReservation = async (req, res) => {
         if (!isGuest) { // Only logged-in users can override
             await Reservation.update({
                 status: 'canceled',
-                overridenBy: customerId,
-                notes: literal(`CONCAT(COALESCE(notes, ''), ' | Overridden by User ID: ${customerId} on ${new Date().toISOString()}')`)
+                overridenBy: user.id, // fetched from local DB, integer FK
+                notes: literal(`CONCAT(COALESCE(notes, ''), ' | Overridden by User ID: ${user.id} on ${new Date().toISOString()}')`)
             }, {
                 where: {
                     carId,

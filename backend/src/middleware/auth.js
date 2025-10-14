@@ -15,6 +15,7 @@ exports.requireAuth = async (req, res, next) => {
 
     // 1. If no token, block the request immediately.
     if (!token) {
+      console.error('No token provided');
       return res.status(401).json({ message: 'Authentication required. Please log in.' });
     }
 
@@ -22,8 +23,11 @@ exports.requireAuth = async (req, res, next) => {
     const { data: { user }, error } = await supabase.auth.getUser(token);
 
     if (error || !user) {
+      console.error('Supabase token validation failed:', error || 'No user found');
       return res.status(401).json({ message: 'Invalid or expired token.' });
     }
+
+    console.log('Supabase user:', user);
     
     // 3. Fetch the corresponding user from your local database.
     const localUser = await User.findOne({
@@ -32,8 +36,11 @@ exports.requireAuth = async (req, res, next) => {
     });
 
     if (!localUser) {
+      console.error('Local user not found for Supabase ID:', user.id);
       return res.status(403).json({ error: "User not found in our system." });
     }
+
+    console.log('Local user:', localUser);
 
     // 4. Attach both Supabase user and local user details to the request.
     req.supabaseUser = user;

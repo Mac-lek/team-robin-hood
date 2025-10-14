@@ -1,6 +1,6 @@
 const express = require('express');
-const {requireAuth }= require('../../middleware/auth');
 const { getProfile, updateProfile } = require('./user.controller');
+const {requireAuth }= require('../../middleware/auth');
 
 const router = express.Router();
 

@@ -5,7 +5,8 @@ class UpdateCarDto {
   constructor({
   make, 
   model, 
-  year, 
+  year,
+  rules,
   color, 
   licensePlate, 
   vin, 
@@ -23,6 +24,7 @@ class UpdateCarDto {
     this.make = make;
     this.model = model;
     this.year = year;
+    this.rules = data.rules; // Include rules
     this.color = color;
     this.licensePlate = licensePlate;
     this.vin = vin;
