@@ -1,34 +1,18 @@
 const express = require('express');
 const router = express.Router();
-
 const {
   createAvailability,
   getAvailability,
+  updateAvailability,
   deleteAvailability,
-} = require('./adminAvailability.controller');
-
+} = require('./adminAvailability.controller'); // Ensure these functions exist
 const { requireAuth } = require('../../middleware/auth');
-const requireRole = require('../../middleware/requireRole'); // ✅ FIXED
+const authorize = require('../../middleware/authorize');
 
-router.post(
-  '/cars/:carId/availability',
-  requireAuth,
-  requireRole(['owner', 'admin']),
-  createAvailability
-);
-
-router.get(
-  '/cars/:carId/availability',
-  requireAuth,
-  requireRole(['owner', 'admin']),
-  getAvailability
-);
-
-router.delete(
-  '/cars/:carId/availability/:availabilityId',
-  requireAuth,
-  requireRole(['owner', 'admin']),
-  deleteAvailability
-);
+// Routes for managing car availability
+router.post('/', requireAuth, authorize(['owner', 'admin']), createAvailability);
+router.get('/:carId', requireAuth, authorize(['owner', 'admin']), getAvailability);
+router.put('/:carId/:availabilityId', requireAuth, authorize(['owner', 'admin']), updateAvailability); // Added PUT route
+router.delete('/:carId/:availabilityId', requireAuth, authorize(['owner', 'admin']), deleteAvailability);
 
 module.exports = router;

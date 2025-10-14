@@ -15,12 +15,19 @@ exports.signup = async (req, res) => {
             dateOfBirth,
             emergencyContact,
             address,
-            driverLicenseNumber
+            driverLicenseNumber,
+            accountType // Allow accountType to be passed in the request body
         } = req.body;
 
         // Validate required fields
-        if (!firstName || !lastName || !email || !password || !phoneNumber || !dateOfBirth) {
+        if (!firstName || !lastName || !email || !password) {
             return res.status(400).json({ error: 'All required fields must be provided' });
+        }
+
+        // Validate accountType (optional: restrict to specific roles)
+        const validAccountTypes = ['customer', 'admin', 'owner'];
+        if (accountType && !validAccountTypes.includes(accountType)) {
+            return res.status(400).json({ error: 'Invalid account type' });
         }
 
         // Check if the user exists locally
@@ -55,7 +62,7 @@ exports.signup = async (req, res) => {
                     emergencyContact: emergencyContact || null,
                     address: address || null,
                     driverLicenseNumber: driverLicenseNumber || null,
-                    accountType: 'customer',
+                    accountType: accountType || 'customer', // Default to 'customer' if not provided
                     isVerified: true,
                 });
 
@@ -87,12 +94,12 @@ exports.signup = async (req, res) => {
             firstName,
             lastName,
             email,
-            phoneNumber,
-            dateOfBirth,
+            phoneNumber: phoneNumber || null,
+            dateOfBirth: dateOfBirth || null,
             emergencyContact: emergencyContact || null,
             address: address || null,
             driverLicenseNumber: driverLicenseNumber || null,
-            accountType: 'customer', // default new signup is a customer
+            accountType: accountType || 'customer', // Default to 'customer' if not provided
             isVerified: true,
         });
 
@@ -100,9 +107,9 @@ exports.signup = async (req, res) => {
             message: 'User registered successfully',
             supabaseUser,
             localUser,
-        }); 
-        } catch (error) {
-            console.error('Signup Error:', error);
+        });
+    } catch (error) {
+        console.error('Signup Error:', error);
 
         // Handle unique constraint errors gracefully
         if (error.name === 'SequelizeUniqueConstraintError') {

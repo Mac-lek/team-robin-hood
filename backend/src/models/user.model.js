@@ -38,7 +38,7 @@ module.exports = (sequelize, DataTypes) => {
         // },
         phoneNumber: {
             type: DataTypes.STRING,
-            allowNull: false,
+            allowNull: true,
             unique: true,
             field: 'phone_number'
         },
@@ -63,7 +63,7 @@ module.exports = (sequelize, DataTypes) => {
             field: 'emergency_contact'
         },
         accountType: {
-            type: DataTypes.ENUM('customer', 'admin', 'guest'),
+            type: DataTypes.ENUM('customer', 'admin', 'owner', 'guest'),
             allowNull: false,
             defaultValue: 'customer',
             field: 'account_type'

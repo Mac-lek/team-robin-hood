@@ -6,10 +6,11 @@ const {
   getBookingsReport,
 } = require('./adminReports.controller');
 const { requireAuth } = require('../../middleware/auth');
-const requireRole = require('../../middleware/requireRole');
+const authorize = require('../../middleware/authorize');
 
-router.get('/reports/summary', requireAuth, requireRole(['owner', 'admin']), getSummaryReport);
-router.get('/reports/revenue', requireAuth, requireRole(['owner', 'admin']), getRevenueReport);
-router.get('/reports/bookings', requireAuth, requireRole(['owner', 'admin']), getBookingsReport);
+// Routes for admin/owner functionalities
+router.get('/reports/summary', requireAuth, authorize(['owner', 'admin']), getSummaryReport);
+router.get('/reports/revenue', requireAuth, authorize(['owner', 'admin']), getRevenueReport);
+router.get('/reports/bookings', requireAuth, authorize(['owner', 'admin']), getBookingsReport);
 
 module.exports = router;

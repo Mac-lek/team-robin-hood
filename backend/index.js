@@ -1,9 +1,10 @@
-// backend/index.js
 const express = require('express');
 const bodyParser = require('body-parser');
 const dotenv = require("dotenv");
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan'); // logging middleware
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require("./src/config/swagger")
 require("./src/config/redisConfig");
 
 
@@ -33,6 +34,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // ------------------ MIDDLEWARE ------------------
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(morgan('dev')); // logs HTTP requests
 app.use(bodyParser.json()); // parse JSON bodies
 app.use(bodyParser.urlencoded({ extended: true })); // parse URL-encoded bodies
@@ -42,7 +44,7 @@ app.use(cookieParser()); // parse cookies
 db.sequelize.authenticate()
   .then(() => console.log('Database connected...'))
   .catch(err => console.log('Error in connecting database: ' + err));
-  
+
 // RabbitMQ connection
 connectRabbitMQ()
     .then(() => {
