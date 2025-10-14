@@ -3,6 +3,12 @@ const { User } = require("../../models");
 // -------------------- GET PROFILE --------------------
 exports.getProfile = async (req, res) => {
     try {
+        console.log('req.user:', req.user);
+
+        if (!req.user) {
+            return res.status(403).json({ error: 'User not authenticated.' });
+        }
+
         const supabaseUser = req.user;
         let localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
 
@@ -18,6 +24,7 @@ exports.getProfile = async (req, res) => {
         }
 
         res.status(200).json({ user: localUser });
+
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
