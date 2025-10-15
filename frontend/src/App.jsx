@@ -7,6 +7,9 @@ import MyProfile from "./pages/MyProfile"
 import EditProfile from "./pages/EditProfile"
 import Disclaimer from "./pages/Disclaimer"
 import Checkout from "./pages/Checkout"
+import Refund from "./pages/Refund"
+import Privacy from "./pages/Privacy"
+import TermsCondition from "./pages/TermsCondition"
 
 
 /**
@@ -34,6 +37,9 @@ function App() {
 				<Route path="/profile" element={<MyProfile />} />
 				<Route path="/editprofile" element={<EditProfile />} />
 				<Route path="/disclaimer" element={<Disclaimer />} />
+				<Route path="/refund" element={<Refund />} />
+				<Route path="/privacy" element={<Privacy />} />
+				<Route path="/terms" element={<TermsCondition />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
 			

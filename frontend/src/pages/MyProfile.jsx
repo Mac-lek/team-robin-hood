@@ -51,7 +51,7 @@ const MyProfile = () => {
       </div>
 
       {profile.map((item, id) => 
-      <div key={id} className="flex flex-col gap-[40px] mt-10 text-1xl text-[#3a3a3a] w-[80%] mx-auto md:w-[75%] md:mx-auto justify-between">
+      <div key={id} className="flex flex-col gap-[40px] mt-10 text-1xl text-[#3a3a3a] w-[80%] mx-auto md:w-[75%] md:mx-auto justify-between mb-20">
         <div className="flex justify-between items-center text-[20px]">
         <div>
           {item.name}
