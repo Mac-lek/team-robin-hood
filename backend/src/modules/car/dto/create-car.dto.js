@@ -5,7 +5,7 @@ class CreateCarDto {
     this.make = make;
     this.model = model;
     this.year = year;
-    this.rules = data.rules; // Include rules
+    this.rules = rules; // Include rules
     this.color = color;
     this.licensePlate = licensePlate;
     this.vin = vin;

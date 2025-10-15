@@ -1,7 +1,10 @@
 const { createClient } = require('@supabase/supabase-js');
 const { User } = require("../../models");
-
+const {supabaseAdmin} = require("./../../lib/superBaseAdmin");
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
+const jwt = require("jsonwebtoken");
+const { publishNotificationSafe, publishWelcomeEmail, buildWelcomeNotificationData } = require('../../services/notifications/notificationPublisher');
+
 
 // -------------------- SIGNUP --------------------
 exports.signup = async (req, res) => {
@@ -120,6 +123,96 @@ exports.signup = async (req, res) => {
     }
 };
 
+exports.completeGuestSignup = async (req, res) => {
+  try {
+    const { token, password } = req.body;
+
+    if (!token || !password) {
+      return res.status(400).json({ error: 'Token and password are required' });
+    }
+
+    // 1️⃣ Decode guest signup token (generated during reservation)
+    const { userId, reservationId } = jwt.verify(token, process.env.JWT_SECRET);
+
+    // 2️⃣ Find the local guest user
+    const localUser = await User.findByPk(userId);
+    if (!localUser || localUser.accountType !== 'guest') {
+      return res.status(404).json({
+        message: 'Guest account not found or already activated.',
+      });
+    }
+
+    // 3️⃣ Create Supabase user account (email confirmed immediately)
+    const { data: createdUser, error: createError } = await supabaseAdmin.auth.admin.createUser({
+      email: localUser.email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        from_guest: true,
+        reservationId,
+      },
+    });
+
+    if (createError) {
+      console.error('Admin signup error:', createError);
+      return res.status(400).json({ message: 'Failed to create guest user.' });
+    }
+
+    const supabaseUser = createdUser.user;
+
+    // 4️⃣ Upgrade guest → customer in your local DB
+    await localUser.update({
+      supabaseId: supabaseUser.id,
+      accountType: 'customer',
+      isVerified: true,
+    });
+
+    // 5️⃣ Sign the user in immediately via the normal Supabase client
+    const { data: sessionData, error: signInError } = await supabase.auth.signInWithPassword({
+      email: localUser.email,
+      password,
+    });
+
+    if (signInError) {
+      console.error('Supabase signIn error:', signInError);
+      return res.status(200).json({
+        message: 'Account created, but automatic login failed. Please log in manually.',
+      });
+    }
+
+    const accessToken = sessionData.session.access_token;
+
+    const notificationData = buildWelcomeNotificationData(localUser, reservationId);
+    publishNotificationSafe(publishWelcomeEmail, notificationData);
+
+    // 6️⃣ Success response
+    return res.status(200).json({
+      message: 'Account created successfully! You are now logged in.',
+      token: accessToken,
+      user: {
+        id: supabaseUser.id,
+        email: localUser.email,
+        firstName: localUser.firstName,
+      },
+      reservationId,
+    });
+
+  } catch (error) {
+    if (error instanceof jwt.TokenExpiredError) {
+      return res.status(401).json({
+        message: 'This signup link has expired. Please create a new reservation.',
+      });
+    }
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ message: 'This signup link is invalid.' });
+    }
+
+    console.error('Error completing guest signup:', error);
+    return res.status(500).json({ message: 'An internal error occurred.' });
+  }
+};
+
+
 
 // -------------------- LOGIN --------------------
 exports.login = async (req, res) => {
@@ -128,6 +221,7 @@ exports.login = async (req, res) => {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) return res.status(401).json({ error: error.message });
 
+       
         res.cookie('supabase_access_token', data.session.access_token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
@@ -137,7 +231,13 @@ exports.login = async (req, res) => {
         const supabaseUser = data.user;
         const localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
 
-        res.status(200).json({ message: 'Logged in successfully!', supabaseUser, localUser });
+        
+        res.status(200).json({
+            message: 'Logged in successfully!',
+            accessToken: data.session.access_token, // Add this line
+            supabaseUser,
+            localUser
+        });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }

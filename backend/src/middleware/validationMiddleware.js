@@ -1,8 +1,8 @@
 const {
   getAvailableCarsSchema,
   getCarByIdSchema,
-  baseReservationSchema,
   guestReservationSchema,
+  loggedInUserReservationSchema,
   getUserReservationsSchema,
   updateReservationSchema
 } = require('../validations/reservationSchemas');
@@ -19,14 +19,18 @@ const validate = (schema, property) => (req, res, next) => {
 };
 
 const validateCreateReservation = (req, res, next) => {
-  const schema = req.userId ? baseReservationSchema : guestReservationSchema;
-  
-  const { error } = schema.validate(req.body, { abortEarly: false });
-  if (error) {
-      const details = error.details.map(d => d.message).join('. ');
-      return res.status(400).json({ message: `Invalid input: ${details}` });
-  }
-  next();
+  const isGuest = !req.userId;
+
+    const schema = isGuest ? guestReservationSchema : loggedInUserReservationSchema;
+
+    const { error } = schema.validate(req.body, { abortEarly: false });
+
+    if (error) {
+        const errorMessages = error.details.map(detail => detail.message.replace(/['"]/g, '')).join('. ');
+        return res.status(400).json({ message: `Invalid input: ${errorMessages}` });
+    }
+
+    next();
 };
 
 

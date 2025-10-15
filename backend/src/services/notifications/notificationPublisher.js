@@ -2,7 +2,10 @@ const { getChannel } = require('../../utils/rabbitmq');
 const { 
   getGuestSoftReservationTemplate, 
   getGuestReminderTemplate, 
-  getLoggedInUserReservationTemplate 
+  getLoggedInUserReservationTemplate,
+  getGuestReservationOverrideTemplate,
+  // getPaymentSuccessTemplate,
+  // getPaymentFailureTemplate, 
 } = require('../../utils/emailTemplates');
 
 // Generic notification publisher
@@ -169,6 +172,35 @@ async function publishNotificationSafe(notificationFunction, ...args) {
   }
 }
 
+async function publishGuestReservationOverride(reservationData) {
+  try {
+    const template = getGuestReservationOverrideTemplate(reservationData);
+    
+    const notification = {
+      type: 'guest_reservation_override',
+      to: reservationData.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      reservationId: reservationData.reservationId,
+      userId: reservationData.userId,
+      metadata: {
+        reservationType: 'guest',
+        status: 'canceled',
+        cancelReason: 'overridden_by_paid_user'
+      }
+    };
+
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish guest reservation override notification:', error);
+    throw error;
+  }
+}
+
+
 module.exports = { 
   publishNotification, 
   buildNotification,
@@ -176,7 +208,8 @@ module.exports = {
   publishGuestReminder,
   publishLoggedInUserReservation,
   buildReservationNotificationData,
-  publishNotificationSafe
+  publishNotificationSafe,
+  publishGuestReservationOverride,
   // publishPaymentSuccess,
   // publishPaymentFailure,
 };

@@ -2,11 +2,11 @@ const nodemailer = require('nodemailer');
 
 // Email template configurations
 const EMAIL_CONFIG = {
-  companyName: 'Team Robin Hood Car Rental',
-  supportEmail: process.env.SUPPORT_EMAIL || 'support@teamrobinhood.com',
+  companyName: 'CarConnect Rental',
+  supportEmail: process.env.SUPPORT_EMAIL || 'support@carconnect.com',
   supportPhone: process.env.SUPPORT_PHONE || '+234-XXX-XXXX',
-  websiteUrl: process.env.WEBSITE_URL || 'https://teamrobinhood.com',
-  logoUrl: process.env.LOGO_URL || 'https://teamrobinhood.com/logo.png',
+  websiteUrl: process.env.WEBSITE_URL || 'https://carconnect.com',
+  logoUrl: process.env.LOGO_URL || 'https://carconnect.com/logo.png',
   primaryColor: '#22c55e', // Green color matching dashboard
   secondaryColor: '#f8fafc',
   textColor: '#1f2937'
@@ -150,65 +150,66 @@ const getBaseTemplate = (content, subject) => `
 
 // Template for guest soft reservation confirmation
 const getGuestSoftReservationTemplate = (data) => {
-  const { firstName, carDetails, reservationDetails, totalCost, expirationTime } = data;
-  
-  const content = `
-    <h2>🚗 Your Car is Reserved - Action Required!</h2>
-    <p>Hi ${firstName},</p>
-    <p>Great news! We've temporarily reserved your car for your upcoming trip.</p>
+    const { firstName, carDetails, reservationDetails, totalCost, expirationTime, signupToken } = data;
+    const completeSignupUrl = `${EMAIL_CONFIG.websiteUrl}/complete-signup?token=${signupToken}`;
+
+    const content = `
+        <h2>🚗 Your Car is Reserved - Action Required!</h2>
+        <p>Hi ${firstName},</p>
+        <p>Great news! We've temporarily reserved your car for your upcoming trip.</p>
+        
+        <div class="car-details">
+            <h3>🚗 CAR DETAILS</h3>
+            <div class="detail-row">
+                <span class="detail-label">Vehicle:</span>
+                <span class="detail-value">${carDetails.year} ${carDetails.make} ${carDetails.model}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Color:</span>
+                <span class="detail-value">${carDetails.color}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Pickup Location:</span>
+                <span class="detail-value">${reservationDetails.pickupLocation}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Drop-off Location:</span>
+                <span class="detail-value">${reservationDetails.dropoffLocation}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Rental Period:</span>
+                <span class="detail-value">${reservationDetails.startDate} to ${reservationDetails.endDate} (${reservationDetails.totalDays} days)</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Total Cost:</span>
+                <span class="detail-value"><strong>₦${totalCost.toLocaleString()}</strong></span>
+            </div>
+        </div>
+        
+        <div class="warning-box">
+            <h4>⚠️ IMPORTANT: Secure Your Reservation</h4>
+            <p>You have <strong>12 hours</strong> to secure this reservation by creating an account and completing payment. After this time, your reservation will be canceled. Also note that a registered user can override your payment.</p>
+            <p><strong>Expires:</strong> ${expirationTime}</p>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="${completeSignupUrl}" 
+            class="cta-button">Create Account & Complete Reservation</a>
+        </div>
+        
+        <h3>✅ NEXT STEPS:</h3>
+        <ol>
+            <li>Create your account using <strong>${data.email}</strong></li>
+            <li>Receive your pickup instructions after account confirmation</li>
+        </ol>
+        
+        <p>If you have any questions about your reservation, please don't hesitate to contact us.</p>
+    `;
     
-    <div class="car-details">
-        <h3>🚗 CAR DETAILS</h3>
-        <div class="detail-row">
-            <span class="detail-label">Vehicle:</span>
-            <span class="detail-value">${carDetails.year} ${carDetails.make} ${carDetails.model}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Color:</span>
-            <span class="detail-value">${carDetails.color}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Pickup Location:</span>
-            <span class="detail-value">${reservationDetails.pickupLocation}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Drop-off Location:</span>
-            <span class="detail-value">${reservationDetails.dropoffLocation}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Rental Period:</span>
-            <span class="detail-value">${reservationDetails.startDate} to ${reservationDetails.endDate} (${reservationDetails.totalDays} days)</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Total Cost:</span>
-            <span class="detail-value"><strong>₦${totalCost.toLocaleString()}</strong></span>
-        </div>
-    </div>
-    
-    <div class="warning-box">
-        <h4>⚠️ IMPORTANT: Secure Your Reservation</h4>
-        <p>You have <strong>12 hours</strong> to secure this reservation by creating an account and completing payment. After this time, another user can reserve this car.</p>
-        <p><strong>Expires:</strong> ${expirationTime}</p>
-    </div>
-    
-    <div style="text-align: center;">
-        <a href="${EMAIL_CONFIG.websiteUrl}/create-account?email=${encodeURIComponent(data.email)}&reservation=${data.reservationId}" 
-           class="cta-button">Create Account & Complete Reservation</a>
-    </div>
-    
-    <h3>✅ NEXT STEPS:</h3>
-    <ol>
-        <li>Create your account using <strong>${data.email}</strong></li>
-        <li>Receive your pickup instructions after account confirmation</li>
-    </ol>
-    
-    <p>If you have any questions about your reservation, please don't hesitate to contact us.</p>
-  `;
-  
-  return {
-    subject: `🚗 Your ${carDetails.year} ${carDetails.make} ${carDetails.model} is Reserved - Complete Your Booking`,
-    html: getBaseTemplate(content, `Reservation Confirmation - ${carDetails.make} ${carDetails.model}`),
-    text: `
+    return {
+        subject: `🚗 Your ${carDetails.year} ${carDetails.make} ${carDetails.model} is Reserved - Complete Your Booking`,
+        html: getBaseTemplate(content, `Reservation Confirmation - ${carDetails.make} ${carDetails.model}`),
+        text: `
 Hi ${firstName},
 
 Great news! We've temporarily reserved your car for your upcoming trip.
@@ -220,7 +221,7 @@ CAR DETAILS:
 • Dates: ${reservationDetails.startDate} to ${reservationDetails.endDate} (${reservationDetails.totalDays} days)
 • Total Cost: ₦${totalCost.toLocaleString()}
 
-⚠️ IMPORTANT: You have 12 hours to secure this reservation by creating an account and completing payment. After this time, another user can reserve this car.
+⚠️ IMPORTANT: You have 12 hours to secure this reservation by creating an account and completing payment. After this time,your reservation will be canceled. Also note that a registered user can override your payment.
 
 Expires: ${expirationTime}
 
@@ -228,9 +229,52 @@ Expires: ${expirationTime}
 1. Create your account using ${data.email}
 2. Receive your pickup instructions after account confirmation
 
-Create Account: ${EMAIL_CONFIG.websiteUrl}/create-account?email=${encodeURIComponent(data.email)}&reservation=${data.reservationId}
-
+Create Account: ${completeSignupUrl}
 Questions? Reply to this email or call us at ${EMAIL_CONFIG.supportPhone}
+
+Best regards,
+${EMAIL_CONFIG.companyName}
+    `
+  };
+};
+
+// Template for welcoming a new user after guest signup
+const getWelcomeEmailTemplate = (data) => {
+  const { firstName, reservationId } = data;
+  const paymentUrl = `${EMAIL_CONFIG.websiteUrl}/payment?reservation=${reservationId}`;
+
+  const content = `
+    <h2>✅ Welcome Aboard, ${firstName}!</h2>
+    <p>Your CarConnect account has been successfully created. We're thrilled to have you with us!</p>
+    <p>Your car is still on hold, and the final step is to complete the payment to confirm your booking.</p>
+    
+    <div class="warning-box">
+        <h4>Next Step: Confirm Your Booking</h4>
+        <p>Please complete your payment to finalize your reservation. Your 12-hour hold is still active.</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="${paymentUrl}" 
+           class="cta-button">Complete Your Reservation Payment</a>
+    </div>
+    
+    <p>Once payment is complete, you'll receive a final confirmation with all your trip details. Welcome to the CarConnect family!</p>
+  `;
+  
+  return {
+    subject: `Welcome to CarConnect! Let's Finalize Your Reservation`,
+    html: getBaseTemplate(content, `Welcome to CarConnect!`),
+    text: `
+Hi ${firstName},
+
+Welcome to CarConnect! Your account has been successfully created.
+
+Next Step: Confirm Your Booking
+Your car is still on hold. Please complete your payment to finalize your reservation. Your 12-hour hold is still active.
+
+Complete Payment Now: ${paymentUrl}
+
+Once payment is complete, you'll receive a final confirmation with all your trip details.
 
 Best regards,
 ${EMAIL_CONFIG.companyName}
@@ -240,7 +284,9 @@ ${EMAIL_CONFIG.companyName}
 
 // Template for guest reminder (6 hours remaining)
 const getGuestReminderTemplate = (data) => {
-  const { firstName, carDetails, reservationDetails, totalCost, timeRemaining } = data;
+    const { firstName, carDetails, reservationDetails, totalCost, timeRemaining } = data;
+    const completeSignupUrl = `${EMAIL_CONFIG.websiteUrl}/complete-signup?token=${signupToken}`; // ✅ CORRECTED SECURE LINK
+
   
   const content = `
     <h2>⏰ Complete Your Reservation - ${timeRemaining} Hours Left!</h2>
@@ -270,7 +316,7 @@ const getGuestReminderTemplate = (data) => {
     </div>
     
     <div style="text-align: center;">
-        <a href="${EMAIL_CONFIG.websiteUrl}/create-account?email=${encodeURIComponent(data.email)}&reservation=${data.reservationId}" 
+        <a href="${completeSignupUrl}" 
            class="cta-button">Complete Reservation Now</a>
     </div>
     
@@ -387,6 +433,93 @@ ${EMAIL_CONFIG.companyName}
   };
 };
 
+// Template for guest reservation override notification
+const getGuestReservationOverrideTemplate = (data) => {
+  const { firstName, carDetails, reservationDetails, overrideDate } = data;
+  
+  const content = `
+    <h2>❌ Reservation Update - Car No Longer Available</h2>
+    <p>Hi ${firstName},</p>
+    <p>We regret to inform you that your soft reservation has been overridden by a confirmed booking.</p>
+    
+    <div class="car-details">
+        <h3>🚗 AFFECTED RESERVATION</h3>
+        <div class="detail-row">
+            <span class="detail-label">Vehicle:</span>
+            <span class="detail-value">${carDetails.year} ${carDetails.make} ${carDetails.model}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Color:</span>
+            <span class="detail-value">${carDetails.color}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Requested Dates:</span>
+            <span class="detail-value">${reservationDetails.startDate} to ${reservationDetails.endDate}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Override Date:</span>
+            <span class="detail-value">${overrideDate}</span>
+        </div>
+    </div>
+    
+    <div class="warning-box">
+        <h4>💡 WHAT HAPPENED?</h4>
+        <p>Another customer with an account completed payment for this vehicle during your 12-hour soft reservation window. Paid reservations take priority over soft holds.</p>
+    </div>
+    
+    <h3>✅ WHAT YOU CAN DO:</h3>
+    <ol>
+        <li><strong>Browse Similar Cars:</strong> We have other great vehicles available for your dates</li>
+        <li><strong>Create an Account:</strong> Get priority booking access and exclusive discounts</li>
+        <li><strong>Set Price Alerts:</strong> Get notified when your preferred cars become available</li>
+    </ol>
+    
+    <div style="text-align: center;">
+        <a href="${EMAIL_CONFIG.websiteUrl}/cars?start=${encodeURIComponent(reservationDetails.startDate)}&end=${encodeURIComponent(reservationDetails.endDate)}" 
+           class="cta-button">Browse Available Cars</a>
+    </div>
+    
+    <p><strong>💰 Special Offer:</strong> Create an account now using code <strong>KONNECT</strong> and get 5% off your first confirmed booking!</p>
+    
+    <p>We apologize for any inconvenience. Our team is here to help you find the perfect alternative.</p>
+  `;
+  
+  return {
+    subject: `⚠️ Reservation Update - ${carDetails.make} ${carDetails.model} No Longer Available`,
+    html: getBaseTemplate(content, `Reservation Override Notification`),
+    text: `
+Hi ${firstName},
+
+We regret to inform you that your soft reservation has been overridden by a confirmed booking.
+
+AFFECTED RESERVATION:
+- ${carDetails.year} ${carDetails.make} ${carDetails.model} (${carDetails.color})
+- Requested Dates: ${reservationDetails.startDate} to ${reservationDetails.endDate}
+- Override Date: ${overrideDate}
+
+💡 WHAT HAPPENED?
+Another customer with an account completed payment for this vehicle during your 12-hour soft reservation window. Paid reservations take priority over soft holds.
+
+✅ WHAT YOU CAN DO:
+1. Browse Similar Cars: We have other great vehicles available for your dates
+2. Create an Account: Get priority booking access and exclusive discounts
+3. Set Price Alerts: Get notified when your preferred cars become available
+
+Browse Available Cars: ${EMAIL_CONFIG.websiteUrl}/cars?start=${encodeURIComponent(reservationDetails.startDate)}&end=${encodeURIComponent(reservationDetails.endDate)}
+
+💰 SPECIAL OFFER: Create an account now using code KONNECT and get 5% off your first confirmed booking!
+
+We apologize for any inconvenience. Our team is here to help you find the perfect alternative.
+
+Questions? Reply to this email or call us at ${EMAIL_CONFIG.supportPhone}
+
+Best regards,
+${EMAIL_CONFIG.companyName}
+    `
+  };
+};
+
+
 // Future templates (commented out for now)
 /*
 // Template for payment success
@@ -405,6 +538,8 @@ module.exports = {
   getGuestSoftReservationTemplate,
   getGuestReminderTemplate,
   getLoggedInUserReservationTemplate,
+  getGuestReservationOverrideTemplate,
+  getWelcomeEmailTemplate,
   // getPaymentSuccessTemplate,
   // getPaymentFailureTemplate,
 };
