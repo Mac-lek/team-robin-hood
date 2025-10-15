@@ -9,23 +9,73 @@ const {
 } = require('../../services/notifications/notificationPublisher');
 const redisClient = require("../../config/redisConfig");
 
+const addDays = (date, days) => {
+    const result = new Date(date);
+    result.setDate(result.getDate() + days);
+    return result;
+};
+
 exports.getAvailableCars = async (req, res) => {
     try {
-        const { pickupLocation, dropoffLocation, startDate, endDate, page = 1, limit = 10 } = req.query;
+        const {
+            pickupLocation = '',
+            startDate,
+            endDate,
+            page = 1,
+            limit = 10,
+        } = req.query;
 
-        const pageInt = parseInt(page, 10);
-        const limitInt = parseInt(limit, 10);
+        const pageInt = Math.max(parseInt(page, 10) || 1, 1);
+        const limitInt = Math.max(Math.min(parseInt(limit, 10) || 10, 50), 1);
 
-        //Find cars available in that time range
-        const {rows: cars, count } = await Car.scope(
-            ({method: ['availableIn', startDate, endDate] })
-        ).findAndCountAll({
-            where: {
-                location: { [Op.iLike]: `%${pickupLocation}%` },
-            },
+        const now = new Date();
+        let start = startDate ? new Date(`${startDate}T00:00:00Z`) : now;
+        if (Number.isNaN(start.getTime())) start = now;
+
+        let end = endDate ? new Date(`${endDate}T00:00:00Z`) : addDays(start, 1);
+        if (Number.isNaN(end.getTime()) || end <= start) {
+            end = addDays(start, 1);
+        }
+
+        const normalizedStart = start.toISOString().split('T')[0];
+        const normalizedEnd = end.toISOString().split('T')[0];
+        const cacheKey = `available:${normalizedStart}:${normalizedEnd}:pickup:${pickupLocation || 'any'}:page:${pageInt}:limit:${limitInt}`;
+
+        // Attempt to serve from cache first
+        try {
+            const cached = await redisClient.get(cacheKey);
+            if (cached) {
+                return res.json(JSON.parse(cached));
+            }
+        } catch (cacheError) {
+            console.warn("Failed to read availability cache:", cacheError.message);
+        }
+
+        const carWhere = {};
+        if (pickupLocation && pickupLocation.trim()) {
+            const normalizedLocation = pickupLocation.trim();
+            const locationTerms = normalizedLocation
+                .split(',')
+                .map((term) => term.trim())
+                .filter((term) => term.length > 1 && term.toLowerCase() !== normalizedLocation.toLowerCase());
+
+            const locationClauses = [
+                { location: { [Op.iLike]: `%${normalizedLocation}%` } },
+            ];
+
+            locationTerms.forEach((term) => {
+                locationClauses.push({ location: { [Op.iLike]: `%${term}%` } });
+            });
+
+            carWhere[Op.or] = locationClauses;
+        }
+
+        const { rows: cars, count } = await Car.scope({ method: ['availableIn', normalizedStart, normalizedEnd] }).findAndCountAll({
+            where: carWhere,
             distinct: true,
             offset: (pageInt - 1) * limitInt,
             limit: limitInt,
+            order: [['id', 'ASC']],
         });
 
         const simplifiedCars = cars.map(car => ({
@@ -42,14 +92,27 @@ exports.getAvailableCars = async (req, res) => {
             photos: car.photos,
         }));
 
-        res.json({
+        const responsePayload = {
             cars: simplifiedCars,
             total: count,
             page: pageInt,
-            totalPages: Math.ceil(count / limitInt)
-        });
+            totalPages: Math.ceil(count / limitInt),
+            window: {
+                startDate: normalizedStart,
+                endDate: normalizedEnd,
+            },
+        };
+
+        try {
+            // cache for 60 seconds to balance freshness and performance
+            await redisClient.set(cacheKey, JSON.stringify(responsePayload), { EX: 60 });
+        } catch (cacheError) {
+            console.warn("Failed to write availability cache:", cacheError.message);
+        }
+
+        res.json(responsePayload);
     } catch (error) {
-        console.error(error);
+        console.error('Error fetching available cars:', error);
         res.status(500).json({ error: "Error fetching available cars" });
     }
 };
@@ -356,6 +419,40 @@ exports.updateReservation = async (req, res) => {
     }
 };
 
+exports.getUpcomingReservationsAdmin = async (req, res) => {
+    try {
+        const limit = parseInt(req.query.limit, 10) || 20;
+        const now = new Date();
 
+        const reservations = await Reservation.findAll({
+            where: {
+                startDate: { [Op.gte]: now },
+                status: { [Op.in]: ['confirmed', 'pending', 'soft'] }
+            },
+            include: [
+                { model: Car, as: 'car', attributes: ['id', 'make', 'model', 'year', 'photos', 'location'] },
+                { model: User, as: 'user', attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber'] }
+            ],
+            order: [['startDate', 'ASC']],
+            limit
+        });
 
+        const payload = reservations.map((reservation) => ({
+            id: reservation.id,
+            startDate: reservation.startDate,
+            endDate: reservation.endDate,
+            status: reservation.status,
+            car: reservation.car,
+            user: reservation.user,
+            pickupLocation: reservation.pickupLocation,
+            dropoffLocation: reservation.dropoffLocation,
+            reservationType: reservation.reservationType,
+            createdAt: reservation.createdAt
+        }));
 
+        res.json({ reservations: payload });
+    } catch (error) {
+        console.error("Admin upcoming reservations error:", error);
+        res.status(500).json({ message: "Failed to fetch upcoming reservations." });
+    }
+};

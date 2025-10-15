@@ -95,8 +95,8 @@ module.exports = (sequelize, DataTypes) => {
                 return {
                     where: {
                         [Op.and]: [
-                            // 1. The car should not be in maintenance or manually disabled
-                            { status: 'available' },
+                            // 1. Exclude cars currently marked for maintenance
+                            { status: { [Op.ne]: 'maintenance' } },
 
                             // 2. The car must NOT have conflicting reservations
                             literal(`

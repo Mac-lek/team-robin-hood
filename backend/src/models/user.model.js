@@ -31,11 +31,11 @@ module.exports = (sequelize, DataTypes) => {
                 isEmail: true
             }
         },
-        // passwordHash: {
-        //     type: DataTypes.STRING,
-        //     allowNull: true,
-        //     field: 'password_hash'
-        // },
+        passwordHash: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'password_hash'
+        },
         phoneNumber: {
             type: DataTypes.STRING,
             allowNull: false,
@@ -62,6 +62,16 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: true,
             field: 'emergency_contact'
         },
+        refreshTokenHash: {
+            type: DataTypes.STRING,
+            allowNull: true,
+            field: 'refresh_token_hash'
+        },
+        lastLoginAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
+            field: 'last_login_at'
+        },
         accountType: {
             type: DataTypes.ENUM('customer', 'admin', 'guest'),
             allowNull: false,
@@ -81,10 +91,16 @@ module.exports = (sequelize, DataTypes) => {
             attributes: {
                 exclude: [
                     'supabaseId',
-                    // 'passwordHash',
+                    'passwordHash',
+                    'refreshTokenHash',
                     'createdAt',
                     'updatedAt'
                 ]
+            }
+        },
+        scopes: {
+            withSecrets: {
+                attributes: { include: ['passwordHash', 'refreshTokenHash', 'supabaseId'] }
             }
         }
     });

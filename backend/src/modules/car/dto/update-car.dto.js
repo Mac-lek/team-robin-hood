@@ -16,6 +16,7 @@ class UpdateCarDto {
   monthlyRate, 
   mileage, 
   status, 
+  tag,
   location, 
   description, 
   photos = [] 
@@ -33,6 +34,7 @@ class UpdateCarDto {
     this.monthlyRate = monthlyRate;
     this.mileage = mileage;
     this.status = status;
+    this.tag = tag;
     this.location = location;
     this.description = description;
     this.photos = photos;

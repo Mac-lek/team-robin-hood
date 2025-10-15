@@ -1,11 +1,43 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import Header from "../components/Header";
-import {Footer} from "../components/Footer";
-import { FaLongArrowAltDown } from "react-icons/fa";
+import { Footer } from "../components/Footer";
 import ConfirmModal from "../modals/ConfirmModal";
-
+import { FaLongArrowAltDown } from "react-icons/fa";
 
 export default function Checkout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { car, filters, mode, formData } = location.state || {};
+
+  useEffect(() => {
+    if (!car) {
+      navigate('/cars');
+    }
+  }, [car, navigate]);
+
+  const rentalSummary = useMemo(() => {
+    if (!car) return null;
+    const start = filters?.pickupAt ? new Date(filters.pickupAt) : null;
+    const end = filters?.dropoffAt ? new Date(filters.dropoffAt) : null;
+    const dailyRate = Number(car.dailyRate || 0);
+    let days = 1;
+    if (start && end && end > start) {
+      const diffMs = end.getTime() - start.getTime();
+      days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+    }
+    const subtotal = dailyRate * days;
+    const deposit = Math.max(0, subtotal * 0.2);
+    return {
+      start,
+      end,
+      days,
+      subtotal,
+      deposit,
+      total: subtotal + deposit,
+    };
+  }, [car, filters]);
+
   const [nameOnCard, setNameOnCard] = useState("");
   const [cardNumber, setCardNumber] = useState("");
   const [expiration, setExpiration] = useState(""); 
@@ -68,6 +100,10 @@ export default function Checkout() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!car) {
+      navigate('/cars');
+      return;
+    }
     const allFilled =
       nameOnCard.trim() &&
       cardNumber.trim() &&
@@ -119,8 +155,9 @@ export default function Checkout() {
     <>
       <Header />
       <main className="relative max-w-[90%] mx-auto">
-        <div className="my-28 flex items-center ">
-          <div className="w-full max-w-7xl bg-white rounded-2xl grid md:grid-cols-2 gap-6">
+        <div className="my-28 flex items-center">
+          <div className="w-full max-w-7xl bg-white rounded-2xl grid gap-6 md:grid-cols-[1.2fr_1.8fr]">
+            
             <div>
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Card info</h2>
               <form className="grid md:grid-cols-2 gap-4" onSubmit={handleSubmit}>
@@ -280,74 +317,164 @@ export default function Checkout() {
                 </div>
 				
 				<div className="col-span-2 md:hidden">
-					<div className="flex flex-col justify-center">
-						<h3 className="font-semibold text-center text-gray-800 mb-5">BMW 7 Series 2022/2024</h3>
-						<div className="flex flex-col gap-4">
-							<div className="flex-1 w-[100%] overflow-hidden rounded-lg">
-								<img
-									src="/cars/10.png"
-									alt="BMW"
-									className="w-full h-full object-contain"
-								/>
-							</div>
-							<div className="flex flex-col gap-2">
-								<div className="flex items-center gap-2">
-									<div className="w-3 h-3 bg-black"></div>
-									<p>
-										Oct 1, 2025 at 10:00 AM
-										65 Olaribiro,
-										Alade Ikeja
-									</p>
-								</div>
-								<div className="flex justify-center">
-										<FaLongArrowAltDown className="h-10 w-10" />
-								</div>
-								<div className="flex items-center gap-2">
-									<div className="w-3 h-3 bg-gray-500"></div>
-									<p>
-										Oct 1, 2025 at 10:00 AM
-										65 Olaribiro,
-										Alade Ikeja
-									</p>
-								</div>
-								
-							</div>
-						</div> 
+					{car ? (
+              <aside className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
+                <div className="hidden md:flex items-center gap-3">
+                  <div className="h-16 w-16 overflow-hidden rounded-xl bg-[#f5f8f7]">
+                    <img
+                      src={(car.photos && car.photos[0]) || '/cars/1.png'}
+                      alt={`${car.make} ${car.model}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#064F3B]">
+                      {car.make} {car.model}
+                    </h2>
+                    <p className="text-sm text-[#064F3B]/70">{car.year} • {car.carType}</p>
+                  </div>
+                </div>
+
+                <div className="md:hidden">
+                  <div className="flex flex-col justify-center">
+                    <h3 className="mb-5 text-center text-lg font-semibold text-gray-800">
+                      {car.make} {car.model} {car.year}
+                    </h3>
+                    <div className="flex flex-col gap-4">
+                      <div className="flex-1 w-full overflow-hidden rounded-lg">
+                        <img
+                          src={(car.photos && car.photos[0]) || '/cars/1.png'}
+                          alt={`${car.make} ${car.model}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2 text-sm text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-black" />
+                          <p>
+                            {rentalSummary?.start
+                              ? rentalSummary.start.toLocaleString()
+                              : 'Pickup date to be confirmed'}
+                            <br />
+                            {car.location || 'Pickup location confirmed after booking'}
+                          </p>
+                        </div>
+                        <div className="flex justify-center">
+                          <FaLongArrowAltDown className="h-10 w-10 text-[#C9A36A]" />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-gray-500" />
+                          <p>
+                            {rentalSummary?.end
+                              ? rentalSummary.end.toLocaleString()
+                              : 'Return date to be confirmed'}
+                            <br />
+                            {filters?.dropoffAddress || car.location || 'Drop-off to be confirmed'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="hidden md:block">
+                  <div className="space-y-3 rounded-2xl bg-[#f9fbfa] p-4 text-sm text-[#064F3B]/80">
+                    <div className="flex items-center gap-2">
+                      <div className="h-3 w-3 rounded-full bg-black" />
+                      <div>
+                        <p className="font-semibold">Pickup</p>
+                        <p>
+                          {rentalSummary?.start
+                            ? rentalSummary.start.toLocaleString()
+                            : 'Pickup date to be confirmed'}
+                        </p>
+                        <p>{car.location || 'Pickup location confirmed after booking.'}</p>
+                      </div>
+                    </div>
+                    <div className="flex justify-center text-[#C9A36A]">
+                      <FaLongArrowAltDown className="h-8 w-8" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="h-3 w-3 rounded-full bg-gray-500" />
+                      <div>
+                        <p className="font-semibold">Return</p>
+                        <p>
+                          {rentalSummary?.end
+                            ? rentalSummary.end.toLocaleString()
+                            : 'Return date to be confirmed'}
+                        </p>
+                        <p>{filters?.dropoffAddress || car.location || 'Drop-off to be confirmed.'}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 p-4 text-sm text-gray-700">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 overflow-hidden rounded-full bg-[#f6f6f6]">
+                      <img src="/logo.png" alt="Brand" className="h-full w-full object-cover" />
+                    </div>
+					{formData ? (
 						<div>
-
-							<div className="flex items-center gap-5 my-4">
-								<div>
-									<img src="/logo.png" />
-								</div>
-								<div>
-									<p className="font-medium text-gray-800">Team Robinhood / 25+</p>
-									<p className="text-sm text-gray-500">
-									+234 706 644 4053 / robinhood@gmail.com
-									</p>
-								</div>
-							</div>
-
-							<div className="flex justify-between items-center text-gray-700 border-t border-gray-200 border-b py-5">
-								Promo code
-							</div>
-
-							<div className="flex flex-col font-semibold border-gray-200 border-b py-5">
-								<div className="flex justify-between">
-									<span>$1,195 x 10d</span>
-									<span>$11,950</span>
-								</div>
-								<div className="flex justify-between">
-									<span>Taxes & fee</span>
-									<span>$150</span>
-								</div>
-							</div>
-
-							<div className="flex justify-between items-center font-bold py-5">
-								<span>Total Charges</span>
-								<span>$12,100</span>
-							</div>
+							<p className="font-semibold text-gray-800">{formData.fullName}</p>
+							<p className="text-xs text-gray-500">{formData.phoneNumber} • {formData.email}</p>
+							{formData.drivingLicenseNumber ? <p>License: {formData.drivingLicenseNumber}</p> : null}
 						</div>
-					</div>
+					) : null}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-gray-200">
+                  <button className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-gray-700">
+                    Promo code
+                    <span className="text-xs font-normal text-[#C9A36A]">Add</span>
+                  </button>
+                  <div className="space-y-3 border-t border-gray-200 px-5 py-4 text-sm font-semibold text-gray-700">
+                    <div className="flex justify-between">
+                      <span>
+                        {new Intl.NumberFormat(undefined, {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        }).format(Number(car.dailyRate || 0))}
+                        {rentalSummary?.days ? ` × ${rentalSummary.days}d` : ''}
+                      </span>
+                      <span>
+                        {new Intl.NumberFormat(undefined, {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        }).format(rentalSummary?.subtotal || 0)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm font-normal text-gray-500">
+                      <span>Taxes & fees</span>
+                      <span>
+                        {new Intl.NumberFormat(undefined, {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        }).format(150)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between border-t border-gray-200 px-5 py-4 text-sm font-bold text-gray-800">
+                    <span>Total charges</span>
+                    <span>
+                      {new Intl.NumberFormat(undefined, {
+                        style: 'currency',
+                        currency: 'USD',
+                        maximumFractionDigits: 0,
+                      }).format((rentalSummary?.total || 0))}
+                    </span>
+                  </div>
+                </div>
+              </aside>
+            ) : (
+              <aside className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-[#064F3B]/70">
+                Please choose a vehicle before continuing to checkout.
+              </aside>
+            )}
 				</div>
 
                 <p className="font-bold col-span-2 text-sm">
@@ -383,74 +510,124 @@ export default function Checkout() {
               </form>
             </div>
 
-            <div className="hidden border border-slate-200 shadow-lg h-max rounded-xl p-5 md:flex flex-col justify-between">
-				<h3 className="font-semibold text-gray-800 mb-5">BMW 7 Series 2022/2024</h3>
-				<div className="flex gap-4">
-					<div className="w-1/2 overflow-hidden rounded-lg">
-						<img
-							src="/cars/10.png"
-							alt="BMW"
-							className="w-full h-full object-contain"
-						/>
-					</div>
-					<div className="w-1/2 flex flex-col gap-2">
-						<div className="flex items-center gap-2">
-							<div className="w-3 h-3 bg-black"></div>
-							<p>
-								Oct 1, 2025 at 10:00 AM
-								65 Olaribiro,
-								Alade Ikeja
-							</p>
-						</div>
-						<div className="flex justify-center">
-								<FaLongArrowAltDown className="h-10 w-10" />
-						</div>
-						<div className="flex items-center gap-2">
-							<div className="w-3 h-3 bg-gray-500"></div>
-							<p>
-								Oct 1, 2025 at 10:00 AM
-								65 Olaribiro,
-								Alade Ikeja
-							</p>
-						</div>
-						
-					</div>
-				</div> 
-				<div>
+			{car ? (
+              <aside className="hidden lg:block space-y-6 rounded-2xl border border-slate-200 bg-white p-6">
+                <div className="flex items-center gap-3">
+                  <div className="h-16 w-16 overflow-hidden rounded-xl bg-[#f5f8f7]">
+                    <img
+                      src={(car.photos && car.photos[0]) || '/cars/1.png'}
+                      alt={`${car.make} ${car.model}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-semibold text-[#064F3B]">
+                      {car.make} {car.model}
+                    </h2>
+                    <p className="text-sm text-[#064F3B]/70">{car.year} • {car.carType}</p>
+                  </div>
+                </div>
 
-					<div className="flex items-center gap-5 my-4">
+                
+
+                <div className="hidden md:block">
+                  <div className="space-y-3 rounded-2xl bg-[#f9fbfa] p-4 text-sm text-[#064F3B]/80">
+                    <div className="flex items-center gap-2">
+                      <div className="h-3 w-3 rounded-full bg-black" />
+                      <div>
+                        <p className="font-semibold">Pickup</p>
+                        <p>
+                          {rentalSummary?.start
+                            ? rentalSummary.start.toLocaleString()
+                            : 'Pickup date to be confirmed'}
+                        </p>
+                        <p>{car.location || 'Pickup location confirmed after booking.'}</p>
+                      </div>
+                    </div>
+                    <div className="flex justify-center text-[#C9A36A]">
+                      <FaLongArrowAltDown className="h-8 w-8" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="h-3 w-3 rounded-full bg-gray-500" />
+                      <div>
+                        <p className="font-semibold">Return</p>
+                        <p>
+                          {rentalSummary?.end
+                            ? rentalSummary.end.toLocaleString()
+                            : 'Return date to be confirmed'}
+                        </p>
+                        <p>{filters?.dropoffAddress || car.location || 'Drop-off to be confirmed.'}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 p-4 text-sm text-gray-700">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 overflow-hidden rounded-full bg-[#f6f6f6]">
+                      <img src="/logo.png" alt="Brand" className="h-full w-full object-cover" />
+                    </div>
+					{formData ? (
 						<div>
-							<img src="/logo.png" />
+							<p className="font-semibold text-gray-800">{formData.fullName}</p>
+							<p className="text-xs text-gray-500">{formData.phoneNumber} • {formData.email}</p>
+							{formData.drivingLicenseNumber ? <p>License: {formData.drivingLicenseNumber}</p> : null}
 						</div>
-						<div>
-							<p className="font-medium text-gray-800">Team Robinhood / 25+</p>
-							<p className="text-sm text-gray-500">
-							+234 706 644 4053 / robinhood@gmail.com
-							</p>
-						</div>
-					</div>
+					) : null}
+                  </div>
+                </div>
 
-					<div className="flex justify-between items-center text-gray-700 border-t border-gray-200 border-b py-5">
-						Promo code
-					</div>
-
-					<div className="flex flex-col font-semibold border-gray-200 border-b py-5">
-						<div className="flex justify-between">
-							<span>$1,195 x 10d</span>
-							<span>$11,950</span>
-						</div>
-						<div className="flex justify-between">
-							<span>Taxes & fee</span>
-							<span>$150</span>
-						</div>
-					</div>
-
-					<div className="flex justify-between items-center font-bold py-5">
-						<span>Total Charges</span>
-						<span>$12,100</span>
-					</div>
-				</div>
-            </div>
+                <div className="rounded-2xl border border-gray-200">
+                  <button className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-gray-700">
+                    Promo code
+                    <span className="text-xs font-normal text-[#C9A36A]">Add</span>
+                  </button>
+                  <div className="space-y-3 border-t border-gray-200 px-5 py-4 text-sm font-semibold text-gray-700">
+                    <div className="flex justify-between">
+                      <span>
+                        {new Intl.NumberFormat(undefined, {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        }).format(Number(car.dailyRate || 0))}
+                        {rentalSummary?.days ? ` × ${rentalSummary.days}d` : ''}
+                      </span>
+                      <span>
+                        {new Intl.NumberFormat(undefined, {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        }).format(rentalSummary?.subtotal || 0)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm font-normal text-gray-500">
+                      <span>Taxes & fees</span>
+                      <span>
+                        {new Intl.NumberFormat(undefined, {
+                          style: 'currency',
+                          currency: 'USD',
+                          maximumFractionDigits: 0,
+                        }).format(150)}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex justify-between border-t border-gray-200 px-5 py-4 text-sm font-bold text-gray-800">
+                    <span>Total charges</span>
+                    <span>
+                      {new Intl.NumberFormat(undefined, {
+                        style: 'currency',
+                        currency: 'USD',
+                        maximumFractionDigits: 0,
+                      }).format((rentalSummary?.total || 0))}
+                    </span>
+                  </div>
+                </div>
+              </aside>
+            ) : (
+              <aside className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-[#064F3B]/70">
+                Please choose a vehicle before continuing to checkout.
+              </aside>
+            )}
           </div>
         </div>
       </main>

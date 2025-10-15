@@ -38,6 +38,7 @@ exports.requireAuth = async (req, res, next) => {
     // 4. Attach both Supabase user and local user details to the request.
     req.supabaseUser = user;
     req.localUser = localUser;
+    req.user = localUser; // make authorize middleware work with local user
     req.userId = localUser.id; // Use the local integer ID for database relations
 
     next();
@@ -70,6 +71,7 @@ exports.identifyUser = async (req, res, next) => {
       if (localUser) {
         req.supabaseUser = user;
         req.localUser = localUser;
+        req.user = localUser; // expose normalized user reference
         req.userId = localUser.id; // Attach local ID
       }
     }
