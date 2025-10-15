@@ -1,7 +1,5 @@
-'use client';
-
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FiPlus, FiTrash2, FiUpload, FiX } from 'react-icons/fi';
+import { FiTrash2, FiUpload, FiX, FiPlus } from 'react-icons/fi';
 
 const TRANSMISSIONS = ['automatic', 'manual'];
 const FUEL_TYPES = ['gasoline', 'diesel', 'electric', 'hybrid', 'other'];
@@ -29,7 +27,34 @@ const INITIAL_FORM = {
   description: '',
 };
 
-export default function AddCarModal({ isOpen, onClose, onSubmit }) {
+const toFormState = (car) => ({
+  make: car?.make ?? '',
+  model: car?.model ?? '',
+  year: car?.year?.toString?.() ?? '',
+  color: car?.color ?? '',
+  licensePlate: car?.licensePlate ?? '',
+  vin: car?.vin ?? '',
+  mileage: car?.mileage?.toString?.() ?? '',
+  transmission: car?.transmission ?? 'automatic',
+  fuelType: car?.fuelType ?? 'gasoline',
+  dailyRate: car?.dailyRate?.toString?.() ?? '',
+  weeklyRate: car?.weeklyRate?.toString?.() ?? '',
+  monthlyRate: car?.monthlyRate?.toString?.() ?? '',
+  carType: car?.carType ?? 'sedan',
+  tag: car?.tag ?? 'economy',
+  status: car?.status ?? 'available',
+  location: car?.location ?? '',
+  description: car?.description ?? '',
+});
+
+export default function AddCarModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  onError,
+  mode = 'create',
+  initialCar,
+}) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [photos, setPhotos] = useState([]);
   const [error, setError] = useState('');
@@ -45,15 +70,23 @@ export default function AddCarModal({ isOpen, onClose, onSubmit }) {
       setSubmitting(false);
       return;
     }
+    if (mode === 'edit' && initialCar) {
+      setForm(toFormState(initialCar));
+    } else {
+      setForm(INITIAL_FORM);
+    }
+    setPhotos([]);
+    setError('');
+    setSubmitting(false);
     const onKey = (event) => {
       if (event.key === 'Escape') {
         onClose?.();
       }
     };
-    window.addEventListener('keydown', onKey);
-    setTimeout(() => dialogRef.current?.focus(), 0);
+  window.addEventListener('keydown', onKey);
+  setTimeout(() => dialogRef.current?.focus(), 0);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, mode, initialCar]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -94,6 +127,8 @@ export default function AddCarModal({ isOpen, onClose, onSubmit }) {
     };
   }, [previews]);
 
+  const requiresPhoto = mode === 'create';
+
   const disabled = useMemo(() => {
     const requiredFilled =
       form.make.trim() &&
@@ -105,8 +140,9 @@ export default function AddCarModal({ isOpen, onClose, onSubmit }) {
       form.mileage.trim() &&
       form.dailyRate.trim() &&
       form.location.trim();
-    return submitting || !requiredFilled || photos.length === 0;
-  }, [form, photos, submitting]);
+    const missingPhotos = requiresPhoto && photos.length === 0;
+    return submitting || !requiredFilled || missingPhotos;
+  }, [form, photos, submitting, requiresPhoto]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -116,11 +152,13 @@ export default function AddCarModal({ isOpen, onClose, onSubmit }) {
     try {
       await onSubmit?.({
         ...form,
-        photos,
+        photos: photos.length ? photos : undefined,
       });
       onClose?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create car');
+      const message = err instanceof Error ? err.message : 'Failed to save car';
+      setError(message);
+      onError?.(message);
     } finally {
       setSubmitting(false);
     }
@@ -143,7 +181,7 @@ export default function AddCarModal({ isOpen, onClose, onSubmit }) {
       >
         <header className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <h2 id="addcar-title" className="text-lg font-semibold text-[#0C3B2E]">
-            Add New Vehicle
+            {mode === 'edit' ? 'Edit Vehicle' : 'Add New Vehicle'}
           </h2>
           <button
             type="button"

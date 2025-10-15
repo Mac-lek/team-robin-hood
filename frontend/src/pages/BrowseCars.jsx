@@ -181,15 +181,6 @@ export default function BrowseCars() {
     await runAvailability(filters);
   };
 
-  const handleResetFilters = () => {
-    runAvailability({
-      pickupAddress: defaultPickupAddress,
-      dropoffAddress: defaultDropoffAddress,
-      pickupAt: defaultPickupAt,
-      dropoffAt: defaultDropoffAt,
-    });
-  };
-
   const handleSelectCar = (car) => {
     if (!car) return;
     navigate("/rent", {
@@ -217,7 +208,6 @@ export default function BrowseCars() {
           dropoffAt={dropoffAt}
           setDropoffAt={setDropoffAt}
           onApply={handleApplyFilters}
-          onReset={handleResetFilters}
         />
 
         <div className="flex items-center justify-between gap-2 overflow-x-auto px-3 font-bold md:px-0">

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { fetchCars } from '../services/cars';
+import { useOutletContext } from 'react-router-dom';
+import { fetchCars, updateCar } from '../services/cars';
 
 const FALLBACK_IMAGES = ['/Car1.png', '/Car2.png', '/Car3.png'];
 
@@ -14,7 +15,7 @@ function formatCurrency(value) {
   }).format(number);
 }
 
-function CarCard({ car }) {
+function CarCard({ car, onStatusChange, onEdit, onDelete, busy }) {
   const photos = car.photos && car.photos.length ? car.photos : FALLBACK_IMAGES;
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -86,7 +87,36 @@ function CarCard({ car }) {
             </div>
           </div>
 
-          <StatusBadge status={car.status} />
+          <div className="flex w-full flex-col gap-3">
+            <label className="text-xs font-semibold text-[#01251b]/70">Status</label>
+            <select
+              value={car.status}
+              onChange={(event) => onStatusChange?.(car, event.target.value)}
+              disabled={busy}
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-[#01251b] outline-none focus:border-[#0C3B2E]"
+            >
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+              <option value="maintenance">Maintenance</option>
+            </select>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => onEdit?.(car)}
+                className="flex-1 rounded-lg border border-[#0C3B2E]/20 px-3 py-2 text-xs font-semibold text-[#0C3B2E] transition-colors hover:bg-[#0C3B2E]/10"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => onDelete?.(car)}
+                disabled={busy}
+                className="flex-1 rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -118,7 +148,8 @@ export default function Fleet() {
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [refreshTicker, setRefreshTicker] = useState(0);
+  const [pendingCarId, setPendingCarId] = useState(null);
+  const { refreshKey, onEditCar, onDeleteCar, notify } = useOutletContext();
 
   useEffect(() => {
     let isMounted = true;
@@ -140,14 +171,38 @@ export default function Fleet() {
       }
     };
     load();
-    const intervalId = window.setInterval(() => {
-      setRefreshTicker((tick) => tick + 1);
-    }, 30000);
     return () => {
       isMounted = false;
-      window.clearInterval(intervalId);
     };
-  }, []);
+  }, [refreshKey]);
+
+  const handleStatusChange = async (car, nextStatus) => {
+    if (!nextStatus || nextStatus === car.status) return;
+    setPendingCarId(car.id);
+    try {
+      const updated = await updateCar(car.id, { status: nextStatus });
+      setCars((prev) => prev.map((item) => (item.id === car.id ? { ...item, ...updated } : item)));
+      notify?.(`Car "${updated.make} ${updated.model}" status updated to ${nextStatus}.`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to update car status.';
+      notify?.(message, 'error');
+    } finally {
+      setPendingCarId(null);
+    }
+  };
+
+  const handleDelete = async (car) => {
+    if (!window.confirm(`Delete ${car.make} ${car.model}? This action cannot be undone.`)) return;
+    setPendingCarId(car.id);
+    try {
+      await onDeleteCar?.(car);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to delete car.';
+      notify?.(message, 'error');
+    } finally {
+      setPendingCarId(null);
+    }
+  };
 
   const metrics = useMemo(() => {
     const total = cars.length;
@@ -187,7 +242,14 @@ export default function Fleet() {
 
       <div className="space-y-6">
         {cars.map((car) => (
-          <CarCard key={car.id} car={car} />
+          <CarCard
+            key={car.id}
+            car={car}
+            busy={pendingCarId === car.id}
+            onStatusChange={handleStatusChange}
+            onEdit={onEditCar}
+            onDelete={handleDelete}
+          />
         ))}
       </div>
     </section>

@@ -19,7 +19,7 @@ class UpdateCarDto {
   tag,
   location, 
   description, 
-  photos = [] 
+  photos 
 }) {
     this.make = make;
     this.model = model;
@@ -37,7 +37,9 @@ class UpdateCarDto {
     this.tag = tag;
     this.location = location;
     this.description = description;
-    this.photos = photos;
+    if (photos !== undefined) {
+      this.photos = photos;
+    }
   }
 }
 module.exports = UpdateCarDto;

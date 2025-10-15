@@ -15,6 +15,10 @@ const addDays = (date, days) => {
     return result;
 };
 
+/**
+ * List cars that are free for the supplied pickup/drop-off window (and optional location).
+ * Applies Redis caching to avoid repeated heavy queries for identical windows.
+ */
 exports.getAvailableCars = async (req, res) => {
     try {
         const {
@@ -117,6 +121,9 @@ exports.getAvailableCars = async (req, res) => {
     }
 };
 
+/**
+ * Return the reservation-focused view of a single car.
+ */
 exports.getCarById = async (req, res) => {
     try {
         const { id } = req.params;
@@ -152,6 +159,9 @@ exports.getCarById = async (req, res) => {
     }
 };
 
+/**
+ * Create a reservation, handling both guest and authenticated flows, including conflict checks.
+ */
 exports.createReservation = async (req, res) => {
     const { 
         carId, 
@@ -302,6 +312,10 @@ exports.createReservation = async (req, res) => {
     }
 };
 
+/**
+ * Return the paginated reservations for the currently authenticated Supabase user.
+ * Employs Redis caching to accelerate repeat fetches.
+ */
 exports.getUserReservations = async (req, res) => {
     try {
         const supabaseUserId = req.user?.id; // Supabase UUID
@@ -350,6 +364,9 @@ exports.getUserReservations = async (req, res) => {
 
 
 
+/**
+ * Patch an existing reservation (owned by the authenticated user) while preventing conflicts.
+ */
 exports.updateReservation = async (req, res) => {
     const { id } = req.params;
     const supabaseUserId = req.user?.id;
@@ -419,6 +436,9 @@ exports.updateReservation = async (req, res) => {
     }
 };
 
+/**
+ * Admin helper endpoint that lists upcoming reservations with car and user context.
+ */
 exports.getUpcomingReservationsAdmin = async (req, res) => {
     try {
         const limit = parseInt(req.query.limit, 10) || 20;

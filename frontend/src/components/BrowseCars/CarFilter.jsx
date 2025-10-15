@@ -129,7 +129,6 @@ export function BookingForm({
   pickupAt, setPickupAt,
   dropoffAt, setDropoffAt,
   onApply,
-  onReset,
 }) {
   const CITY_OPTIONS = [
     "Uyo, Akwa Ibom",
@@ -220,33 +219,18 @@ export function BookingForm({
 
           <div className={`${COL_WRAPPER} flex flex-col gap-2`}>
             <label className="text-sm font-semibold text-transparent select-none">
-              Actions
+              Update
             </label>
-            <div className="flex h-11 w-full items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setPickupAddress("");
-                  setDropoffAddress("");
-                  setPickupAt("");
-                  setDropoffAt("");
-                  onReset?.();
-                }}
-                className="flex-1 rounded-lg border border-gray-200 bg-white text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-100"
-              >
-                Reset
-              </button>
-              <button
-                type="submit"
-                disabled={!isValid}
-                className={`flex-1 rounded-lg whitespace-nowrap text-sm font-semibold text-white ${
-                  isValid ? "bg-[#C9A36A] hover:bg-[#b99757]" : "bg-gray-300 cursor-not-allowed"
-                }`}
-                aria-disabled={!isValid}
-              >
-                Update
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={!isValid}
+              className={`h-11 w-full rounded-lg text-sm font-semibold text-white ${
+                isValid ? "bg-[#C9A36A] hover:bg-[#b99757]" : "bg-gray-300 cursor-not-allowed"
+              }`}
+              aria-disabled={!isValid}
+            >
+              Update
+            </button>
           </div>
         </div>
       </div>

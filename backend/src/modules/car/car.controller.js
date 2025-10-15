@@ -4,7 +4,10 @@ const CreateCarDto = require("./dto/create-car.dto");
 const UpdateCarDto = require("./dto/update-car.dto");
 const { publishNotification, buildNotification } = require("../../services/notifications/notificationPublisher");
 
-//create a new car
+/**
+ * Create a new car record from the request payload (plus uploaded photos) and return it.
+ * Publishes a notification asynchronously but never blocks the API response.
+ */
 exports.createCar = async (req, res) => {
   try {
     const dto = new CreateCarDto(req.body);
@@ -25,21 +28,34 @@ exports.createCar = async (req, res) => {
     }
     res.status(201).json(CarMapper.toResponse(car));
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    const message = error instanceof Error ? error.message : "Unable to update car.";
+    if (message.includes("active or upcoming reservation")) {
+      return res.status(409).json({ error: message });
+    }
+    res.status(400).json({ error: message });
   }
 };
 
-//get all cars
+/**
+ * Retrieve every car in the system without filtering and return a normalized DTO list.
+ */
 exports.getAllCars = async (req, res) => {
   try {
     const cars = await carService.getAllCars();
     res.json(CarMapper.toResponseList(cars));
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    const message = error instanceof Error ? error.message : "Unable to delete car.";
+    if (message.includes("active or upcoming reservation")) {
+      return res.status(409).json({ error: message });
+    }
+    res.status(500).json({ error: message });
   }
 };
 
-//get car by id
+/**
+ * Fetch a single car by its identifier.
+ * Responds with 404 when the car cannot be found.
+ */
 exports.getCarById = async (req, res) => {
   try {
     const car = await carService.getCarById(req.params.id);
@@ -50,7 +66,10 @@ exports.getCarById = async (req, res) => {
   }
 };
 
-//update existing cars
+/**
+ * Update an existing car with the given payload (and optional uploaded photos).
+ * Responds with 404 when the car no longer exists.
+ */
 exports.updateCar = async (req, res) => {
   try {
     const { id } = req.params;
@@ -72,7 +91,10 @@ exports.updateCar = async (req, res) => {
 };
 
 
-// delete car by id
+/**
+ * Permanently delete a car.
+ * Responds with 404 when the car cannot be found.
+ */
 exports.deleteCar = async (req, res) => {
   try {
     const car = await carService.deleteCar(req.params.id);

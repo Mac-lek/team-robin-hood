@@ -1,7 +1,5 @@
 'use client';
 
-import { AdminUser } from './adminAuth';
-
 const API_BASE =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ||
   'http://localhost:3000';
@@ -27,6 +25,10 @@ export type CreateCarInput = {
   photos: File[];
 };
 
+export type UpdateCarInput = Partial<Omit<CreateCarInput, 'photos'>> & {
+  photos?: File[];
+};
+
 export type CarResponse = {
   id: number;
   make: string;
@@ -41,9 +43,26 @@ export type CarResponse = {
   tag: string;
 };
 
-async function postForm<T>(path: string, formData: FormData): Promise<T> {
+function buildFormData(payload: Record<string, string | undefined>, photos: File[] = []) {
+  const formData = new FormData();
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value);
+    }
+  });
+  photos.forEach((file) => formData.append('photos', file));
+  return formData;
+}
+
+async function requestWithForm<T>(
+  path: string,
+  method: 'POST' | 'PUT',
+  payload: Record<string, string | undefined>,
+  photos: File[] = []
+): Promise<T> {
+  const formData = buildFormData(payload, photos);
   const response = await fetch(`${API_BASE}${path}`, {
-    method: 'POST',
+    method,
     credentials: 'include',
     body: formData,
   });
@@ -67,27 +86,8 @@ async function postForm<T>(path: string, formData: FormData): Promise<T> {
 }
 
 export async function createCar(payload: CreateCarInput): Promise<CarResponse> {
-  const formData = new FormData();
-  formData.append('make', payload.make);
-  formData.append('model', payload.model);
-  formData.append('year', payload.year);
-  formData.append('color', payload.color);
-  formData.append('licensePlate', payload.licensePlate);
-  formData.append('vin', payload.vin);
-  formData.append('mileage', payload.mileage);
-  formData.append('transmission', payload.transmission);
-  formData.append('fuelType', payload.fuelType);
-  formData.append('dailyRate', payload.dailyRate);
-  if (payload.weeklyRate) formData.append('weeklyRate', payload.weeklyRate);
-  if (payload.monthlyRate) formData.append('monthlyRate', payload.monthlyRate);
-  formData.append('carType', payload.carType);
-  formData.append('tag', payload.tag);
-  formData.append('status', payload.status);
-  formData.append('location', payload.location);
-  if (payload.description) formData.append('description', payload.description);
-  payload.photos.forEach((file) => formData.append('photos', file));
-
-  return postForm<CarResponse>('/api/admin/cars', formData);
+  const { photos, ...rest } = payload;
+  return requestWithForm<CarResponse>('/api/admin/cars', 'POST', rest, photos);
 }
 
 export async function fetchCars(): Promise<CarResponse[]> {
@@ -99,4 +99,37 @@ export async function fetchCars(): Promise<CarResponse[]> {
     throw new Error('Failed to load cars');
   }
   return response.json();
+}
+
+export async function updateCar(carId: number, payload: UpdateCarInput): Promise<CarResponse> {
+  const { photos = [], ...rest } = payload;
+  const result = await requestWithForm<{ message: string; car: CarResponse }>(
+    `/api/admin/cars/${carId}`,
+    'PUT',
+    rest,
+    photos
+  );
+  return result.car;
+}
+
+export async function deleteCar(carId: number): Promise<void> {
+  const response = await fetch(`${API_BASE}/api/admin/cars/${carId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // ignore
+  }
+
+  if (!response.ok) {
+    const message =
+      (typeof body === 'object' && body && 'error' in body && (body as any).error) ||
+      (typeof body === 'object' && body && 'message' in body && (body as any).message) ||
+      'Request failed';
+    throw new Error(message);
+  }
 }
