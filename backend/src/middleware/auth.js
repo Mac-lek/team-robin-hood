@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { User } = require("../models");
 
+
 // Initialize the Supabase client once
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
@@ -11,46 +12,39 @@ const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY
  */
 exports.requireAuth = async (req, res, next) => {
   try {
-    const token = req.cookies?.supabase_access_token || req.headers.authorization?.split(' ')[1];
+    const token =
+      req.cookies?.supabase_access_token ||
+      req.headers.authorization?.split(' ')[1];
 
-    // 1. If no token, block the request immediately.
     if (!token) {
-      console.error('No token provided');
       return res.status(401).json({ message: 'Authentication required. Please log in.' });
     }
 
-    // 2. Validate the token with Supabase.
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    // Validate Supabase session
+    const { data, error } = await supabase.auth.getUser(token);
 
-    if (error || !user) {
-      console.error('Supabase token validation failed:', error || 'No user found');
+    if (error || !data?.user) {
+      console.error('Supabase auth failed:', error);
       return res.status(401).json({ message: 'Invalid or expired token.' });
     }
+    console.log('🔑 Supabase user ID:', data?.user?.id);
 
-    console.log('Supabase user:', user);
-    
-    // 3. Fetch the corresponding user from your local database.
+    // Match user in your local DB
     const localUser = await User.findOne({
-      where: { supabaseId: user.id },
-      attributes: ["id", "email", "accountType", "firstName", "lastName"]
+      where: { supabaseId: data.user.id }
     });
 
     if (!localUser) {
-      console.error('Local user not found for Supabase ID:', user.id);
-      return res.status(403).json({ error: "User not found in our system." });
+      return res.status(404).json({ message: 'User not found in local database.' });
     }
 
-    console.log('Local user:', localUser);
-
-    // 4. Attach both Supabase user and local user details to the request.
-    req.supabaseUser = user;
-    req.localUser = localUser;
-    req.userId = localUser.id; // Use the local integer ID for database relations
-
+    req.supabaseId = data.user.id;
+    req.user = localUser;
+    req.userId = localUser.id;
     next();
   } catch (err) {
-    console.error("requireAuth middleware error:", err);
-    res.status(500).json({ error: 'Authentication failed' });
+    console.error('Auth middleware error:', err);
+    return res.status(500).json({ message: 'Authentication failed.' });
   }
 };
 

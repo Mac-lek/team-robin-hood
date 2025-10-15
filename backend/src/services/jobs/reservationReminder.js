@@ -1,4 +1,5 @@
 const cron = require('node-cron');
+const jwt = require('jsonwebtoken');
 const { Op, literal } = require('sequelize');
 const { Reservation, User, Car } = require('../../models'); 
 const { 
@@ -61,10 +62,23 @@ const scheduleGuestReminders = () => {
             'guest'
             );
 
-            // 2. Publish the reminder notification to the queue
+            // Generate a new, secure signupToken for the reminder email
+            const signupToken = jwt.sign(
+                {
+                    userId: reservation.user.id,
+                    reservationId: reservation.id
+                },
+                { expiresIn: '6h' } // Token should be valid for at least the remaining time
+            );
+
+            // Add the token to the notification data payload
+            notificationData.signupToken = signupToken;
+
+
+            // Publish the reminder notification to the queue
             await publishGuestReminder(notificationData);
-            
-            // 3. IMPORTANT: Update the reservation to mark that the reminder has been sent
+
+            // IMPORTANT: Update the reservation to mark that the reminder has been sent
             await reservation.update({ reminderSentAt: new Date() });
             
             console.log(`Reminder for reservation #${reservation.id} published and marked as sent.`);

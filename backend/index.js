@@ -42,7 +42,13 @@ app.use(cookieParser()); // parse cookies
 
 // ------------------ DATABASE ------------------
 db.sequelize.authenticate()
-  .then(() => console.log('Database connected...'))
+  .then(() => {
+    console.log('Database connected...');
+    // Start the cron job when the server starts
+    scheduleGuestReminders();
+    scheduleReservationExpiry();
+    console.log('Reservation schedulers (reminders and expiry) have been started.');
+  })
   .catch(err => console.log('Error in connecting database: ' + err));
 
 // RabbitMQ connection
@@ -62,7 +68,7 @@ connectRabbitMQ()
 app.use('/api/auth', authRoutes);
 app.use('/api/user', userRoutes);
 app.use("/api/cars", carRoutes);
-app.use("/api/reservation", reservationRoutes);
+app.use("/api/reservations", reservationRoutes);
 app.use('/api/admin/availability', adminAvailabilityRoutes);
 app.use('/api/admin/reservations', adminReservationRoutes);
 app.use('/api/admin/reports', adminReportsRoutes);
@@ -73,9 +79,5 @@ app.get('/health', (req, res) => {
 
 // ------------------ SERVER ------------------
 app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
-  // Start the cron job when the server starts
-  scheduleGuestReminders();
-  scheduleReservationExpiry();
-  console.log('Reservation schedulers (reminders and expiry) have been started.');
+    console.log(`Server is running on http://localhost:${port}`);
 });
