@@ -2,7 +2,7 @@ const CarMapper = require("./car.mapper");
 const carService = require("./car.service");
 const CreateCarDto = require("./dto/create-car.dto");
 const UpdateCarDto = require("./dto/update-car.dto");
-const { publishNotification, buildNotification } = require("../../services/notifications/notificationPublisher");
+const { publishNotification, publishNotificationSafe, buildNotification } = require("../../services/notifications/notificationPublisher");
 
 /**
  * Create a new car record from the request payload (plus uploaded photos) and return it.
@@ -21,7 +21,7 @@ exports.createCar = async (req, res) => {
         sent_via: "email",
         to: req.user?.email || process.env.NOTIFICATION_FALLBACK_EMAIL
       });
-      publishNotification(notification);
+      publishNotificationSafe(publishNotification, notification);
     } catch (e) {
       // swallow publish errors to avoid impacting API response
       console.warn('Notification failed:', e.message);

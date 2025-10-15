@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import AddCarModal from './modals/AddCar';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { createCar, updateCar, deleteCar } from './services/cars';
 
 function Layout() {
+  const navigate = useNavigate();
   const [openSidebar, setOpenSidebar] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [toast, setToast] = useState(null);
@@ -35,6 +36,7 @@ function Layout() {
       if (modalMode === 'create') {
         const car = await createCar(payload);
         showToast(`Car "${car.make} ${car.model}" created successfully.`);
+        navigate('/fleet');
       } else if (editingCar) {
         const car = await updateCar(editingCar.id, payload);
         showToast(`Car "${car.make} ${car.model}" updated successfully.`);
