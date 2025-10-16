@@ -6,7 +6,7 @@ import { BookingForm } from "../components/BrowseCars/CarFilter";
 import NewHeader from "../components/NewHeader";
 import axios from 'axios';
 import AutoChoiceModal from "../modals/AutoChoiceModal";
-
+import { toast } from 'react-toastify';
 // Base URL for the API
 const API_BASE_URL = 'https://team-robin-hood.onrender.com/api';
 
@@ -23,7 +23,11 @@ export default function BrowseCars() {
 
 	// Handle car selection
 	const handleCarSelect = (car) => {
-	setCurrentCar(car);
+		if (!isFormValid()) {
+			toast.error('Please complete the form first');
+			return;
+		};
+	setCurrentCar(car.id);
 	setShowAuthModal(true);
 	};
 
@@ -123,6 +127,11 @@ export default function BrowseCars() {
       currency: 'NGN',
       minimumFractionDigits: 2
     }).format(amount);
+  };
+
+  //validate if all necessary fields are filled
+  const isFormValid = () => {
+    return pickupAddress && dropoffAddress && pickupAt && dropoffAt;
   };
 
   return (
