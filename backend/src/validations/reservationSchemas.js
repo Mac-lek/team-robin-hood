@@ -41,7 +41,6 @@ const loggedInUserReservationSchema = Joi.object({
     endDate: Joi.date().iso().min(Joi.ref('startDate')).required(),
     pickupLocation: Joi.string().trim().min(3).required(),
     dropoffLocation: Joi.string().trim().min(3).required(),
-    paystackReference: Joi.string().trim().required(), // Payment is required
     specialRequests: Joi.string().trim().optional().allow('')
 });
 

@@ -1,53 +1,36 @@
 const { createClient } = require('@supabase/supabase-js');
-const { User } = require("../models");
-
-
-// Initialize the Supabase client once
+const { User } = require('../models');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_KEY);
 
-/**
- * STRICT middleware: Enforces that a user must be logged in.
- * It validates the token and fetches the user's profile from the local database.
- * Use for protected routes like /dashboard or any admin routes.
- */
 exports.requireAuth = async (req, res, next) => {
   try {
-    const token =
-      req.cookies?.supabase_access_token ||
-      req.headers.authorization?.split(' ')[1];
+    const token = req.cookies?.supabase_access_token || req.headers.authorization?.split(' ')[1];
+    if (!token) return res.status(401).json({ message: 'No token provided' });
 
-    if (!token) {
-      return res.status(401).json({ message: 'Authentication required. Please log in.' });
-    }
-
-    // Validate Supabase session
     const { data, error } = await supabase.auth.getUser(token);
-
     if (error || !data?.user) {
       console.error('Supabase auth failed:', error);
-      return res.status(401).json({ message: 'Invalid or expired token.' });
-    }
-    console.log('🔑 Supabase user ID:', data?.user?.id);
-
-    // Match user in your local DB
-    const localUser = await User.findOne({
-      where: { supabaseId: data.user.id }
-    });
-
-    if (!localUser) {
-      return res.status(404).json({ message: 'User not found in local database.' });
+      return res.status(401).json({ message: 'Invalid or expired token' });
     }
 
-    req.supabaseId = data.user.id;
+    const supabaseId = data.user.id;
+    const localUser = await User.findOne({ where: { supabaseId } });
+    if (!localUser) return res.status(404).json({ message: 'User not found in local DB' });
+
+    // 🔥 The key lines — must exist
     req.user = localUser;
+    req.supabaseId = supabaseId;
     req.userId = localUser.id;
+
+    console.log('✅ Middleware - req.supabaseId:', req.supabaseId);
+    console.log('✅ Middleware - req.userId:', req.userId);
+
     next();
   } catch (err) {
     console.error('Auth middleware error:', err);
-    return res.status(500).json({ message: 'Authentication failed.' });
+    res.status(500).json({ message: 'Authentication failed' });
   }
 };
-
 
 /**
  * OPTIONAL middleware: Identifies a user if a token is present, but allows guests to proceed.
@@ -71,6 +54,7 @@ exports.identifyUser = async (req, res, next) => {
       if (localUser) {
         req.supabaseUser = user;
         req.localUser = localUser;
+        req.supabaseId = user.id;
         req.userId = localUser.id; // Attach local ID
       }
     }

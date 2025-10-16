@@ -1,71 +1,30 @@
 'use strict';
-
 module.exports = (sequelize, DataTypes) => {
-    const Payment = sequelize.define('Payment', {
-        id: {
-            type: DataTypes.INTEGER,
-            primaryKey: true,
-            autoIncrement: true
-        },
-        amount: {
-            type: DataTypes.DECIMAL(10, 2),
-            allowNull: false
-        },
-        paymentType: {
-            type: DataTypes.ENUM('deposit', 'full_payment', 'refund', 'late_fee', 'damage_fee'),
-            allowNull: false
-        },
-        paymentMethod: {
-            type: DataTypes.ENUM('credit_card', 'debit_card', 'paypal', 'bank_transfer', 'cash'),
-            allowNull: false
-        },
-       status: {
-            type: DataTypes.ENUM('pending', 'completed', 'failed', 'refunded'),
-            allowNull: false,
-            defaultValue: 'pending'
-        },
-        transactionId: {
-            type: DataTypes.STRING,
-            allowNull: true,
-            unique: true
-        },
-        processedAt: {
-            type: DataTypes.DATE,
-            allowNull: true
-        },
-        refundedAt: {
-            type: DataTypes.DATE,
-            allowNull: true
-        },
-        refundAmount: {
-            type: DataTypes.DECIMAL(10, 2),
-            allowNull: true
-        },
-        refundReason: {
-            type: DataTypes.STRING,
-            allowNull: true
-        },
-        notes: {
-            type: DataTypes.TEXT,
-            allowNull: true
-        }
-    }, {
-        tableName: 'payments',
-        timestamps: true,
-        underscored: true
-    });
+  const Payment = sequelize.define('Payment', {
+    id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+    userId: { type: DataTypes.INTEGER, allowNull: false },
+    reservationId: { type: DataTypes.INTEGER, allowNull: false },
+    amount: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
+    currency: { type: DataTypes.STRING, defaultValue: 'USD' },
+    paymentIntentId: { type: DataTypes.STRING },
+    paymentId: { type: DataTypes.STRING },
+    status: { 
+      type: DataTypes.ENUM(
+        'processing', 'succeeded', 'failed', 'declined', 'expired',
+        'cancelled', 'timeout', 'uncertain', 'refunded', 'chargeback'
+      ),
+      defaultValue: 'processing'
+    },
+    providerMessage: { type: DataTypes.TEXT },
+    metadata: { type: DataTypes.JSONB },
+  }, {
+    timestamps: true,
+    tableName: 'Payments'
+  });
 
-    // Associations
-    Payment.associate = (models) => {
-        Payment.belongsTo(models.Reservation, {
-            foreignKey: 'reservationId',
-            as: 'reservation'
-        });
-        Payment.belongsTo(models.User, {
-            foreignKey: 'userId',
-            as: 'user'
-        });
-    };
-
-    return Payment;
-}
+  Payment.associate = (models) => {
+    Payment.belongsTo(models.User, { foreignKey: 'userId', as: 'user' });
+    Payment.belongsTo(models.Reservation, { foreignKey: 'reservationId', as: 'reservation' });
+  };
+  return Payment;
+};

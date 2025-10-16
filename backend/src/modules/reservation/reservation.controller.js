@@ -103,12 +103,19 @@ exports.createReservation = async (req, res) => {
         specialRequests,
         phoneNumber,
         driverLicenseNumber,
-        paystackReference,
         promoCode
     } = req.body;
 
-    const customerId = req.userId;
-    const isGuest = !customerId; // If no customerId, treat as guest
+    const supabaseId =
+    req.supabaseId ||
+    req.user?.supabaseId ||
+    req.user?.dataValues?.supabaseId;
+
+    const customerId = req.userId || req.user?.id;
+    const isGuest = !customerId;
+
+    console.log('Controller - req.supabaseId:', supabaseId);
+    console.log('Controller - req.userId:', customerId);
 
     let transaction;
 
@@ -117,7 +124,6 @@ exports.createReservation = async (req, res) => {
 
         let user;
         if (isGuest) {
-            // Find or create the guest user record
             [user] = await User.findOrCreate({
                 where: { email },
                 defaults: {
@@ -127,44 +133,39 @@ exports.createReservation = async (req, res) => {
                 transaction
             });
         } else {
-            // ✅ Supabase users use UUID, but local DB uses integer PK
-            user = await User.findOne({ where: { supabaseId: customerId }, transaction });
-
+            // Use supabaseId for the query
+            user = await User.findOne({ where: { supabaseId }, transaction });
             if (!user) {
                 await transaction.rollback();
                 return res.status(404).json({ message: "User not found." });
             }
         }
 
-        // Check if car exists & is availablea
+        // Check if car exists
         const car = await Car.findByPk(carId, {
             transaction,
-            attributes: ['id', 'dailyRate', 'weeklyRate', 'monthlyRate', 'make', 'model', 'year']
+            attributes: ['id', 'dailyRate', 'weeklyRate', 'monthlyRate', 'make', 'model', 'year', 'color']
         });
         if (!car) {
             await transaction.rollback();
             return res.status(404).json({ message: "Car not found." });
         }
 
+        // Calculate cost
         const { totalCost: initialCost, totalDays } = calculateReservationCost(car, startDate, endDate);
         let totalCost = initialCost;
         if (promoCode && promoCode.trim().toUpperCase() === 'KONNECT') {
             totalCost = totalCost * 0.95; // 5% discount
         }
 
-
-        
-        // Conflict Handling (against firm holds: 'confirmed' or 'pending')
+        // Conflict handling
         const conflictStatuses = ['confirmed', 'pending'];
-        if (isGuest) {
-            // Guests are blocked by ALL types of reservations, including other soft holds
-            conflictStatuses.push('soft');
-        }
+        if (isGuest) conflictStatuses.push('soft');
 
         const conflict = await Reservation.findOne({
             where: {
                 carId,
-                status: { [Op.in]: conflictStatuses }, // Use the dynamic list
+                status: { [Op.in]: conflictStatuses },
                 startDate: { [Op.lte]: endDate },
                 endDate: { [Op.gte]: startDate }
             },
@@ -173,55 +174,39 @@ exports.createReservation = async (req, res) => {
 
         if (conflict) {
             await transaction.rollback();
-            const message = isGuest 
+            const message = isGuest
                 ? "This car is temporarily on hold or already booked. Please try different dates."
                 : "This car has a confirmed booking for the selected dates.";
             return res.status(409).json({ error: message });
         }
 
-        // Guest vs Existing user flow
-        let reservationData = {
-            userId: user.id,
-            carId,
-            startDate,
-            endDate,
-            pickupLocation,
-            dropoffLocation,
-            specialRequests,
-            totalCost,
-            totalDays,
-        };
-
-        let reservation, finalStatus, reservationType;
+        let reservation, reservationType, finalStatus;
 
         if (isGuest) {
-            // Guest flow → soft hold for 12 hours
+            // Soft hold (guest)
             finalStatus = 'soft';
             reservationType = 'guest';
-
             const twelveHoursLater = new Date(Date.now() + 12 * 60 * 60 * 1000);
 
             reservation = await Reservation.create({
-                ...reservationData,
+                userId: user.id,
+                carId,
+                startDate,
+                endDate,
+                pickupLocation,
+                dropoffLocation,
+                specialRequests,
+                totalCost,
+                totalDays,
                 status: finalStatus,
                 reservationType,
-                expiresAt: twelveHoursLater,
-                paymentStatus: 'unpaid'
+                paymentStatus: 'unpaid',
+                expiresAt: twelveHoursLater
             }, { transaction });
 
         } else {
-            // Logged-in user flow → verify and confirm
-            const paymentResult = await paymentService.verifyPayment({
-                amount: totalCost,
-                reference: paystackReference,
-            });
-
-            if (!paymentResult.success) {
-                await transaction.rollback();
-                return res.status(400).json({ message: `Payment verification failed: ${paymentResult.message}` });
-            }
-
-            // Find overlapping soft reservations BEFORE canceling them
+            // Logged-in user flow (pending confirmation / payment not yet verified)
+            // Override any overlapping soft reservations before confirming
             const overriddenReservations = await Reservation.findAll({
                 where: {
                     carId,
@@ -251,50 +236,58 @@ exports.createReservation = async (req, res) => {
                 transaction
             });
 
-            finalStatus = 'confirmed';
+            finalStatus = 'pending';
             reservationType = 'personal_account';
 
             reservation = await Reservation.create({
-                ...reservationData,
+                userId: user.id,
+                carId,
+                startDate,
+                endDate,
+                pickupLocation,
+                dropoffLocation,
+                specialRequests,
+                totalCost,
+                totalDays,
                 status: finalStatus,
                 reservationType,
-                paymentStatus: 'paid',
+                paymentStatus: 'unpaid'
             }, { transaction });
+
+            // Notify overridden guests
+            if (overriddenReservations && overriddenReservations.length > 0) {
+                for (const overriddenRes of overriddenReservations) {
+                    const overrideNotificationData = {
+                        reservationId: overriddenRes.id,
+                        userId: overriddenRes.user.id,
+                        firstName: overriddenRes.user.firstName,
+                        email: overriddenRes.user.email,
+                        carDetails: {
+                            make: overriddenRes.car.make,
+                            model: overriddenRes.car.model,
+                            year: overriddenRes.car.year,
+                            color: overriddenRes.car.color
+                        },
+                        reservationDetails: {
+                            startDate: overriddenRes.startDate,
+                            endDate: overriddenRes.endDate
+                        },
+                        overrideDate: new Date().toLocaleString()
+                    };
+
+                    publishNotificationSafe(publishGuestReservationOverride, overrideNotificationData);
+                }
+            }
         }
 
         await transaction.commit();
-
-        // Notify guests whose reservations were overridden
-        if (!isGuest && overriddenReservations && overriddenReservations.length > 0) {
-            for (const overriddenRes of overriddenReservations) {
-                const overrideNotificationData = {
-                    reservationId: overriddenRes.id,
-                    userId: overriddenRes.user.id,
-                    firstName: overriddenRes.user.firstName,
-                    email: overriddenRes.user.email,
-                    carDetails: {
-                        make: overriddenRes.car.make,
-                        model: overriddenRes.car.model,
-                        year: overriddenRes.car.year,
-                        color: overriddenRes.car.color
-                    },
-                    reservationDetails: {
-                        startDate: overriddenRes.startDate,
-                        endDate: overriddenRes.endDate
-                    },
-                    overrideDate: new Date().toLocaleString()
-                };
-                
-                publishNotificationSafe(publishGuestReservationOverride, overrideNotificationData);
-            }
-        }
 
         // Cache reservation
         try {
             const cacheKey = `user:${user.id}:reservation:${reservation.id}`;
             const reservationDetailsForCache = {
                 ...reservation.toJSON(),
-                car: { make: car.make, model: car.model, year: car.year },
+                car: { make: car.make, model: car.model, year: car.year, color: car.color },
                 customer: { firstName: user.firstName, lastName: user.lastName, email: user.email }
             };
             const cacheExpirySeconds = (new Date(endDate).getTime() - Date.now()) / 1000;
@@ -303,37 +296,28 @@ exports.createReservation = async (req, res) => {
             console.error("Failed to cache reservation:", cacheError);
         }
 
-        // Send Notifications
-
+        // Notifications
         if (isGuest) {
-            // 1. Generate the secure signup token for the guest
             const signupToken = jwt.sign(
-                {
-                    userId: user.id,
-                    reservationId: reservation.id
-                },
+                { userId: user.id, reservationId: reservation.id },
                 process.env.JWT_SECRET,
-                { expiresIn: '12h' } // Token is valid for the duration of the hold
+                { expiresIn: '12h' }
             );
 
             const notificationData = buildReservationNotificationData(reservation, car, user, reservationType);
             notificationData.signupToken = signupToken;
-            // Send guest reminder email about 12-hour window + signup link
-            publishNotificationSafe(publishGuestSoftReservation, {
-                ...notificationData,
-                signupToken
-            });
+
+            publishNotificationSafe(publishGuestSoftReservation, notificationData);
         } else {
-            // Confirmed booking notification
             const notificationData = buildReservationNotificationData(reservation, car, user, reservationType);
             publishNotificationSafe(publishLoggedInUserReservation, notificationData);
         }
 
-        // Send Response
+        // Response
         return res.status(201).json({
             message: isGuest
                 ? "Soft reservation created. Complete sign up & payment within 12 hours to confirm your booking."
-                : "Reservation confirmed and payment received successfully.",
+                : "Reservation created successfully. Proceed to payment to confirm.",
             reservation,
             discountApplied: promoCode?.toUpperCase() === 'KONNECT'
         });
@@ -344,6 +328,7 @@ exports.createReservation = async (req, res) => {
         res.status(500).json({ message: "An error occurred during the reservation process." });
     }
 };
+
 
 exports.getUserReservations = async (req, res) => {
     try {

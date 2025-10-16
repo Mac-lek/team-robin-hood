@@ -9,23 +9,12 @@ exports.getProfile = async (req, res) => {
             return res.status(403).json({ error: 'User not authenticated.' });
         }
 
-        const supabaseUser = req.user;
-        let localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
-
-        if (!localUser) {
-            localUser = await User.create({
-                supabaseId: supabaseUser.id,
-                email: supabaseUser.email,
-                firstName: 'Pending',
-                lastName: 'Pending',
-                phoneNumber: 'Pending',
-                dateOfBirth: null
-            });
-        }
+        // Use the local user object directly
+        const localUser = req.user;
 
         res.status(200).json({ user: localUser });
-
     } catch (error) {
+        console.error('Error in getProfile:', error);
         res.status(500).json({ error: error.message });
     }
 };
