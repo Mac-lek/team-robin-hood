@@ -151,7 +151,7 @@ const getBaseTemplate = (content, subject) => `
 // Template for guest soft reservation confirmation
 const getGuestSoftReservationTemplate = (data) => {
     const { firstName, carDetails, reservationDetails, totalCost, expirationTime, signupToken } = data;
-    const completeSignupUrl = `${EMAIL_CONFIG.websiteUrl}/complete-signup?token=${signupToken}`;
+    const completeSignupUrl = `${EMAIL_CONFIG.websiteUrl}/complete-guest-signup?token=${signupToken}`;
 
     const content = `
         <h2>🚗 Your Car is Reserved - Action Required!</h2>
