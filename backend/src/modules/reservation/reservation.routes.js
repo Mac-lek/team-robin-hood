@@ -6,8 +6,8 @@ const {
     validateGetCarById,
     validateCreateReservation,
     validateGetUserReservations,
-    validateUpdateReservation
-
+    validateUpdateReservationParams,
+    validateUpdateReservationBody,
 } = require('../../middleware/validationMiddleware');
 const {  requireAuth, identifyUser } = require('../../middleware/auth');
 
@@ -32,7 +32,8 @@ router.get(
 router.patch(
     '/:id',
     requireAuth,
-    validateUpdateReservation,
+    validateUpdateReservationParams,
+    validateUpdateReservationBody,
     updateReservation
 );
 
