@@ -112,14 +112,6 @@ exports.getCarById = async (req, res) => {
     }
 };
 
-const paymentService = {
-  verifyPayment: async ({ amount, reference }) => {
-    console.log(`Mock verify Paystack transaction for ref: ${reference}`);
-    // Simulate verification logic
-    return { success: true, message: 'Payment verified successfully', amount };
-  },
-};
-
 exports.createReservation = async (req, res) => {
     const { 
         carId, 
@@ -133,7 +125,6 @@ exports.createReservation = async (req, res) => {
         specialRequests,
         phoneNumber,
         driverLicenseNumber,
-        paystackReference,
         promoCode
     } = req.body;
 
@@ -157,18 +148,24 @@ exports.createReservation = async (req, res) => {
                 transaction
             });
         } else {
-            // ✅ Supabase users use UUID, but local DB uses integer PK
-            user = localUser;
-            req.body.firstName = user.firstName;
-            req.body.lastName = user.lastName;
-            req.body.email = user.email;
-            req.body.phoneNumber = user.phoneNumber;
-            req.body.driverLicenseNumber = user.driverLicenseNumber;
+            user = await User.findOne({
+                where: { id: localUser.id },
+                transaction
+            });
 
             if (!user) {
                 await transaction.rollback();
                 return res.status(404).json({ message: "User not found." });
             }
+
+            // Sync user data into request body for downstream logic
+            Object.assign(req.body, {
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                phoneNumber: user.phoneNumber,
+                driverLicenseNumber: user.driverLicenseNumber
+            });
         }
 
         // Check if car exists & is availablea
@@ -181,6 +178,7 @@ exports.createReservation = async (req, res) => {
             return res.status(404).json({ message: "Car not found." });
         }
 
+        // Calculate cost
         const { totalCost: initialCost, totalDays } = calculateReservationCost(car, startDate, endDate);
         let totalCost = initialCost;
         if (promoCode && promoCode.trim().toUpperCase() === 'KONNECT') {
