@@ -1,7 +1,7 @@
 import React from 'react'
-import Header from '../components/Header'
 import { SignupFooter } from '../SignUp/SignupFooter';
 import InputField from '../SignUp/InputField';
+import NewHeader from '../components/NewHeader';
 
 
 const Signup = () => {
@@ -9,7 +9,7 @@ const Signup = () => {
 	
 	return (
 		<>
-		<Header />
+		<NewHeader />
 		<InputField />
 		<SignupFooter />
 		</>
