@@ -30,6 +30,7 @@ const reservationRoutes = require('./src/modules/reservation/reservation.routes'
 const adminAvailabilityRoutes = require('./src/modules/admin/adminAvailability.route');
 const adminReservationRoutes = require('./src/modules/admin/adminReservation.route');
 const adminReportsRoutes = require('./src/modules/admin/adminReports.route');
+const paymentRoutes = require('./src/services/payment/payment.routes');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -108,6 +109,7 @@ app.use("/api/reservations", reservationRoutes);
 app.use('/api/admin/availability', adminAvailabilityRoutes);
 app.use('/api/admin/reservations', adminReservationRoutes);
 app.use('/api/admin/reports', adminReportsRoutes);
+app.use('/api/payment', paymentRoutes);
 // Health check
 app.get('/health', (req, res) => {
   res.status(200).send('OK');

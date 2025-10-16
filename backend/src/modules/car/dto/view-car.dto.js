@@ -5,6 +5,7 @@ class CarResponseDto {
     this.make = car.make;
     this.model = car.model;
     this.year = car.year;
+    this.rules = car.rules;
     this.color = car.color;
     this.dailyRate = car.dailyRate;
     this.carType = car.carType;
