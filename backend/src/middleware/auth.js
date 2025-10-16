@@ -64,18 +64,18 @@ exports.identifyUser = async (req, res, next) => {
 
     const { data: { user }, error } = await supabase.auth.getUser(token);
     
-    // If token is present but invalid, ignore it and treat them as a guest.
-    if (!error && user) {
-      const localUser = await User.findOne({ where: { supabaseId: user.id } });
-      
-      if (localUser) {
-        req.supabaseUser = user;
-        req.localUser = localUser;
-        req.userId = localUser.id; // Attach local ID
-      }
-    }
-    
-    next();
+    if (error || !user) {
+            return next();
+        }
+
+        const localUser = await User.findOne({ where: { supabaseId: user.id } });
+
+        if (localUser) {
+            req.userId = user.id; // Supabase UUID
+            req.user = localUser;   
+        }
+        console.log('identifyUser -> req.user:', req.user && req.user.id)
+        next(); 
   } catch (err) {
     console.error("identifyUser middleware error:", err);
     res.status(500).json({ error: 'User identification middleware failed' });

@@ -1,6 +1,6 @@
 const {
   getAvailableCarsSchema,
-  getCarByIdSchema,
+  idParamSchema,
   guestReservationSchema,
   loggedInUserReservationSchema,
   getUserReservationsSchema,
@@ -19,11 +19,15 @@ const validate = (schema, property) => (req, res, next) => {
 };
 
 const validateCreateReservation = (req, res, next) => {
-  const isGuest = !req.userId;
+  const localUser = req.user;
+  const isGuest = !localUser;
 
-    const schema = isGuest ? guestReservationSchema : loggedInUserReservationSchema;
+  const schema = isGuest ? guestReservationSchema : loggedInUserReservationSchema;
 
-    const { error } = schema.validate(req.body, { abortEarly: false });
+    console.log('validateCreateReservation — localUser present?', !!localUser);
+
+
+    const { error } = schema.validate(req.body, { abortEarly: false, allowUnknown: false });
 
     if (error) {
         const errorMessages = error.details.map(detail => detail.message.replace(/['"]/g, '')).join('. ');
@@ -51,8 +55,9 @@ const validateUpdateReservation = (req, res, next) => {
 
 module.exports = {
   validateGetAvailableCars: validate(getAvailableCarsSchema, 'query'),
-  validateGetCarById: validate(getCarByIdSchema, 'params'),
+  validateGetCarById: validate(idParamSchema, 'params'),
   validateCreateReservation,
   validateGetUserReservations: validate(getUserReservationsSchema, 'query'),
-  validateUpdateReservation
+  validateUpdateReservationParams: validate(idParamSchema, 'params'),
+  validateUpdateReservationBody: validate(updateReservationSchema, 'body')
 };

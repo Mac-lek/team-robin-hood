@@ -24,6 +24,28 @@ exports.getAvailableCars = async (req, res) => {
             where: {
                 location: { [Op.iLike]: `%${pickupLocation}%` },
             },
+            attributes: {
+                include: [
+                    [
+                        literal(`(
+                            CASE
+                                WHEN EXISTS (
+                                    SELECT 1
+                                    FROM reservations AS r
+                                    WHERE
+                                        r.car_id = "Car"."id"
+                                        AND r.status = 'soft'
+                                        AND (r.start_date, r.end_date) OVERLAPS ('${startDate}'::DATE, '${endDate}'::DATE)
+                                )
+                                THEN 'SOFT_HOLD'
+                                ELSE 'AVAILABLE'
+                            END
+                        )`),
+                        'availabilityStatus'
+                    ]
+                ]
+            },
+
             distinct: true,
             offset: (pageInt - 1) * limitInt,
             limit: limitInt,
@@ -90,6 +112,14 @@ exports.getCarById = async (req, res) => {
     }
 };
 
+const paymentService = {
+  verifyPayment: async ({ amount, reference }) => {
+    console.log(`Mock verify Paystack transaction for ref: ${reference}`);
+    // Simulate verification logic
+    return { success: true, message: 'Payment verified successfully', amount };
+  },
+};
+
 exports.createReservation = async (req, res) => {
     const { 
         carId, 
@@ -107,8 +137,8 @@ exports.createReservation = async (req, res) => {
         promoCode
     } = req.body;
 
-    const customerId = req.userId;
-    const isGuest = !customerId; // If no customerId, treat as guest
+    const localUser = req.user;
+    const isGuest = !localUser;
 
     let transaction;
 
@@ -128,7 +158,12 @@ exports.createReservation = async (req, res) => {
             });
         } else {
             // ✅ Supabase users use UUID, but local DB uses integer PK
-            user = await User.findOne({ where: { supabaseId: customerId }, transaction });
+            user = localUser;
+            req.body.firstName = user.firstName;
+            req.body.lastName = user.lastName;
+            req.body.email = user.email;
+            req.body.phoneNumber = user.phoneNumber;
+            req.body.driverLicenseNumber = user.driverLicenseNumber;
 
             if (!user) {
                 await transaction.rollback();
@@ -338,12 +373,23 @@ exports.createReservation = async (req, res) => {
             discountApplied: promoCode?.toUpperCase() === 'KONNECT'
         });
 
-    } catch (error) {
-        if (transaction) await transaction.rollback();
+    }catch (error) {
         console.error("Error during reservation creation:", error);
-        res.status(500).json({ message: "An error occurred during the reservation process." });
+
+        if (transaction && !transaction.finished) {
+            try {
+                await transaction.rollback();
+            } catch (rollbackError) {
+                console.warn("Rollback skipped or failed:", rollbackError.message);
+            }
+        }
+
+        res.status(500).json({
+            message: "An error occurred during the reservation process.",
+            error: error.message
+        });
     }
-};
+}
 
 exports.getUserReservations = async (req, res) => {
     try {
@@ -469,7 +515,7 @@ exports.updateReservation = async (req, res) => {
         transaction = await sequelize.transaction();
 
         // Find the user's reservation
-        const reservation = await Reservation.findOne({ where: { id, userId }, transaction });
+        const reservation = await Reservation.findOne({ where: { id: id, userId:localUser.id }, transaction });
         if (!reservation) {
             await transaction.rollback();
             return res.status(404).json({ message: "Reservation not found or you do not have permission to edit it." });
@@ -518,7 +564,5 @@ exports.updateReservation = async (req, res) => {
         res.status(500).json({ message: "Failed to update reservation." });
     }
 };
-
-
 
 

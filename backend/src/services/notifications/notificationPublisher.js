@@ -4,6 +4,7 @@ const {
   getGuestReminderTemplate, 
   getLoggedInUserReservationTemplate,
   getGuestReservationOverrideTemplate,
+  getWelcomeEmailTemplate,
   // getPaymentSuccessTemplate,
   // getPaymentFailureTemplate, 
 } = require('../../utils/emailTemplates');
@@ -200,6 +201,36 @@ async function publishGuestReservationOverride(reservationData) {
   }
 }
 
+async function publishWelcomeEmail(user, reservationId) {
+  try {
+    const template = getWelcomeEmailTemplate({
+      firstName: user.firstName,
+      reservationId,
+      email: user.email
+    });
+
+    const notification = {
+      type: 'welcome_email',
+      to: user.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      userId: user.id,
+      metadata: {
+        reservationId,
+        event: 'guest_signup_complete'
+      }
+    };
+
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish welcome email:', error);
+    throw error;
+  }
+}
+
 
 module.exports = { 
   publishNotification, 
@@ -210,6 +241,7 @@ module.exports = {
   buildReservationNotificationData,
   publishNotificationSafe,
   publishGuestReservationOverride,
+  publishWelcomeEmail,
   // publishPaymentSuccess,
   // publishPaymentFailure,
 };
