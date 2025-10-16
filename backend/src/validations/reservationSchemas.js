@@ -47,6 +47,7 @@ const loggedInUserReservationSchema = Joi.object({
   email: Joi.string().email().optional().allow(''),
   phoneNumber: Joi.string().optional().allow(''),
   driverLicenseNumber: Joi.string().optional().allow(''),
+  promoCode: Joi.string().optional()
 }).unknown(false);
 
 // Schema for PATCH /reservations/:id

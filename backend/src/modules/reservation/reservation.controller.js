@@ -1,10 +1,12 @@
 const jwt = require('jsonwebtoken');
 const { Op, literal } = require('sequelize');
 const { sequelize, Car, Reservation, User, CarAvailability } = require('../../models');
+const paymentService = require('../../services/payment/payment.service');
 const { calculateReservationCost } = require('../../utils/calculateReservationCost')
 const { 
   publishGuestSoftReservation, 
   publishLoggedInUserReservation,
+  publishGuestReservationOverride,
   buildReservationNotificationData,
   publishNotificationSafe 
 } = require('../../services/notifications/notificationPublisher');
@@ -132,6 +134,7 @@ exports.createReservation = async (req, res) => {
     const isGuest = !localUser;
 
     let transaction;
+    let overriddenReservations = [];
 
     try {
         transaction = await sequelize.transaction();
@@ -186,7 +189,6 @@ exports.createReservation = async (req, res) => {
         }
 
 
-        
         // Conflict Handling (against firm holds: 'confirmed' or 'pending')
         const conflictStatuses = ['confirmed', 'pending'];
         if (isGuest) {
@@ -244,15 +246,6 @@ exports.createReservation = async (req, res) => {
 
         } else {
             // Logged-in user flow → verify and confirm
-            const paymentResult = await paymentService.verifyPayment({
-                amount: totalCost,
-                reference: paystackReference,
-            });
-
-            if (!paymentResult.success) {
-                await transaction.rollback();
-                return res.status(400).json({ message: `Payment verification failed: ${paymentResult.message}` });
-            }
 
             // Find overlapping soft reservations BEFORE canceling them
             const overriddenReservations = await Reservation.findAll({
@@ -295,7 +288,7 @@ exports.createReservation = async (req, res) => {
             }, { transaction });
         }
 
-        await transaction.commit();
+        // await transaction.commit();
 
         // Notify guests whose reservations were overridden
         if (!isGuest && overriddenReservations && overriddenReservations.length > 0) {
@@ -321,6 +314,8 @@ exports.createReservation = async (req, res) => {
                 publishNotificationSafe(publishGuestReservationOverride, overrideNotificationData);
             }
         }
+
+        await transaction.commit();
 
         // Cache reservation
         try {
