@@ -35,24 +35,25 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // ------------------ MIDDLEWARE ------------------
-const allowedOrigins = [
-  'https://admin-carconnectt.pages.dev',
-  'https://carconnectt.pages.dev'
-];
+// const allowedOrigins = [
+//   'https://admin-carconnectt.pages.dev',
+//   'https://carconnectt.pages.dev'
+// ];
 
 
 const corsOptions = {
-  origin: (origin, callback) => {
-    // Allow requests without origin (like mobile apps, curl, or Postman)
-    if (!origin) return callback(null, true);
+  origin: '*',  // Allow all origins for testing
+  // origin: (origin, callback) => {
+  //   // Allow requests without origin (like mobile apps, curl, or Postman)
+  //   if (!origin) return callback(null, true);
 
-    if (!allowedOrigins.includes(origin)) {
-      const msg = 'CORS policy does not allow access from this origin.';
-      return callback(new Error(msg), false);
-    }
+  //   if (!allowedOrigins.includes(origin)) {
+  //     const msg = 'CORS policy does not allow access from this origin.';
+  //     return callback(new Error(msg), false);
+  //   }
 
-    return callback(null, true);
-  },
+  //   return callback(null, true);
+  // },
   credentials: true,
 };
 
