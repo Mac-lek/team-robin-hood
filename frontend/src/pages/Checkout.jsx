@@ -1,8 +1,8 @@
 import React, { useState, useRef } from "react";
-import Header from "../components/Header";
 import {Footer} from "../components/Footer";
 import { FaLongArrowAltDown } from "react-icons/fa";
 import ConfirmModal from "../modals/ConfirmModal";
+import NewHeader from "../components/NewHeader";
 
 
 export default function Checkout() {
@@ -117,7 +117,7 @@ export default function Checkout() {
 
   return (
     <>
-      <Header />
+      <NewHeader />
       <main className="relative max-w-[90%] mx-auto">
         <div className="my-28 flex items-center ">
           <div className="w-full max-w-7xl bg-white rounded-2xl grid md:grid-cols-2 gap-6">

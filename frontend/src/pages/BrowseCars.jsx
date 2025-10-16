@@ -1,9 +1,9 @@
-import Header from "../components/Header";
 import { Footer } from "../components/Footer";
 import HeroSection from "../CarReservation/HeroSection";
 import CarTile from "../components/BrowseCars/CarTile";
 import { useState, useEffect } from "react";
 import { BookingForm } from "../components/BrowseCars/CarFilter";
+import NewHeader from "../components/NewHeader";
 
 export default function BrowseCars() {
   // Tabs and images mapping
@@ -42,7 +42,7 @@ export default function BrowseCars() {
 
   return (
     <>
-      <Header />
+      <NewHeader />
       <HeroSection />
 
       <section className="max-w-[90%] mx-auto w-full flex flex-col py-12 gap-10">
