@@ -141,6 +141,7 @@ exports.createReservation = async (req, res) => {
     const isGuest = !localUser;
 
     let transaction;
+    let overriddenReservations = [];
 
     try {
         transaction = await sequelize.transaction();
@@ -257,7 +258,7 @@ exports.createReservation = async (req, res) => {
             }
 
             // Find overlapping soft reservations BEFORE canceling them
-            const overriddenReservations = await Reservation.findAll({
+            overriddenReservations = await Reservation.findAll({
                 where: {
                     carId,
                     status: 'soft',

@@ -231,6 +231,14 @@ async function publishWelcomeEmail(user, reservationId) {
   }
 }
 
+function buildWelcomeNotificationData(user, reservationId) {
+  return {
+    firstName: user.firstName,
+    reservationId,
+    email: user.email
+  };
+}
+
 
 module.exports = { 
   publishNotification, 
@@ -242,6 +250,7 @@ module.exports = {
   publishNotificationSafe,
   publishGuestReservationOverride,
   publishWelcomeEmail,
+  buildWelcomeNotificationData,
   // publishPaymentSuccess,
   // publishPaymentFailure,
 };
