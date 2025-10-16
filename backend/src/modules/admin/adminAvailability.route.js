@@ -5,14 +5,14 @@ const {
   getAvailability,
   updateAvailability,
   deleteAvailability,
-} = require('./adminAvailability.controller'); // Ensure these functions exist
+} = require('./adminAvailability.controller');
 const { requireAuth } = require('../../middleware/auth');
 const authorize = require('../../middleware/authorize');
 
 // Routes for managing car availability
-router.post('/', requireAuth, authorize(['owner', 'admin']), createAvailability);
+router.post('/:carId', requireAuth, authorize(['owner', 'admin']), createAvailability);
 router.get('/:carId', requireAuth, authorize(['owner', 'admin']), getAvailability);
-router.put('/:carId/:availabilityId', requireAuth, authorize(['owner', 'admin']), updateAvailability); // Added PUT route
+router.put('/:carId/:availabilityId', requireAuth, authorize(['owner', 'admin']), updateAvailability);
 router.delete('/:carId/:availabilityId', requireAuth, authorize(['owner', 'admin']), deleteAvailability);
 
 module.exports = router;
