@@ -131,12 +131,13 @@ export function BookingForm({
   onApply,
 }) {
   const CITY_OPTIONS = [
-    "Uyo, Akwa Ibom",
-    "Airport Road, Uyo",
-    "Port Harcourt, Rivers",
-    "Calabar, Cross River",
-    "Lagos, Lagos",
-    "Abuja, FCT",
+	"Ibadan",
+    "Ogun",
+    "Lekki",
+    "Ajah",
+    "Awoyaya",
+    "Mile 2",
+    "Ikeja",
   ];
 
   const minPickup = todayISO();

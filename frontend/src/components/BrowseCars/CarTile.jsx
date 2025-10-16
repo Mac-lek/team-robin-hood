@@ -1,7 +1,14 @@
 import React from "react";
 
-export default function CarTile({ title, price, imageSrc, fit = "cover" }) {
+export default function CarTile({ title, price, imageSrc, fit = "cover", onSelect }) {
   const imgFitClass = fit === "contain" ? "object-contain" : "object-cover";
+
+  const handleClick = (e) => {
+    e.preventDefault();
+    if (onSelect) {
+      onSelect();
+    }
+  };
 
   return (
     <div className="flex h-full flex-col max-w-[500px] p-4 shadow-md rounded-lg hover:scale-105 transition-all">
@@ -25,7 +32,12 @@ export default function CarTile({ title, price, imageSrc, fit = "cover" }) {
         </div>
 
         <div className="mt-auto flex justify-end">
-          <button className="text-white font-bold bg-[#C9A36A] px-5 py-3 rounded-lg">Pick me</button>
+          <button 
+            onClick={handleClick}
+            className="text-white font-bold bg-[#C9A36A] px-5 py-3 rounded-lg hover:bg-[#b99757] transition-colors"
+          >
+            Pick me
+          </button>
         </div>
       </div>
     </div>
