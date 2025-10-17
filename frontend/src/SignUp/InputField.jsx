@@ -52,19 +52,6 @@ const InputField = () => {
       error.response?.data?.error ||
       "Signup failed. Please try again.";
 
-    if (
-      error.response?.status === 400
-    ) {
-      toast.info("Email already exists. Please sign in instead.");
-      return setTimeout(() => {
-        if (carId) {
-          navigate(`/signin?id=${carId}`);
-        } else {
-          navigate("/signin");
-        }
-      }, 1500);
-    }
-
     toast.error(message);
   }
 };
