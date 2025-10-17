@@ -10,8 +10,10 @@ const Signup = () => {
 	return (
 		<>
 		<NewHeader />
+		<div className='flex flex-col justify-between h-[100vh]'>
 		<InputField />
 		<SignupFooter />
+		</div>
 		</>
 	)
 }

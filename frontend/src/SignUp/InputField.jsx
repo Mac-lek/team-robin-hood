@@ -1,133 +1,249 @@
-import React from 'react'
-import { useState } from 'react';
+import React, { useState } from "react";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
-import SignUpOTPModal from '../modals/SignUpOTPModal';
-import SuccessfulModal from '../modals/SuccessfulModal';
+import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
+import { toast } from "react-toastify";
+import CheckEmailModal from "../modals/CheckEmailModal";
 
 const InputField = () => {
-const [showPassword, setShowPassword] = useState(true);
-const [showVerifyPassword, setShowVerifyPassword] =useState(true);
-const [showModal, setShowModal] = useState(false);
-const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showCheckEmailModal, setShowCheckEmailModal] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
-		e.preventDefault();
-    setShowModal(true);
-	};
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+  });
 
-  const handleOTPContinue = () => {
-    setShowModal(false);
-    setShowSuccessModal(true);
+  const searchParams = new URLSearchParams(window.location.search);
+  const carId = searchParams.get("id");
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  const handleCloseSuccess = () => {
-    setShowSuccessModal(false);
-  }
+  const handleSubmit = async (e) => {
+  e.preventDefault();
 
-	
-  return (
-    	<section className="flex flex-col md:flex-row  gap-6 md:gap-10 w-[90%]  mx-auto md:h-auto mt-20 md:mt-30">
-  
-  <div className="order-1 md:order-2 relative w-full md:w-1/2 h-[60vh] max-w-[90%] mx-auto md:h-auto">
-    <img
-      src="/image.png"
-      alt="A car"
-      loading="lazy"
-      className="w-full h-full object-cover rounded-md"
-    />
+  try {
+    const response = await axios.post(
+      `${import.meta.env.VITE_BACKEND_URL}/api/auth/signup`,
+      formData,
+      {
+        headers: { "Content-Type": "application/json" },
+      }
+    );
 
+    toast.success("Account created successfully!");
     
-    <div
-      className="
-        absolute bottom-3 left-1/2 transform -translate-x-1/2 md:transform-none md:translate-x-0  md:bottom-auto md:top-3 md:left-3
-       text-[#3A3A3A] px-4 py-4 flex flex-col gap-2 bg-white/90 backdrop-blur-sm shadow-lg rounded-xl sm:rounded-2xl w-[90%] sm:w-[70%] lg:w-[55%]
-      "
-    >
-      <h2 className="font-bold text-2xl sm:text-3xl lg:text-3xl text-center" >
-        Good to have you onboard
-      </h2>
-      <p className="text-sm sm:text-base text-center">
-        Create an account with ease and be sure of comfort
-      </p>
-    </div>
-  </div>
+    setShowCheckEmailModal(true);
 
-{ showModal && 
-    <SignUpOTPModal onContinue={handleOTPContinue}/>
-}
-{ showSuccessModal &&
-   <SuccessfulModal  onClose={handleCloseSuccess} />
-}
+  } catch (error) {
+    console.error("Signup error:", error);
 
-  
-  <div className="order-2 md:order-1 w-full md:w-1/2 flex justify-center gap-2">
-    <form onSubmit={handleSubmit} className="w-[90%] md:w-[100%] flex flex-col gap-6 md:gap-10 items-center">
-      <div>
-        <label htmlFor="email" className="block mb-3 font-semibold">
-          Email
-        </label>
-        <input
-          type="email"
-          id="email"
-          placeholder="Enter your email"
-          className="w-[319px] h-[65px] lg:w-[580px] lg:h-[81px] p-[10px] border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none "
-        />
-      </div>
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error ||
+      "Signup failed. Please try again.";
 
-     <div>
-  <label htmlFor="password" className="block mb-3 font-semibold">
-    Password
-  </label>
+    if (
+      error.response?.status === 400
+    ) {
+      toast.info("Email already exists. Please sign in instead.");
+      return setTimeout(() => {
+        if (carId) {
+          navigate(`/signin?id=${carId}`);
+        } else {
+          navigate("/signin");
+        }
+      }, 1500);
+    }
 
-  <div className="relative w-full">
-    <input
-      type={showPassword ? "text" : "password"}
-      id="password"
-      placeholder="******"
-      className="w-[319px] h-[65px] md:w-[580px] md:h-[81px] p-[10px] border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
-    />
+    toast.error(message);
+  }
+};
 
-    <span
-      onClick={() => setShowPassword(!showPassword)}
-      className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500"
-    >
-      {showPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
-    </span>
-  </div>
-</div>
 
-      <div>
-  <label htmlFor="verify" className="block mb-3 font-semibold">
-    Verify Password
-  </label>
+  return (
+    <>
+      <section className="flex flex-col md:flex-row gap-6 md:gap-10 w-[90%] mx-auto md:h-auto mt-20 md:mt-30">
+        <div className="order-1 md:order-2 relative w-full md:w-1/2 h-[60vh] max-w-[90%] mx-auto md:h-auto">
+          <img
+            src="/image.png"
+            alt="A car"
+            loading="lazy"
+            className="w-full h-full object-cover rounded-md"
+          />
+          <div
+            className="absolute bottom-3 left-1/2 transform -translate-x-1/2 
+            md:transform-none md:translate-x-0 md:bottom-auto md:top-3 md:left-3
+            text-[#3A3A3A] px-4 py-4 flex flex-col gap-2 bg-white/90 backdrop-blur-sm 
+            shadow-lg rounded-xl sm:rounded-2xl w-[90%] sm:w-[70%] lg:w-[55%]"
+          >
+            <h2 className="font-bold text-2xl sm:text-3xl text-center">
+              Good to have you onboard
+            </h2>
+            <p className="text-sm sm:text-base text-center">
+              Create an account with ease and be sure of comfort
+            </p>
+          </div>
+        </div>
 
-  <div className="relative w-full">
-    <input
-      type={showVerifyPassword ? "text" : "password"}
-      id="verify"
-      placeholder="******"
-      className="w-[319px] h-[65px] md:w-[580px] md:h-[81px] p-[10px] border rounded-md focus:ring-2 focus:ring-[#C9A36A] outline-none"
-    />
+        <div className="order-2 md:order-1 w-full md:w-1/2 flex justify-center">
+          <form
+            onSubmit={handleSubmit}
+            className="w-full md:w-[90%] flex flex-col gap-6 md:gap-10"
+          >
+            <div className="relative h-20">
+              <input
+                type="text"
+                id="firstName"
+                name="firstName"
+                value={formData.firstName}
+                onChange={handleChange}
+                placeholder=" "
+                required
+                className="peer w-full h-full px-4 py-2 border border-gray-300 
+                rounded-lg focus:ring-2 focus:ring-[#C9A36A] outline-none 
+                placeholder-transparent"
+              />
+              <label
+                htmlFor="firstName"
+                className="absolute left-4 -top-2 text-gray-500 transition-all 
+                duration-200 peer-placeholder-shown:-top-2 
+                peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-base 
+                peer-focus:top-1 peer-focus:text-sm peer-focus:text-[#C9A36A] bg-white px-1"
+              >
+                First Name
+              </label>
+            </div>
 
-    <span
-      onClick={() => setShowVerifyPassword(!showVerifyPassword)}
-      className="absolute right-3 top-1/2 transform -translate-y-1/2 cursor-pointer text-gray-500"
-    >
-      {showVerifyPassword ? <AiOutlineEyeInvisible /> : <AiOutlineEye />}
-    </span>
-  </div>
-</div>
+            <div className="relative h-20">
+              <input
+                type="text"
+                id="lastName"
+                name="lastName"
+                value={formData.lastName}
+                onChange={handleChange}
+                placeholder=" "
+                required
+                className="peer w-full h-full px-4 py-2 border border-gray-300 
+                rounded-lg focus:ring-2 focus:ring-[#C9A36A] outline-none 
+                placeholder-transparent"
+              />
+              <label
+                htmlFor="lastName"
+                className="absolute left-4 -top-2 text-gray-500 transition-all 
+                duration-200 peer-placeholder-shown:-top-2 
+                peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-base 
+                peer-focus:top-1 peer-focus:text-sm peer-focus:text-[#C9A36A] bg-white px-1"
+              >
+                Last Name
+              </label>
+            </div>
 
-      <button
-        type="submit"
-        className="bg-[#C9A36A] text-white rounded-md font-semibold transition-colors duration-300 hover:bg-[#b99757] w-[319px] h-[65px] md:w-[580px] md:h-[81px] p-[10px]"
-      >
-        Submit
-      </button>
-    </form>
-  </div>
-</section>
-  )
-}
+            <div className="relative h-20">
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder=" "
+                required
+                className="peer w-full h-full px-4 py-2 border border-gray-300 
+                rounded-lg focus:ring-2 focus:ring-[#C9A36A] outline-none 
+                placeholder-transparent"
+              />
+              <label
+                htmlFor="email"
+                className="absolute left-4 -top-2 text-gray-500 transition-all 
+                duration-200 peer-placeholder-shown:-top-2 
+                peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-base 
+                peer-focus:top-1 peer-focus:text-sm peer-focus:text-[#C9A36A] bg-white px-1"
+              >
+                Email
+              </label>
+            </div>
 
-export default InputField
+            <div className="relative h-20">
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder=" "
+                required
+                className="peer w-full h-full px-4 py-2 border border-gray-300 
+                rounded-lg focus:ring-2 focus:ring-[#C9A36A] outline-none 
+                placeholder-transparent"
+              />
+              <label
+                htmlFor="password"
+                className="absolute left-4 -top-2 text-gray-500 transition-all 
+                duration-200 peer-placeholder-shown:-top-2 
+                peer-placeholder-shown:text-gray-400 peer-placeholder-shown:text-base 
+                peer-focus:top-1 peer-focus:text-sm peer-focus:text-[#C9A36A] bg-white px-1"
+              >
+                Password
+              </label>
+
+              <span
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 
+                cursor-pointer text-gray-500"
+              >
+                {showPassword ? (
+                  <AiOutlineEyeInvisible className="h-5 w-5" />
+                ) : (
+                  <AiOutlineEye className="h-5 w-5" />
+                )}
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              className="bg-[#C9A36A] text-white rounded-md font-semibold 
+              transition-colors duration-300 hover:bg-[#b99757] 
+             h-[65px] md:h-[81px] p-[10px]"
+            >
+              Submit
+            </button>
+
+            <Link
+              to={carId ? `/signin?id=${carId}` : "/signin"}
+              className="text-[#696969] mt-5"
+            >
+              Already have an account?{" "}
+              <span className="text-[#C9A36A] font-semibold hover:underline">
+                Sign in
+              </span>
+            </Link>
+          </form>
+        </div>
+      </section>
+
+      <CheckEmailModal
+        isOpen={showCheckEmailModal}
+        onClose={() => {
+          setShowCheckEmailModal(false);
+          if (carId) {
+            navigate(`/signin?id=${carId}`);
+          } else {
+            navigate("/signin");
+          }
+        }}
+        email={formData.email}
+      />
+    </>
+  );
+};
+
+export default InputField;

@@ -7,17 +7,20 @@ import NewHeader from "../components/NewHeader";
 import axios from 'axios';
 import AutoChoiceModal from "../modals/AutoChoiceModal";
 import { toast } from 'react-toastify';
-// Base URL for the API
-const API_BASE_URL = 'https://team-robin-hood.onrender.com/api';
+import { useNavigate } from "react-router-dom";
+
+
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 export default function BrowseCars() {
+  const navigate = useNavigate();
   const [cars, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
+  const searchParams = new URLSearchParams(window.location.search);
   const [totalPages, setTotalPages] = useState(1);
-  const limit = 8; // Number of cars per page
-  // Auth modal state
+  const limit = 8;
+  
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [currentCar, setCurrentCar] = useState(null);
 
@@ -49,8 +52,10 @@ export default function BrowseCars() {
   const [activeTab, setActiveTab] = useState('all');
 
   // Form state
-  const [pickupAddress, setPickupAddress] = useState('Lagos');
-  const [dropoffAddress, setDropoffAddress] = useState('');
+  const defaultPickupAddress = searchParams.get('pickupLocation') || 'Lagos';
+  const defaultDropoffAddress = searchParams.get('dropoffLocation') || 'Lagos';
+  const [pickupAddress, setPickupAddress] = useState(defaultPickupAddress);
+  const [dropoffAddress, setDropoffAddress] = useState(defaultDropoffAddress);
   const [pickupAt, setPickupAt] = useState(new Date().toISOString().split('T')[0]);
   const [dropoffAt, setDropoffAt] = useState(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
   
@@ -70,12 +75,12 @@ export default function BrowseCars() {
     const params = new URLSearchParams({
       startDate: pickupAt,
       endDate: dropoffAt,
-      pickupLocation: pickupAddress || 'Lagos',
+      pickupLocation: pickupAddress,
       page: filters.page,
       limit: filters.limit
     });
 
-    const response = await axios.get(`${API_BASE_URL}/reservations/cars/available?${params}`);
+    const response = await axios.get(`${API_BASE_URL}/api/reservations/cars/available?${params}`);
     
     if (response.data) {
       setCars(response.data.cars || []);
@@ -242,16 +247,14 @@ export default function BrowseCars() {
           onClose={handleModalClose}
           car={currentCar}
           onSignIn={() => {
-            // Handle sign in navigation
-            console.log('Sign in clicked for car:', currentCar);
-            // You can add navigation logic here
-            handleModalClose();
+            //navigate to signin with car id;
+            navigate(`/signin?id=${currentCar}`);
           }}
           onContinueAsGuest={() => {
             // Handle continue as guest
             console.log('Continue as guest with car:', currentCar);
             // You can add guest checkout logic here
-            handleModalClose();
+			navigate(`/disclaimer?id=${currentCar}`);
           }}
         />
       )}

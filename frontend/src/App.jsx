@@ -31,12 +31,13 @@ function App() {
 			<Routes>
 				<Route default element={<Navigate to="/cars" />} />
 				<Route path="/cars" element={<BrowseCars />} />
-				<Route path="/rent" element={<CarReservation />} />
+				<Route path="/reserve" element={<CarReservation />} />
 				<Route path="/signup" element={<Signup />} />
 				<Route path="/signin" element={<SignIn />} />
 				<Route path="/profile" element={<MyProfile />} />
 				<Route path="/editprofile" element={<EditProfile />} />
 				<Route path="/disclaimer" element={<Disclaimer />} />
+				<Route path="/checkout" element={<Checkout />} />
 				<Route path="/refund" element={<Refund />} />
 				<Route path="/privacy" element={<Privacy />} />
 				<Route path="/terms" element={<TermsCondition />} />

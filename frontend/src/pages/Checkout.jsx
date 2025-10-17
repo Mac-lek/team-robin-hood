@@ -115,6 +115,11 @@ export default function Checkout() {
     }
   };
 
+  // check if car id is present in url
+  const searchParams = new URLSearchParams(window.location.search);
+  const carId = searchParams.get('id');
+  // retrieve car details 
+  
   return (
     <>
       <NewHeader />
