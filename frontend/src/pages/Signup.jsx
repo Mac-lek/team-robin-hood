@@ -1,7 +1,7 @@
 import React from 'react'
 import { SignupFooter } from '../SignUp/SignupFooter';
 import InputField from '../SignUp/InputField';
-import NewHeader from '../components/NewHeader';
+import Header from '../components/Header';
 
 
 const Signup = () => {
@@ -9,7 +9,7 @@ const Signup = () => {
 	
 	return (
 		<>
-		<NewHeader />
+		<Header />
 		<div className='flex flex-col justify-between h-[100vh]'>
 		<InputField />
 		<SignupFooter />

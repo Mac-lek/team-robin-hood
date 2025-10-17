@@ -1,5 +1,6 @@
 import { useRef, useState, useMemo } from "react";
 import { FaCalendar, FaSearch } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
 
 function todayISO() {
   const d = new Date();
@@ -125,20 +126,37 @@ function DatalistAddressField({
 export function BookingForm() {
   const [pickupAt, setPickupAt] = useState("");
   const [dropoffAt, setDropoffAt] = useState("");
+  const navigate = useNavigate();
 	const [pickupAddress, setPickupAddress] = useState("");
 	const [dropoffAddress, setDropoffAddress] = useState("");
   const minPickup = todayISO();
   const minDropoff = pickupAt || todayISO();
 	const CITY_OPTIONS = [
-    "Uyo, Akwa Ibom",
-    "Airport Road, Uyo",
-    "Port Harcourt, Rivers",
-    "Calabar, Cross River",
-    "Lagos, Lagos",
-    "Abuja, FCT",
-  ];
+		"Ibadan",
+		"Ogun",
+		"Lekki",
+		"Ajah",
+		"Awoyaya",
+		"Mile 2",
+		"Ikeja",
+		"Lagos",
+	];
 
-  
+	const handleSubmit = (e) => {
+		e.preventDefault();
+		if (!isValid) return;
+		
+		// Get form values
+		const params = new URLSearchParams({
+			pickupLocation: pickupAddress,
+			dropoffLocation: dropoffAddress || pickupAddress,
+			pickupDate: pickupAt,
+			dropoffDate: dropoffAt
+		});
+
+		// Navigate to the cars page with search params
+		 window.location.href = `${import.meta.env.VITE_APP_URL}/cars?${params.toString()}`;
+	};
   const handlePickupChange = (v) => {
     setPickupAt(v);
     if (dropoffAt && v && dropoffAt < v) {
@@ -165,16 +183,11 @@ export function BookingForm() {
     !pickupError &&
     !dropoffError;
 
-  const onSubmit = (e) => {
-    e.preventDefault();
-    if (!isValid) return;
-    console.log({ pickupAt, dropoffAt, dropoffAddress, pickupAddress });
-  };
 
   return (
     <form
       className="w-full rounded-2xl bg-white py-4 md:py-5 shadow-xl ring-1 ring-black/5"
-      onSubmit={onSubmit}
+      onSubmit={handleSubmit}
       noValidate
     >
       <div className="max-w-[90%] mx-auto grid md:grid-cols-5 gap-3">
@@ -246,8 +259,8 @@ export function BookingForm() {
 
 export function Overlay() {
   return (
-    <div className="hidden lg:block sticky top-28 z-20">
-      <div className="absolute -top-5 left-0 right-0">
+    <div className="hidden lg:block">
+      <div className="">
         <BookingForm />
       </div>
     </div>

@@ -3,7 +3,7 @@ import HeroSection from "../CarReservation/HeroSection";
 import CarTile from "../components/BrowseCars/CarTile";
 import { useState, useEffect } from "react";
 import { BookingForm } from "../components/BrowseCars/CarFilter";
-import NewHeader from "../components/NewHeader";
+import Header from "../components/Header";
 import axios from 'axios';
 import AutoChoiceModal from "../modals/AutoChoiceModal";
 import { toast } from 'react-toastify';
@@ -54,10 +54,12 @@ export default function BrowseCars() {
   // Form state
   const defaultPickupAddress = searchParams.get('pickupLocation') || 'Lagos';
   const defaultDropoffAddress = searchParams.get('dropoffLocation') || 'Lagos';
+  const defaultPickupAt = searchParams.get('pickupDate') || new Date().toISOString().split('T')[0];
+  const defaultDropoffAt = searchParams.get('dropoffDate') || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
   const [pickupAddress, setPickupAddress] = useState(defaultPickupAddress);
   const [dropoffAddress, setDropoffAddress] = useState(defaultDropoffAddress);
-  const [pickupAt, setPickupAt] = useState(new Date().toISOString().split('T')[0]);
-  const [dropoffAt, setDropoffAt] = useState(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+  const [pickupAt, setPickupAt] = useState(defaultPickupAt);
+  const [dropoffAt, setDropoffAt] = useState(defaultDropoffAt);
   
   // Pagination state
   const [filters, setFilters] = useState({
@@ -141,7 +143,7 @@ export default function BrowseCars() {
 
   return (
     <>
-      <NewHeader />
+      <Header />
       <HeroSection />
 
       <section className="max-w-[90%] mx-auto w-full flex flex-col py-12 gap-10">

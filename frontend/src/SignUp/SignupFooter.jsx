@@ -14,10 +14,10 @@ export function SignupFooter() {
       <div className="mx-auto flex max-w-[90%] py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="text-sm text-[#3A3A3A] text-center md:text-left">
           &copy; {year} C Car Connect Lagos ·{" "}
-          <a href="#" className="hover:underline">
+          <a href="/privacy" className="hover:underline">
             Privacy
           </a>{" "}·{" "}
-          <a href="#" className="hover:underline">
+          <a href="/terms" className="hover:underline">
             Terms
           </a>{" "}·{" "}
           <a href="#" className="hover:underline">
