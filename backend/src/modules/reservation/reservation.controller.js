@@ -284,7 +284,7 @@ exports.createReservation = async (req, res) => {
                 ...reservationData,
                 status: finalStatus,
                 reservationType,
-                paymentStatus: 'paid',
+                paymentStatus: 'unpaid',
             }, { transaction });
         }
 
@@ -361,7 +361,7 @@ exports.createReservation = async (req, res) => {
         return res.status(201).json({
             message: isGuest
                 ? "Soft reservation created. Complete sign up & payment within 12 hours to confirm your booking."
-                : "Reservation confirmed and payment received successfully.",
+                : "Reservation created successfully.",
             reservation,
             discountApplied: promoCode?.toUpperCase() === 'KONNECT'
         });

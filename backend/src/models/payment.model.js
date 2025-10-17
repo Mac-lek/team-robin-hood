@@ -5,7 +5,7 @@ module.exports = (sequelize, DataTypes) => {
     userId: { type: DataTypes.INTEGER, allowNull: false },
     reservationId: { type: DataTypes.INTEGER, allowNull: false },
     amount: { type: DataTypes.DECIMAL(10, 2), allowNull: false },
-    currency: { type: DataTypes.STRING, defaultValue: 'USD' },
+    currency: { type: DataTypes.STRING, defaultValue: 'NGN' },
     paymentIntentId: { type: DataTypes.STRING },
     paymentId: { type: DataTypes.STRING },
     status: { 

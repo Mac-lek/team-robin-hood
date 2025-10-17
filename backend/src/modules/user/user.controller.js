@@ -3,19 +3,25 @@ const { User } = require("../../models");
 // -------------------- GET PROFILE --------------------
 exports.getProfile = async (req, res) => {
     try {
-        console.log('req.user:', req.user);
+        console.log('req.user:', req.user, 'req.supabaseId:', req.supabaseId);
 
-        if (!req.user) {
-            return res.status(403).json({ error: 'User not authenticated.' });
+        // If the middleware already attached the local Sequelize user instance, return it.
+        if (req.user && req.user.id) {
+            return res.status(200).json({ user: req.user });
         }
 
-        const supabaseUser = req.user;
-        let localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
+        // Otherwise, try to locate or create the local user using the Supabase ID.
+        const supabaseId = req.supabaseId || (req.user && req.user.supabaseId);
+        if (!supabaseId) return res.status(403).json({ error: 'User not authenticated.' });
+
+        let localUser = await User.findOne({ where: { supabaseId } });
 
         if (!localUser) {
+            // Use any available email from req.user if present, otherwise undefined
+            const email = (req.user && req.user.email) || undefined;
             localUser = await User.create({
-                supabaseId: supabaseUser.id,
-                email: supabaseUser.email,
+                supabaseId,
+                email,
                 firstName: 'Pending',
                 lastName: 'Pending',
                 phoneNumber: 'Pending',
@@ -33,11 +39,16 @@ exports.getProfile = async (req, res) => {
 // -------------------- UPDATE PROFILE --------------------
 exports.updateProfile = async (req, res) => {
     try {
-        const supabaseUser = req.user;
         const { firstName, lastName, phoneNumber, dateOfBirth } = req.body;
 
-        let localUser = await User.findOne({ where: { supabaseId: supabaseUser.id } });
-        if (!localUser) return res.status(404).json({ error: 'User not found' });
+        // Prefer the local user instance if the middleware attached it
+        let localUser = req.user;
+        if (!localUser) {
+            const supabaseId = req.supabaseId;
+            if (!supabaseId) return res.status(404).json({ error: 'User not found' });
+            localUser = await User.findOne({ where: { supabaseId } });
+            if (!localUser) return res.status(404).json({ error: 'User not found' });
+        }
 
         const updatedUser = await localUser.update({
             firstName: firstName || localUser.firstName,
