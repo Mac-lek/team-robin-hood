@@ -129,9 +129,9 @@ export default function BrowseCars() {
 
   // Format price with currency
   const formatPrice = (amount) => {
-    return new Intl.NumberFormat('en-NG', {
+    return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'NGN',
+      currency: 'USD',
       minimumFractionDigits: 2
     }).format(amount);
   };
