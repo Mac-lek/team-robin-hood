@@ -15,7 +15,7 @@ exports.payForReservation = async (req, res) => {
     }
 
     const amount = reservation.totalCost;
-    const currency = 'USD';
+    const currency = 'NGN';
 
     const paymentIntent = await dummyService.createPaymentIntent({
       amount,
