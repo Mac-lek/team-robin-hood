@@ -7,9 +7,12 @@ const {
   getPaymentHistory,
   getAdminAnalytics
 } = require('./payment.controller');
+const { handleWebhook } = require("./payment.webhookhandler");
 
 // Trigger payment for a reservation (logged-in users only)
 router.post('/reservations/:id/pay', requireAuth, payForReservation);
+
+router.post("/webhook", handleWebhook); 
 
 // User payment history
 router.get('/history', requireAuth, getPaymentHistory);

@@ -1,57 +1,80 @@
-const { sequelize, Payment, Reservation, User } = require('../../models');
+const { Op } = require('sequelize'); 
+const { Payment, Reservation } = require('../../models');
 const dummyService = require('./payment.service');
 
 exports.payForReservation = async (req, res) => {
   try {
     const { id: reservationId } = req.params;
     const { cardNumber, exp, cvc } = req.body;
-    const userId = req.userId;
+    const userId = req.user.id;
 
-    const reservation = await Reservation.findByPk(reservationId);
+    const reservation = await Reservation.findOne({
+      where: {
+          id: reservationId,
+          userId: userId,
+          status: { [Op.in]: ['pending', 'soft'] }
+      }
+    });    
+
+        
     if (!reservation) return res.status(404).json({ message: 'Reservation not found.' });
 
-    if (reservation.paymentStatus === 'paid') {
-      return res.status(400).json({ message: 'This reservation has already been paid for.' });
+	if (reservation.paymentStatus === 'paid' && reservation.status === 'confirmed') {
+      return res.status(400).json({ message: 'This reservation has already been paid for and confirmed.' });
     }
 
+     // 2️⃣ Check if there’s already a processing payment
+    const existingPayment = await Payment.findOne({
+      where: {
+        reservationId,
+        userId,
+        status: 'processing'
+      }
+    });
+
+	if (existingPayment) {
+      return res.status(202).json({
+        message: 'Payment is already processing. Please wait for confirmation.',
+        paymentId: existingPayment.id,
+        status: 'processing'
+      });
+    }
+
+	
     const amount = reservation.totalCost;
     const currency = 'NGN';
 
-    const paymentIntent = await dummyService.createPaymentIntent({
+    // Create new payment
+    const payment = await Payment.create({
+      userId,
+      reservationId,
       amount,
       currency,
-      reservationId,
-      description: `Payment for reservation ${reservationId}`
+      status: 'processing',
+      providerMessage: 'Payment initiated by user.'
     });
 
-    const paymentResult = await dummyService.capturePayment({
+    const paymentIntent = await dummyService.createPaymentIntent({ 
+		amount, 
+		currency, 
+		reservationId, 
+		description: `Reservation #${reservationId}`
+	});
+    await payment.update({ paymentIntentId: paymentIntent.paymentIntentId });
+    
+    await dummyService.capturePayment({
       paymentIntentId: paymentIntent.paymentIntentId,
       cardNumber,
       exp,
       cvc
     });
 
-    if (paymentResult.status !== 'succeeded') {
-      return res.status(400).json({ message: `Payment failed: ${paymentResult.providerMessage}` });
-    }
-
-    // Update reservation and create payment record
-    await sequelize.transaction(async (transaction) => {
-      await reservation.update({ paymentStatus: 'paid', status: 'confirmed' }, { transaction });
-
-      await Payment.create({
-        userId,
-        reservationId,
-        amount,
-        currency,
-        paymentIntentId: paymentIntent.paymentIntentId,
-        paymentId: paymentResult.paymentId,
-        status: paymentResult.status,
-        providerMessage: paymentResult.providerMessage
-      }, { transaction });
+    
+    return res.status(202).json({
+      message: 'Payment is being processed. You will be notified upon confirmation.',
+      paymentId: payment.id,
+      status: 'processing'
     });
-
-    res.status(200).json({ message: 'Payment processed successfully.', reservation });
   } catch (error) {
     console.error('Error in payForReservation:', error);
     res.status(500).json({ message: 'Payment failed.' });
