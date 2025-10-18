@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import ConfirmModal from "../modals/ConfirmModal";
 import axios from "axios";
 
 export default function InputField() {
   const [showModal, setShowModal] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -101,7 +103,10 @@ export default function InputField() {
         response.data.message
       );
 
-        navigate(`/checkout?id=${carId}`);
+	  if(isGuest){
+		setShowModal(false);
+		setShowConfirmModal(true);
+	  } else navigate(`/checkout?id=${carId}`);
     } catch (error) {
       console.error("Reservation error:", error);
       const message =
@@ -129,6 +134,13 @@ export default function InputField() {
         </p>
       </div>
 
+		<ConfirmModal isOpen={showConfirmModal} 
+			onClose={() => {
+				setShowConfirmModal(false);
+				navigate(`/cars`);
+			}} 
+		/>
+
       {showModal && (
         <div
           className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center"
@@ -155,6 +167,7 @@ export default function InputField() {
               </span>
               ?
             </p>
+
 
             <div className="flex justify-center gap-4">
               <button
@@ -193,6 +206,7 @@ export default function InputField() {
             name: "driverLicenseNumber",
             type: "text",
           },
+          { label: "Promo Code (optional)", name: "promoCode", type: "text" },
         ].map((field) => (
           <div key={field.name}>
             <label className="block text-sm font-semibold text-[#344f1f] mb-2">
@@ -210,6 +224,17 @@ export default function InputField() {
             />
           </div>
         ))}
+		<div className="col-span-2 h-[100px]">
+			<textarea 
+				name="specialRequests"
+				value={formData.specialRequests}
+				onChange={handleChange}
+				placeholder="Enter your special requests (optional)"
+				className="text-[#555] bg-[#f2f2f2] w-full h-full px-4 py-2 rounded-md outline-none
+				border border-transparent focus:border-[#C9A36A] focus:ring-2 focus:ring-[#C9A36A] 
+				transition-all duration-200 placeholder:text-gray-400"
+			/>
+		</div>
 
         <div className="justify-center md:justify-start md:col-span-2 flex gap-5 md:gap-10 mt-6">
           <button

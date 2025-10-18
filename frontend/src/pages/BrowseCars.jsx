@@ -51,11 +51,16 @@ export default function BrowseCars() {
   ];
   const [activeTab, setActiveTab] = useState('all');
 
+  const tomorrow = new Date();
+	tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const formatDate = (date) => date.toISOString().split("T")[0];
+
   // Form state
   const defaultPickupAddress = searchParams.get('pickupLocation') || 'Lagos';
   const defaultDropoffAddress = searchParams.get('dropoffLocation') || 'Lagos';
-  const defaultPickupAt = searchParams.get('pickupDate') || new Date().toISOString().split('T')[0];
-  const defaultDropoffAt = searchParams.get('dropoffDate') || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const defaultPickupAt = searchParams.get('pickupDate') || formatDate(tomorrow);
+  const defaultDropoffAt = searchParams.get('dropoffDate') || formatDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
   const [pickupAddress, setPickupAddress] = useState(defaultPickupAddress);
   const [dropoffAddress, setDropoffAddress] = useState(defaultDropoffAddress);
   const [pickupAt, setPickupAt] = useState(defaultPickupAt);
