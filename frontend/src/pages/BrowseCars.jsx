@@ -3,46 +3,151 @@ import HeroSection from "../CarReservation/HeroSection";
 import CarTile from "../components/BrowseCars/CarTile";
 import { useState, useEffect } from "react";
 import { BookingForm } from "../components/BrowseCars/CarFilter";
-import NewHeader from "../components/NewHeader";
+import Header from "../components/Header";
+import axios from 'axios';
+import AutoChoiceModal from "../modals/AutoChoiceModal";
+import { toast } from 'react-toastify';
+import { useNavigate } from "react-router-dom";
+
+
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 
 export default function BrowseCars() {
-  // Tabs and images mapping
-  const tabs = ["Economy", "Family", "Business", "Luxury", "Lifestyle"];
-  const imagesByTab = {
-    Economy: ["/cars/1.png", "/cars/2.png", "/cars/3.png", "/cars/4.png"],
-    Family: ["/cars/5.png", "/cars/6.png", "/cars/7.png", "/cars/8.png"],
-    Business: ["/cars/9.png", "/cars/10.png", "/cars/11.png", "/cars/12.png"],
-    Luxury: ["/cars/13.png", "/cars/14.png", "/cars/15.png", "/cars/16.png"],
-    Lifestyle: ["/cars/17.png", "/cars/18.png", "/cars/19.png", "/cars/20.png"],
+  const navigate = useNavigate();
+  const [cars, setCars] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const searchParams = new URLSearchParams(window.location.search);
+  const [totalPages, setTotalPages] = useState(1);
+  const limit = 8;
+  
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [currentCar, setCurrentCar] = useState(null);
+
+	// Handle car selection
+	const handleCarSelect = (car) => {
+		if (!isFormValid()) {
+			toast.error('Please complete the form first');
+			return;
+		};
+	setCurrentCar(car.id);
+	setShowAuthModal(true);
+	};
+
+	// Handle modal close
+	const handleModalClose = () => {
+	setShowAuthModal(false);
+	setCurrentCar(null);
+	};
+
+  // Tabs for car categories
+  const tabs = [
+    { id: 'all', label: 'All Cars' },
+    { id: 'economy', label: 'Economy' },
+    { id: 'family', label: 'Family' },
+    { id: 'business', label: 'Business' },
+    { id: 'luxury', label: 'Luxury' },
+    { id: 'lifestyle', label: 'Lifestyle' },
+  ];
+  const [activeTab, setActiveTab] = useState('all');
+
+  // Form state
+  const defaultPickupAddress = searchParams.get('pickupLocation') || 'Lagos';
+  const defaultDropoffAddress = searchParams.get('dropoffLocation') || 'Lagos';
+  const defaultPickupAt = searchParams.get('pickupDate') || new Date().toISOString().split('T')[0];
+  const defaultDropoffAt = searchParams.get('dropoffDate') || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const [pickupAddress, setPickupAddress] = useState(defaultPickupAddress);
+  const [dropoffAddress, setDropoffAddress] = useState(defaultDropoffAddress);
+  const [pickupAt, setPickupAt] = useState(defaultPickupAt);
+  const [dropoffAt, setDropoffAt] = useState(defaultDropoffAt);
+  
+  // Pagination state
+  const [filters, setFilters] = useState({
+    page: 1,
+    limit: 8
+  });
+
+  // Fetch cars based on filters
+  const fetchCars = async () => {
+  try {
+    setLoading(true);
+    setError(null);
+    
+    // Map frontend field names to backend field names
+    const params = new URLSearchParams({
+      startDate: pickupAt,
+      endDate: dropoffAt,
+      pickupLocation: pickupAddress,
+      page: filters.page,
+      limit: filters.limit
+    });
+
+    const response = await axios.get(`${API_BASE_URL}/api/reservations/cars/available?${params}`);
+    
+    if (response.data) {
+      setCars(response.data.cars || []);
+      setTotalPages(response.data.totalPages || 1);
+    }
+  } catch (err) {
+    console.error('Error fetching cars:', err);
+    setError('Failed to load cars. Please try again later.');
+    setCars([]);
+  } finally {
+    setLoading(false);
+  }
+};
+
+  // Initial fetch on component mount
+  useEffect(() => {
+    fetchCars();
+  }, [filters]);
+
+  // Handle filter form submission
+  const handleApplyFilters = (formData) => {
+    // Update the form state with new filter values
+    if (formData.pickupAddress !== undefined) setPickupAddress(formData.pickupAddress);
+    if (formData.dropoffAddress !== undefined) setDropoffAddress(formData.dropoffAddress);
+    if (formData.pickupAt !== undefined) setPickupAt(formData.pickupAt);
+    if (formData.dropoffAt !== undefined) setDropoffAt(formData.dropoffAt);
+    
+    // Reset to first page when filters change
+    setFilters(prev => ({
+      ...prev,
+      page: 1
+    }));
   };
 
-  const [activeTab, setActiveTab] = useState("Economy");
-  const [visibleImages, setVisibleImages] = useState(imagesByTab["Economy"]);
-
-  // Filter state (controlled by the filter bar)
-  const [pickupAddress, setPickupAddress] = useState("");
-  const [dropoffAddress, setDropoffAddress] = useState("");
-  const [pickupAt, setPickupAt] = useState("");
-  const [dropoffAt, setDropoffAt] = useState("");
-
-  // Shuffle images whenever the active tab changes
-  useEffect(() => {
-    const imgs = [...imagesByTab[activeTab]];
-    for (let i = imgs.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [imgs[i], imgs[j]] = [imgs[j], imgs[i]];
+  // Handle page change
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setFilters(prev => ({
+        ...prev,
+        page: newPage
+      }));
     }
-    setVisibleImages(imgs);
-  }, [activeTab]);
+  };
 
-  
-  const handleApplyFilters = (filters) => {
-    console.log("Apply filters:", filters);
+  // Format price with currency
+  const formatPrice = (amount) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      minimumFractionDigits: 2
+    }).format(amount);
+  };
+
+  //validate if all necessary fields are filled
+  const isFormValid = () => {
+    if(pickupAddress && dropoffAddress && pickupAt && dropoffAt) {
+		localStorage.setItem('reservation', JSON.stringify({pickupAddress, dropoffAddress, pickupAt, dropoffAt}));
+		return true;
+	};
+	return false;
   };
 
   return (
     <>
-      <NewHeader />
+      <Header />
       <HeroSection />
 
       <section className="max-w-[90%] mx-auto w-full flex flex-col py-12 gap-10">
@@ -60,37 +165,105 @@ export default function BrowseCars() {
 
         <div className="flex items-center font-bold justify-between gap-2 overflow-x-auto px-3 md:px-0">
           {tabs.map((tab) => {
-            const isActive = tab === activeTab;
+            const isActive = tab.id === activeTab;
             return (
               <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
                 className={`py-5 px-6 md:px-8 rounded-lg whitespace-nowrap transition-colors ${
                   isActive
                     ? "text-white bg-[#C9A36A]"
                     : "text-[#3A3A3A] bg-transparent hover:bg-neutral-100"
                 }`}
               >
-                {tab.toUpperCase()}
+                {tab.label.toUpperCase()}
               </button>
             );
           })}
         </div>
 
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-8 items-stretch">
-          {visibleImages.map((src, idx) => (
-            <CarTile
-              key={src}
-              title={`${activeTab} Car ${idx + 1}`}
-              price="$250/d"
-              imageSrc={src}
-              fit="contain"
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8">
+            {Array.from({ length: 8 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-[320px] animate-pulse rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
+              >
+                <div className="mb-4 h-40 rounded-xl bg-slate-200" />
+                <div className="mb-2 h-4 w-3/4 rounded bg-slate-200" />
+                <div className="mb-6 h-4 w-1/2 rounded bg-slate-200" />
+                <div className="h-10 rounded bg-slate-200" />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <div className="rounded-3xl border border-red-200 bg-red-50 p-4 text-red-600">
+            {error}
+          </div>
+        ) : cars.length === 0 ? (
+          <div className="col-span-full rounded-3xl border border-dashed border-[#064F3B]/30 bg-white p-10 text-center text-sm text-[#064F3B]/70">
+            No cars available matching your criteria.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8">
+            {cars
+              .filter(car => activeTab === 'all' || car.tag?.toLowerCase() === activeTab.toLowerCase())
+              .map((car) => (
+                <CarTile
+                  key={car.id}
+                  title={`${car.make} ${car.model} ${car.year}`}
+                  price={`${formatPrice(parseFloat(car.dailyRate))}/day`}
+                  imageSrc={car.photos?.[0] || '/placeholder-car.jpg'}
+                  fit="cover"
+                  onSelect={() => handleCarSelect(car)}
+                />
+              ))}
+            
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex justify-center mt-10 gap-2 col-span-full">
+                <button
+                  onClick={() => handlePageChange(filters.page - 1)}
+                  disabled={filters.page === 1}
+                  className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span className="px-4 py-2">
+                  Page {filters.page} of {totalPages}
+                </span>
+                <button
+                  onClick={() => handlePageChange(filters.page + 1)}
+                  disabled={filters.page >= totalPages}
+                  className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </section>
 
       <Footer />
+      
+      {showAuthModal && (
+        <AutoChoiceModal
+          isOpen={showAuthModal}
+          onClose={handleModalClose}
+          car={currentCar}
+          onSignIn={() => {
+            //navigate to signin with car id;
+            navigate(`/signin?id=${currentCar}`);
+          }}
+          onContinueAsGuest={() => {
+            // Handle continue as guest
+            console.log('Continue as guest with car:', currentCar);
+            // You can add guest checkout logic here
+			navigate(`/disclaimer?id=${currentCar}`);
+          }}
+        />
+      )}
     </>
   );
 }

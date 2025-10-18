@@ -4,3 +4,8 @@
 .ubuntu {
 	font-family: "Ubuntu", sans-serif;
 }
+
+.custom-toast .Toastify__toast-icon svg {
+  fill: #C9A36A !important;
+  color: #C9A36A !important;
+}

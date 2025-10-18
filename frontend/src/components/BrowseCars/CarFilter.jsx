@@ -12,8 +12,8 @@ function todayISO() {
 const COL_WRAPPER =
   "flex-none shrink-0 min-w-[280px] snap-start md:flex-auto md:min-w-0 md:shrink";
 const ROW_WRAPPER =
-  "flex overflow-x-auto snap-x snap-mandatory gap-3 px-3 md:px-0 " +
-  "md:grid md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 md:gap-3 md:overflow-visible";
+  "flex overflow-x-auto snap-x snap-mandatory gap-3 px-5 md:grid md:grid-cols-5 md:gap-3 md:px-0";
+
 
 function DateField({
   id,
@@ -131,12 +131,14 @@ export function BookingForm({
   onApply,
 }) {
   const CITY_OPTIONS = [
-    "Uyo, Akwa Ibom",
-    "Airport Road, Uyo",
-    "Port Harcourt, Rivers",
-    "Calabar, Cross River",
-    "Lagos, Lagos",
-    "Abuja, FCT",
+	"Ibadan",
+    "Ogun",
+    "Lekki",
+    "Ajah",
+    "Awoyaya",
+    "Mile 2",
+    "Ikeja",
+	"Lagos"
   ];
 
   const minPickup = todayISO();
@@ -173,7 +175,7 @@ export function BookingForm({
 
   return (
     <form
-      className="w-full rounded-2xl bg-white py-4 md:py-5 shadow-xl ring-1 ring-black/5"
+      className="w-full px-5 rounded-2xl bg-white py-4 md:py-5 shadow-xl ring-1 ring-black/5"
       onSubmit={onSubmit}
       noValidate
     >
@@ -217,7 +219,7 @@ export function BookingForm({
             required
           />
 
-          <div className={`${COL_WRAPPER} flex flex-col gap-2`}>
+          <div className={`${COL_WRAPPER} flex flex-col gap-2  `}>
             <label className="text-sm font-semibold text-transparent select-none">
               Submit
             </label>

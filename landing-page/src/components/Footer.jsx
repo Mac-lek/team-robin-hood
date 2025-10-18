@@ -4,6 +4,9 @@ import { FaFacebook, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { company, makes, categories, serving } from "../data/footerData";
 
+const APP_URL = import.meta.env.VITE_APP_URL || "http://localhost:5173";
+
+
 function Section({ title, items, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
@@ -84,10 +87,10 @@ export function Footer() {
       <div className="mx-auto flex max-w-[90%] py-10 flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="text-sm text-[#3A3A3A] text-center md:text-left">
           &copy; {year} C Car Connect Lagos ·{" "}
-          <a href="#" className="hover:underline">
+          <a href={`${APP_URL}/privacy`} className="hover:underline">
             Privacy
           </a>{" "}·{" "}
-          <a href="#" className="hover:underline">
+          <a href={`${APP_URL}/terms`} className="hover:underline">
             Terms
           </a>{" "}·{" "}
           <a href="#" className="hover:underline">

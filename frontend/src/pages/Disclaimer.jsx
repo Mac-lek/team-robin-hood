@@ -1,4 +1,4 @@
-import NewHeader from '../components/NewHeader'
+import Header from '../components/Header'
 import Content from '../Disclamer/Content'
 import HeroSection from '../Disclamer/HeroSection'
 import { SignupFooter } from '../SignUp/SignupFooter'
@@ -6,7 +6,7 @@ import { SignupFooter } from '../SignUp/SignupFooter'
 const Disclaimer = () => {
   return (
     <div>
-      <NewHeader />
+      <Header />
       <HeroSection />
       <Content />
       <SignupFooter />

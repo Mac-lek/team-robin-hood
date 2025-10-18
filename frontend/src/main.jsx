@@ -4,7 +4,8 @@ import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from "react-router-dom";
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
-
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 (async () => {
 	try {
@@ -31,5 +32,13 @@ import FingerprintJS from '@fingerprintjs/fingerprintjs';
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
     <App />
+	<ToastContainer 
+	 className="custom-toast"
+	position="top-right" 
+	autoClose={3000} 
+	hideProgressBar={true} 
+	closeOnClick={true} 
+	pauseOnHover={true}
+	/>
   </BrowserRouter>,
 )

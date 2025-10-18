@@ -1,7 +1,7 @@
 import HeroSection from "../CarReservation/HeroSection";
 import InputField from "../CarReservation/InputField";
 import { Footer } from "../components/Footer";
-import NewHeader from "../components/NewHeader";
+import Header from "../components/Header";
 
 
 export default function CarReservation() {
@@ -9,7 +9,7 @@ export default function CarReservation() {
 
 	return (
 		<>
-		<NewHeader />
+		<Header />
 		<HeroSection />
 		<InputField />
 		<Footer />

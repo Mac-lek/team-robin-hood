@@ -1,6 +1,7 @@
 import { FaChevronDown, FaChevronRight } from "react-icons/fa";
 
 export function CarCollection() {
+
   return (
     <section id="collections" className="bg-[#dddddd] py-20">
 		<div className="max-w-[90%] flex mx-auto lg:container gap-16 flex-col justify-start items-start">
@@ -12,7 +13,7 @@ export function CarCollection() {
 					<FaChevronDown className="ml-3 mt-1 text-[17px] text-gray-600 md:hidden" />
 
 					<a
-						href="#"
+						href="http://localhost:5173/cars"
 						className="hidden items-center text-[15px] font-medium text-[#317764] lg:flex"
 					>
 						See All Collection <span className="ml-2"><FaChevronRight /></span>

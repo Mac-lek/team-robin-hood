@@ -14,16 +14,18 @@ const Header = () => {
   return (
 	<header className='fixed inset-x-0 top-0 z-30 bg-white h-20 lg:h-28 flex items-center justify-between'>
 		<nav className='lg:bg-transparent bg-white items-center  flex justify-between px-6 lg:px-0 w-full max-w-[90%] mx-auto '>
-		<img src="logo1.png" alt="Logo" className='h-8 w-auto md:10' />
+		<a href="/">
+			<img src="logo1.png" alt="Logo" className='h-8 w-auto md:10' />
+		</a>
 
 		<div>
 			<ul  className='hidden lg:flex gap-6 text-[18px] text-[#344f1f]'>
 
-				<li className='transform transition duration-200 hover:scale-105'><a href="#services">How it Works</a></li>
+				<li className='transform transition duration-200 hover:scale-105'><a href="/#services">How it Works</a></li>
 
-				<li className='transform transition duration-200 hover:scale-105'><a href="#collections">Cars & Pricing</a></li>
+				<li className='transform transition duration-200 hover:scale-105'><a href="/#collections">Cars & Pricing</a></li>
 
-				<li className='transform transition duration-200 hover:scale-105'><a href="#help">Help</a></li>
+				<li className='transform transition duration-200 hover:scale-105'><a href="/#help">Help</a></li>
 
 				<li className='flex gap-1 items-center transform transition duration-200 hover:scale-105'>
 				<FaGlobe /> 

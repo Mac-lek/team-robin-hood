@@ -2,12 +2,12 @@ import React from 'react'
 import HeroSection from '../TermsCondition.jsx/HeroSection'
 import Content from '../TermsCondition.jsx/Content'
 import { Footer } from '../components/Footer'
-import NewHeader from '../components/NewHeader'
+import Header from '../components/Header'
 
 const TermsCondition = () => {
   return (
     <div>
-      <NewHeader />
+      <Header />
       <HeroSection />
       <Content />
       <Footer />
