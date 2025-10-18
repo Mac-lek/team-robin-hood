@@ -17,7 +17,13 @@ exports.payForReservation = async (req, res) => {
     });    
 
         
-    if (!reservation) return res.status(404).json({ message: 'Reservation not found.' });
+    if (!reservation) {
+		const existing = await Reservation.findByPk(reservationId);
+		if (existing && existing.status === 'confirmed' && existing.paymentStatus === 'paid') {
+			return res.status(400).json({ message: 'This reservation has already been paid and confirmed.' });
+		}
+		return res.status(404).json({ message: 'Reservation not found or not payable.' });
+	}
 
 	if (reservation.paymentStatus === 'paid' && reservation.status === 'confirmed') {
       return res.status(400).json({ message: 'This reservation has already been paid for and confirmed.' });
@@ -28,17 +34,29 @@ exports.payForReservation = async (req, res) => {
       where: {
         reservationId,
         userId,
-        status: 'processing'
-      }
+      },
+	  order: [['createdAt', 'DESC']],
+
     });
 
 	if (existingPayment) {
-      return res.status(202).json({
-        message: 'Payment is already processing. Please wait for confirmation.',
-        paymentId: existingPayment.id,
-        status: 'processing'
-      });
-    }
+      if (existingPayment.status === 'processing') {
+		return res.status(202).json({
+		message: 'Payment is already processing. Please wait for confirmation.',
+		paymentId: existingPayment.id,
+		status: 'processing'
+		});
+	}
+
+	if (existingPayment.status === 'succeeded') {
+		return res.status(400).json({
+		message: 'This reservation has already been successfully paid for.'
+		});
+	}
+
+	// If it failed, we allow retry
+	console.log(`Retrying payment for reservation ${reservationId} after previous failure.`);
+	}
 
 	
     const amount = reservation.totalCost;
@@ -75,6 +93,7 @@ exports.payForReservation = async (req, res) => {
       paymentId: payment.id,
       status: 'processing'
     });
+	
   } catch (error) {
     console.error('Error in payForReservation:', error);
     res.status(500).json({ message: 'Payment failed.' });
