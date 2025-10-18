@@ -27,11 +27,9 @@ const Header = () => {
 
 				<li className='transform transition duration-200 hover:scale-105'><a href="/#help">Help</a></li>
 
-				<li className='flex gap-1 items-center transform transition duration-200 hover:scale-105'>
-				<FaGlobe /> 
-				<a href="#">Eng</a>
-				<FaChevronDown className='text-[14px]'/>
-
+				<li className='flex gap-2 items-center transform transition duration-200 hover:scale-105'>
+ 				 <FaGlobe />
+ 			 	<div id="google_translate_element"></div>
 				</li>
 			</ul>
 		</div>
@@ -66,10 +64,9 @@ const Header = () => {
 
 			<li className='transform transition duration-200 hover:scale-105'><a href="/#help" onClick={() =>setIsOpen(false)} >Help</a></li>
 
-			<li className='flex gap-1 items-center'>
-				<FaGlobe /> 
-				<a href="#" onClick={() =>setIsOpen(false)} >Eng</a>
-				<FaChevronDown className='text-[14px] transform transition duration-200 hover:scale-105'/>
+				<li className='flex gap-2 items-center transform transition duration-200 hover:scale-105'>
+ 				 <FaGlobe />
+ 			 	<div id="google_translate_element"></div>
 				</li>
 
 			<li>

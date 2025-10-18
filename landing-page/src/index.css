@@ -22,3 +22,23 @@ button {
 	margin: auto;
 	height: 100vh;
 }
+
+/* Hide unwanted Google branding and resize text */
+.goog-te-gadget {
+  font-size: 0 !important;
+}
+
+.goog-te-combo {
+  font-size: 14px !important;
+  color: #344f1f !important;
+  border: none !important;
+  background: transparent !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+}
+
+/* Hide Google logo and text */
+.goog-logo-link,
+.goog-te-gadget span {
+  display: none !important;
+}
