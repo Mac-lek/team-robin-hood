@@ -1,5 +1,4 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 const dotenv = require("dotenv");
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan'); // logging middleware
@@ -43,38 +42,15 @@ const port = process.env.PORT || 3000;
 
 
 const corsOptions = {
-  origin: '*',  // Allow all origins for testing
-  // origin: (origin, callback) => {
-  //   // Allow requests without origin (like mobile apps, curl, or Postman)
-  //   if (!origin) return callback(null, true);
-
-  //   if (!allowedOrigins.includes(origin)) {
-  //     const msg = 'CORS policy does not allow access from this origin.';
-  //     return callback(new Error(msg), false);
-  //   }
-
-  //   return callback(null, true);
-  // },
+  origin: '*', // ✅ Allow all origins for testing
   credentials: true,
 };
 
-app.use((req, res, next) => {
-  cors(corsOptions)(req, res, (err) => {
-    if (err) {
-      console.error('CORS Error:', err.message);
-      return res.status(403).json({
-        success: false,
-        message: err.message || 'CORS Error: Access denied.',
-      });
-    }
-    next();
-  });
-});
-app.use(cors());
+app.use(cors(corsOptions))
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(morgan('dev')); // logs HTTP requests
-app.use(bodyParser.json()); // parse JSON bodies
-app.use(bodyParser.urlencoded({ extended: true })); // parse URL-encoded bodies
 app.use(cookieParser()); // parse cookies
 
 // ------------------ DATABASE ------------------
