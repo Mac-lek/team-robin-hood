@@ -33,5 +33,6 @@ export const serving = [
 	{ label: "Awoyaya", href: "/cars?pickupLocation=Awoyaya" },
 	{ label: "Mile 2", href: "/cars?pickupLocation=Mile 2" },
 	{ label: "Ikeja", href: "/cars?pickupLocation=Ikeja" },
+	{ label: "Lagos", href: "/cars?pickupLocation=Lagos" },
 ];
 

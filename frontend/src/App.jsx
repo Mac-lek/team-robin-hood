@@ -10,7 +10,7 @@ import Checkout from "./pages/Checkout"
 import Refund from "./pages/Refund"
 import Privacy from "./pages/Privacy"
 import TermsCondition from "./pages/TermsCondition"
-
+import ResetPassword from "./pages/ResetPassword"
 
 /**
  * Every Image used in the project is stored in the public folder
@@ -41,6 +41,7 @@ function App() {
 				<Route path="/refund" element={<Refund />} />
 				<Route path="/privacy" element={<Privacy />} />
 				<Route path="/terms" element={<TermsCondition />} />
+				<Route path="/reset-password" element={<ResetPassword />} />
 				<Route path="/*" element={<Navigate to="/cars" />} /> {/* catch-all route (should be changed to 404 page) */}
 			</Routes>
 			

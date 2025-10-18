@@ -1,54 +1,37 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import AutoChoiceModal from '../modals/AutoChoiceModal';
+import { toast } from "react-toastify";
+import axios from "axios";
 
-const InputField = () => {
+export default function InputField() {
   const [showModal, setShowModal] = useState(false);
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phoneNumber: '',
-    driverLicenseNumber: '',
-    gender: '',
-    dateOfBirth: '',
-  });
-  const searchParams = new URLSearchParams(window.location.search);
-  const isGuest = searchParams.get('guest') === 'true';
+  const [isLoading, setIsLoading] = useState(false);
 
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phoneNumber: "",
+    driverLicenseNumber: "",
+  });
+
+  const searchParams = new URLSearchParams(window.location.search);
+  const isGuest = searchParams.get("guest") === "true";
+  const carId = searchParams.get("id");
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Retrieve the localUser data from localStorage
-    const localUser = JSON.parse(localStorage.getItem('localUser'));
-
-    // If localUser exists, autofill the form fields
+    const localUser = JSON.parse(localStorage.getItem("localUser"));
     if (!isGuest && localUser) {
       setFormData({
-        firstName: localUser.firstName || '',
-        lastName: localUser.lastName || '',
-        email: localUser.email || '',
-        phoneNumber: localUser.phoneNumber || '',
-        driverLicenseNumber: localUser.driverLicenseNumber || '',
-        gender: localUser.gender || '',
-        dateOfBirth: localUser.dateOfBirth || '',
+        firstName: localUser.firstName || "",
+        lastName: localUser.lastName || "",
+        email: localUser.email || "",
+        phoneNumber: localUser.phoneNumber || "",
+        driverLicenseNumber: localUser.driverLicenseNumber || "",
       });
     }
-  }, []);
-
-  
-	const carId = searchParams.get('id');
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setShowModal(true);
-    console.log(formData); // For debugging purpose, you can handle the form data as needed.
-	if (carId) {
-		navigate(`/checkout?id=${carId}`);
-	} else {
-		navigate('/cars');
-	}
-  };
+  }, [isGuest]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -58,140 +41,189 @@ const InputField = () => {
     }));
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (
+      !formData.firstName ||
+      !formData.lastName ||
+      !formData.email ||
+      !formData.phoneNumber
+    ) {
+      toast.error("Please fill in all required fields.");
+      return;
+    }
+
+	if (isGuest)  {
+		localStorage.setItem("localUser", JSON.stringify(formData));
+	}
+    setShowModal(true);
+  };
+
+
+  const handleConfirm = async () => {
+    setShowModal(false);
+    setIsLoading(true);
+
+    try {
+      const baseUrl = import.meta.env.VITE_BACKEND_URL;
+      const apiUrl = `${baseUrl}/api/reservations/createreservation`;
+
+      const storedReservation = JSON.parse(localStorage.getItem("reservation"));
+      if (!storedReservation) {
+        toast.error("Missing reservation details. Please go back and start again.");
+        return;
+      }
+
+      const { pickupAddress, dropoffAddress, pickupAt, dropoffAt } =
+        storedReservation;
+
+      const requestData = {
+        carId: parseInt(carId),
+        startDate: pickupAt,
+        endDate: dropoffAt,
+        pickupLocation: pickupAddress,
+        dropoffLocation: dropoffAddress,
+        ...formData,
+      };
+
+      const headers = isGuest
+        ? { "Content-Type": "application/json" }
+        : {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+          };
+
+      const response = await axios.post(apiUrl, requestData, { headers });
+
+		localStorage.setItem("reservation", JSON.stringify(response.data.reservation));
+      toast.success(
+        response.data.message
+      );
+
+        navigate(`/checkout?id=${carId}`);
+    } catch (error) {
+      console.error("Reservation error:", error);
+      const message =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Reservation failed. Please try again.";
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <section className="pt-10 pb-40 md:pb-30">
+    <section className="pt-10 pb-40 md:pb-30 relative">
       <div className="bg-[#e2e2e2] px-8 py-4 mb-15 rounded-lg text-center max-w-[60%] md:max-w-[40%] mx-auto">
-        <h2 className="font-semibold text-2xl sm:text-3xl lg:text-4xl pb-2">Great choice !!!</h2>
+        <h2 className="font-semibold text-2xl sm:text-3xl lg:text-4xl pb-2">
+          Great choice !!!
+        </h2>
         <p className="text-sm sm:text-base">Kindly fill in your details</p>
       </div>
 
       <div className="flex justify-center items-center mb-10 md:mb-14 bg-[#e2dede] font-medium rounded-sm w-[160px] h-[38px] md:w-[182px] md:h-[43px] p-[10px] mx-auto md:mx-0 md:ml-[10%]">
-        <p className="text-[17px] justify-center items-center">When and Where</p>
+        <p className="text-[17px] justify-center items-center">
+          When and Where
+        </p>
       </div>
 
-      {showModal && <AutoChoiceModal />}
+      {showModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowModal(false);
+          }}
+        >
+          <div className="bg-white rounded-lg shadow-lg w-[90%] max-w-md p-8 relative text-center border border-[#3a3a3a]">
+            {/* Close Button */}
+            <button
+              onClick={() => setShowModal(false)}
+              className="absolute top-3 right-3 text-gray-600 hover:text-gray-800 text-xl"
+            >
+              ✕
+            </button>
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-5 max-w-[80%] md:max-w-[80%] mx-auto md:mt-10">
-        {/* First Name Input */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            First Name
-          </label>
-          <input
-            type="text"
-            name="firstName"
-            value={formData.firstName}
-            onChange={handleChange}
-            placeholder="Enter your first name"
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-[#C9A36A]"
-          />
+            <h2 className="text-2xl font-semibold text-[#3A3A3A] mb-4">
+              Confirm Reservation
+            </h2>
+            <p className="text-gray-600 mb-6">
+              Are you sure you want to proceed with a{" "}
+              <span className="font-semibold text-[#C9A36A]">
+                 Reservation
+              </span>
+              ?
+            </p>
+
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={() => setShowModal(false)}
+                className="border border-gray-400 text-gray-600 px-6 py-2 rounded-md hover:bg-gray-100 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirm}
+                disabled={isLoading}
+                className={`px-6 py-2 rounded-md text-white font-semibold transition ${
+                  isLoading
+                    ? "bg-[#C9A36A]/70 cursor-not-allowed"
+                    : "bg-[#C9A36A] hover:bg-[#b99757]"
+                }`}
+              >
+                {isLoading ? "Processing..." : "Confirm"}
+              </button>
+            </div>
+          </div>
         </div>
+      )}
 
-        {/* Last Name Input */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            Last Name
-          </label>
-          <input
-            type="text"
-            name="lastName"
-            value={formData.lastName}
-            onChange={handleChange}
-            placeholder="Enter your last name"
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-[#C9A36A]"
-          />
-        </div>
+      <form
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-5 max-w-[80%] md:max-w-[80%] mx-auto md:mt-10"
+      >
+        {[
+          { label: "First Name", name: "firstName", type: "text" },
+          { label: "Last Name", name: "lastName", type: "text" },
+          { label: "Email Address", name: "email", type: "email" },
+          { label: "Phone Number", name: "phoneNumber", type: "tel" },
+          {
+            label: "Valid Driving License",
+            name: "driverLicenseNumber",
+            type: "text",
+          },
+        ].map((field) => (
+          <div key={field.name}>
+            <label className="block text-sm font-semibold text-[#344f1f] mb-2">
+              {field.label}
+            </label>
+            <input
+              type={field.type}
+              name={field.name}
+              value={formData[field.name]}
+              onChange={handleChange}
+              placeholder={`Enter your ${field.label.toLowerCase()}`}
+              className="text-[#555] bg-[#f2f2f2] w-full px-4 py-2 rounded-md outline-none 
+              border border-transparent focus:border-[#C9A36A] focus:ring-2 focus:ring-[#C9A36A] 
+              transition-all duration-200 placeholder:text-gray-400"
+            />
+          </div>
+        ))}
 
-        {/* Email Input */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            Email Address
-          </label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            placeholder="Enter your email"
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-[#C9A36A]"
-          />
-        </div>
-
-        {/* Phone Number Input */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            Phone Number
-          </label>
-          <input
-            type="tel"
-            name="phoneNumber"
-            value={formData.phoneNumber}
-            onChange={handleChange}
-            placeholder="Enter phone number"
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-[#C9A36A]"
-          />
-        </div>
-
-        {/* Driver License Number Input */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            Valid Driving License
-          </label>
-          <input
-            type="text"
-            name="driverLicenseNumber"
-            value={formData.driverLicenseNumber}
-            onChange={handleChange}
-            placeholder="Enter license number"
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-[#C9A36A]"
-          />
-        </div>
-
-        {/* Gender Select */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            Gender
-          </label>
-          <select
-            name="gender"
-            value={formData.gender}
-            onChange={handleChange}
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md outline-none focus:ring-2 focus:ring-[#C9A36A]"
-          >
-            <option value="">Select gender</option>
-            <option>Male</option>
-            <option>Female</option>
-          </select>
-        </div>
-
-        {/* Date of Birth Input */}
-        <div>
-          <label className="block text-sm font-semibold text-[#344f1f] mb-2">
-            Date of Birth
-          </label>
-          <input
-            type="date"
-            name="dateOfBirth"
-            value={formData.dateOfBirth}
-            onChange={handleChange}
-            className="text-[#555] bg-[#c5c5c5] w-full px-4 py-2 rounded-md focus:ring-2 outline-none focus:ring-[#C9A36A]"
-          />
-        </div>
-
-        {/* Submit and Cancel Buttons */}
         <div className="justify-center md:justify-start md:col-span-2 flex gap-5 md:gap-10 mt-6">
           <button
             type="submit"
-            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] text-white font-semibold rounded-[10px] bg-[#C9A36A] transition-colors duration-300 hover:bg-[#b99757]"
+            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] 
+            text-white font-semibold rounded-[10px] bg-[#C9A36A] transition-colors duration-300 hover:bg-[#b99757]"
           >
             Save
           </button>
           <button
             type="button"
-            onClick={() => {
-              navigate("/cars");
-            }}
-            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] border rounded-[10px] bg-gray-100 text-[#3a3a3a] font-semibold hover:bg-gray-300"
+            onClick={() => navigate("/cars")}
+            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] border 
+            rounded-[10px] bg-gray-100 text-[#3a3a3a] font-semibold hover:bg-gray-300"
           >
             Cancel
           </button>
@@ -199,6 +231,4 @@ const InputField = () => {
       </form>
     </section>
   );
-};
-
-export default InputField;
+}

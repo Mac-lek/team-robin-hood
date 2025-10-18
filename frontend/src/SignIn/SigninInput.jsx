@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import EmailModal from '../modals/EmailModal';
-import SignInOTPModal from '../modals/SignInOTPModal';
-import PasswordModal from '../modals/PasswordModal';
 import SignInSuccessModal from '../modals/SignInSuccessModal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -14,8 +12,6 @@ const SigninInput = () => {
   
   const [showPassword, setShowPassword] = useState(true);
   const [showEmailModal, setShowEmailModal] = useState(false);
-  const [showOTP, setShowOTP] = useState(false);
-  const [showPassworModal, setShowPassworModal] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
@@ -25,22 +21,12 @@ const SigninInput = () => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const forgot = () => setShowEmailModal(true);
+  const forgot = (e) => {
+	e.preventDefault();
+	setShowEmailModal(true);
+	};
 
-  const handleOTP = () => {
-    setShowEmailModal(false);
-    setShowOTP(true);
-  };
 
-  const handlePassword = () => {
-    setShowOTP(false);
-    setShowPassworModal(true);
-  };
-
-  const handleSuccess = () => {
-    setShowPassworModal(false);
-    setShowSuccess(true);
-  };
 
   const handleCloseSuccess = () => setShowSuccess(false);
 
@@ -95,9 +81,7 @@ const carId = searchParams.get('id');
           />
         </div>
 
-        {showEmailModal && <EmailModal onSubmit={handleOTP} />}
-        {showOTP && <SignInOTPModal onContinue={handlePassword} />}
-        {showPassworModal && <PasswordModal onPasswordSubmit={handleSuccess} />}
+		{showEmailModal && <EmailModal onSubmit={handlePassword} onClose={() => setShowEmailModal(false)} />}
         {showSuccess && <SignInSuccessModal onClose={handleCloseSuccess} />}
 
         <div className="order-2 md:order-1 w-full md:w-1/2 flex flex-col justify-center">
@@ -159,6 +143,7 @@ const carId = searchParams.get('id');
               </label>
 
               <button
+			  type='button'
                 onClick={forgot}
                 className="bg-[#C9A36A] text-white px-8 py-2 rounded-lg font-medium transition-colors duration-300 hover:bg-[#b99757]"
               >

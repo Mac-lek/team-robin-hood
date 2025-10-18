@@ -138,7 +138,11 @@ export default function BrowseCars() {
 
   //validate if all necessary fields are filled
   const isFormValid = () => {
-    return pickupAddress && dropoffAddress && pickupAt && dropoffAt;
+    if(pickupAddress && dropoffAddress && pickupAt && dropoffAt) {
+		localStorage.setItem('reservation', JSON.stringify({pickupAddress, dropoffAddress, pickupAt, dropoffAt}));
+		return true;
+	};
+	return false;
   };
 
   return (
