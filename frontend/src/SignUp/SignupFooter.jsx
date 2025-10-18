@@ -27,28 +27,28 @@ export function SignupFooter() {
 
         <div className="flex items-center gap-4 justify-center md:justify-end">
           <a
-            href="#"
+            href="https://facebook.com"
             aria-label="Facebook"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white shadow hover:bg-neutral-50"
           >
             <FaFacebook />
           </a>
           <a
-            href="#"
+            href="https://x.com"
             aria-label="Twitter"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white shadow hover:bg-neutral-50"
           >
             <FaXTwitter />
           </a>
           <a
-            href="#"
+            href="https://wa.me/+2347066444053"
             aria-label="WhatsApp"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white shadow hover:bg-neutral-50"
           >
             <FaWhatsapp />
           </a>
           <a
-            href="#"
+            href="https://youtube.com"
             aria-label="YouTube"
             className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white shadow hover:bg-neutral-50"
           >

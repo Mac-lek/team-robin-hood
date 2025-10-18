@@ -1,7 +1,7 @@
 import Header from '../components/Header'
-import Content from '../Disclamer/Content'
 import HeroSection from '../Disclamer/HeroSection'
 import { SignupFooter } from '../SignUp/SignupFooter'
+import Content from '../Disclamer/Content'
 
 const Disclaimer = () => {
   return (
