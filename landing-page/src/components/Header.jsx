@@ -60,11 +60,11 @@ const Header = () => {
 			<ul className='absolute top-14 left-0 w-full bg-white shadow-md flex flex-col
 			items-center py-6 gap-6 text-[18px] text-[#344f1f] z-50'>
 
-			<li className='transform transition duration-200 hover:scale-105'><a href="#services" onClick={() =>setIsOpen(false)} >How it Works</a></li>
+			<li className='transform transition duration-200 hover:scale-105'><a href="/#services" onClick={() =>setIsOpen(false)} >How it Works</a></li>
 
-			<li className='transform transition duration-200 hover:scale-105'><a href="#collections" onClick={() =>setIsOpen(false)} >Cars & Pricing</a></li>
+			<li className='transform transition duration-200 hover:scale-105'><a href="/#collections" onClick={() =>setIsOpen(false)} >Cars & Pricing</a></li>
 
-			<li className='transform transition duration-200 hover:scale-105'><a href="#help" onClick={() =>setIsOpen(false)} >Help</a></li>
+			<li className='transform transition duration-200 hover:scale-105'><a href="/#help" onClick={() =>setIsOpen(false)} >Help</a></li>
 
 			<li className='flex gap-1 items-center'>
 				<FaGlobe /> 

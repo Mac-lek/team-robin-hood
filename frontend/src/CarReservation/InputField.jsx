@@ -81,14 +81,19 @@ export default function InputField() {
         storedReservation;
 
       const requestData = {
-        carId: parseInt(carId),
+        carId: Number(carId),
         startDate: pickupAt,
         endDate: dropoffAt,
         pickupLocation: pickupAddress,
         dropoffLocation: dropoffAddress,
         ...formData,
+		promoCode: formData.promoCode || "",
+specialRequests: formData.specialRequests || "",
+
       };
 
+	  console.log(isGuest	)
+	  console.log(requestData)
       const headers = isGuest
         ? { "Content-Type": "application/json" }
         : {

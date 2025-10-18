@@ -20,7 +20,7 @@ const Content = () => {
     <div className='mt-20 w-[93%] md:w-[90%] mx-auto'>
       <h2 className='text-[#3a3a3a] text-center md:text-left font-bold text-[30px] md:text-[40px]'>Guest Booking Disclaimer !!!</h2>
 
-      <p className='text-xl mt-20 mb-40 text-[#3a3a3a] max-w-xl text-justify md:text-left'>You can book as a guest without creating an account. Please note that while your booking is fully valid and confirmed, some features such as trip history, saved payment methods, and faster re-booking will only be available for registered users. Also note your booking, can be overridden by an account holder after 12hours of soft reservation without Signup and  Payment being confirmed.
+      <p className='text-xl mt-20 mb-40 text-[#3a3a3a] max-w-xl text-justify md:text-left'>You can book as a guest without creating an account. Please note that while your booking is fully valid and confirmed, some features such as trip history, saved payment methods, and faster re-booking will only be available for registered users. Also note your booking, can be overridden by an account holder after 15 mins of soft reservation without Signup and  Payment being confirmed.
       </p>
 	  
       <div className="flex  gap-5 md:gap-10 mt-6 justify-center md:justify-start">
