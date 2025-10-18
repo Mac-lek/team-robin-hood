@@ -55,7 +55,7 @@ const Header = () => {
 		)}
 
 		{isOpen && (
-			<ul className='absolute top-14 left-0 w-full bg-white shadow-md flex flex-col
+			<ul className='absolute top-14 left-0 w-full bg-white shadow-md flex flex-col lg:hidden
 			items-center py-6 gap-6 text-[18px] text-[#344f1f] z-50'>
 
 			<li className='transform transition duration-200 hover:scale-105'><a href="/#services" onClick={() =>setIsOpen(false)} >How it Works</a></li>
