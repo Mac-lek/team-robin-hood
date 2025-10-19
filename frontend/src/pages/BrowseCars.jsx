@@ -57,15 +57,14 @@ const handleModalClose = () => {
   ];
   const [activeTab, setActiveTab] = useState('all');
 
-  const tomorrow = new Date();
-	tomorrow.setDate(tomorrow.getDate() + 1);
+  const today = new Date();
 
   const formatDate = (date) => date.toISOString().split("T")[0];
 
   // Form state
   const defaultPickupAddress = searchParams.get('pickupLocation') || 'Lagos';
   const defaultDropoffAddress = searchParams.get('dropoffLocation') || 'Lagos';
-  const defaultPickupAt = searchParams.get('pickupDate') || formatDate(tomorrow);
+  const defaultPickupAt = searchParams.get('pickupDate') || formatDate(today);
   const defaultDropoffAt = searchParams.get('dropoffDate') || formatDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
   const [pickupAddress, setPickupAddress] = useState(defaultPickupAddress);
   const [dropoffAddress, setDropoffAddress] = useState(defaultDropoffAddress);

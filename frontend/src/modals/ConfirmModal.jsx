@@ -1,7 +1,14 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { FaCheck } from "react-icons/fa";
 
-export default function ConfirmModal({ isOpen, onClose }) {
+export default function ConfirmModal({
+  isOpen,
+  onClose,
+  title = "Booking Confirmed!",
+  subtitle = "Your soft booking was successful 🎉",
+  description = "We’ve sent your booking details via email.",
+  ctaLabel = "Continue",
+}) {
   return (
     <AnimatePresence>
       {isOpen && (
@@ -25,22 +32,22 @@ export default function ConfirmModal({ isOpen, onClose }) {
             </div>
 
             <h2 className="text-2xl font-semibold text-gray-800 mb-3">
-              Booking Confirmed!
+              {title}
             </h2>
 
-            <p className="text-gray-600 font-medium mb-1">
-              Your soft booking was successful 🎉
-            </p>
-            <p className="text-gray-500 text-sm">
-              We’ve sent your booking details via email.
-            </p>
+            {subtitle ? (
+              <p className="text-gray-600 font-medium mb-1">{subtitle}</p>
+            ) : null}
+            {description ? (
+              <p className="text-gray-500 text-sm">{description}</p>
+            ) : null}
 
             <div className="mt-6">
               <button
                 onClick={onClose}
                 className="bg-[#C9A36A] hover:bg-[#b99757] text-white font-medium py-2 px-8 rounded-lg transition-all duration-300 shadow-sm hover:shadow-md"
               >
-                Continue
+                {ctaLabel}
               </button>
             </div>
 
