@@ -43,7 +43,7 @@ export function HowItWork() {
 
 			<FaArrowRight
 				aria-hidden
-				className="hidden md:block absolute left-[33%] top-1/2 -translate-y-1/2 text-5xl text-gray-500"
+				className="hidden md:block absolute left-[31%] top-1/3 -translate-y-1/2 text-5xl text-gray-500"
 			/>
 			<div className="flex flex-col justify-center md:items-center">
 				<FaRegCreditCard className="hidden md:block mb-6 text-6xl" />
@@ -56,7 +56,7 @@ export function HowItWork() {
 
 			<FaArrowRight
 				aria-hidden
-				className="hidden md:block absolute left-[66%] top-1/2 -translate-y-1/2 text-5xl text-gray-500"
+				className="hidden md:block absolute left-[64%] top-1/3 -translate-y-1/2 text-5xl text-gray-500"
 			/>
 			<div className="flex flex-col justify-center md:items-center">
 				<FaRegClock className="hidden md:block mb-6 text-6xl" />
