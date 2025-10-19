@@ -1,5 +1,4 @@
 const express = require('express');
-const bodyParser = require('body-parser');
 const dotenv = require("dotenv");
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan'); // logging middleware
@@ -36,45 +35,31 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // ------------------ MIDDLEWARE ------------------
-// const allowedOrigins = [
-//   'https://admin-carconnectt.pages.dev',
-//   'https://carconnectt.pages.dev'
-// ];
-
-
 const corsOptions = {
-  origin: '*',  // Allow all origins for testing
-  // origin: (origin, callback) => {
-  //   // Allow requests without origin (like mobile apps, curl, or Postman)
-  //   if (!origin) return callback(null, true);
+  origin: (origin, callback) => {
+    const allowedOriginsEnv = process.env.CORS_ALLOWED_ORIGINS || '';
+    const allowedOrigins = allowedOriginsEnv
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
 
-  //   if (!allowedOrigins.includes(origin)) {
-  //     const msg = 'CORS policy does not allow access from this origin.';
-  //     return callback(new Error(msg), false);
-  //   }
-
-  //   return callback(null, true);
-  // },
+    if (!origin) return callback(null, true); // Allow mobile/curl
+    if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    const msg = `CORS policy does not allow access from origin: ${origin}`;
+    return callback(new Error(msg), false);
+  },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 };
 
-app.use((req, res, next) => {
-  cors(corsOptions)(req, res, (err) => {
-    if (err) {
-      console.error('CORS Error:', err.message);
-      return res.status(403).json({
-        success: false,
-        message: err.message || 'CORS Error: Access denied.',
-      });
-    }
-    next();
-  });
-});
-app.use(cors());
+app.use(cors(corsOptions));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(morgan('dev')); // logs HTTP requests
-app.use(bodyParser.json()); // parse JSON bodies
-app.use(bodyParser.urlencoded({ extended: true })); // parse URL-encoded bodies
 app.use(cookieParser()); // parse cookies
 
 // ------------------ DATABASE ------------------

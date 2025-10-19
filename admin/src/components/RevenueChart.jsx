@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -9,26 +9,48 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-
-
+import { useCars } from "../contexts/CarContext";
 
 const DEFAULT_DATA = [
-  { name: "SUV", value: 8 },
-  { name: "HILUX", value: 4 },
-  { name: "SIENNA", value: 4 },
-  { name: "HIGHLANDER", value: 3 },
-  { name: "BUSES", value: 3 },
-  { name: "CAMRY", value: 2 },
+  { name: "Economy", value: 250 },
+  { name: "Family", value: 180 },
+  { name: "Business", value: 140 },
+  { name: "Luxury", value: 120 },
+  { name: "Lifestyle", value: 90 },
 ];
 
 export default function RevenueChart({
-  title = "CARS",
-  data = DEFAULT_DATA,
+  title = "Projected Daily Revenue by Segment",
   barColor = "#3f6ec2",
   lineColor = "#f5851e",
 }) {
+  const { cars, isLoading } = useCars();
+
+  const data = useMemo(() => {
+    if (!cars || !cars.length) {
+      return null;
+    }
+
+    const totals = cars.reduce((acc, car) => {
+      const tag = car?.tag ? car.tag : "economy";
+      const key = tag.toLowerCase();
+      const dailyRate = Number(car?.dailyRate) || 0;
+      acc[key] = (acc[key] || 0) + dailyRate;
+      return acc;
+    }, {});
+
+    return Object.entries(totals)
+      .map(([tag, value]) => ({
+        name: tag.charAt(0).toUpperCase() + tag.slice(1),
+        value: Math.round(value),
+      }))
+      .sort((a, b) => b.value - a.value);
+  }, [cars]);
+
+  const preparedData = data ?? DEFAULT_DATA;
+
   const prepared = useMemo(() => {
-    const sorted = [...data].sort((a, b) => b.value - a.value);
+    const sorted = [...preparedData].sort((a, b) => b.value - a.value);
     const total = sorted.reduce((acc, d) => acc + d.value, 0) || 1;
     let running = 0;
     return sorted.map((d) => {
@@ -38,7 +60,7 @@ export default function RevenueChart({
         cumulative: (running / total) * 100,
       };
     });
-  }, [data]);
+  }, [preparedData]);
 
   const maxLeft = Math.max(...prepared.map((d) => d.value), 0);
 
@@ -65,7 +87,14 @@ export default function RevenueChart({
               <Tooltip
                 formatter={(value, key) => {
                   if (key === "cumulative") return [`${value.toFixed(1)}%`, "Cumulative"];
-                  return [value, "Count"];
+                  return [
+                    new Intl.NumberFormat("en-NG", {
+                      style: "currency",
+                      currency: "NGN",
+                      maximumFractionDigits: 0,
+                    }).format(value),
+                    "Daily Rate Total",
+                  ];
                 }}
               />
               <Bar yAxisId="left" dataKey="value" fill={barColor} barSize={100} />
@@ -81,8 +110,17 @@ export default function RevenueChart({
             </ComposedChart>
           </ResponsiveContainer>
         </div>
+        {isLoading && (
+          <p className="mt-3 text-center text-sm text-slate-500">
+            Loading revenue statistics…
+          </p>
+        )}
+        {!isLoading && data === null && (
+          <p className="mt-3 text-center text-sm text-slate-500">
+            Add vehicles to see revenue projections by segment.
+          </p>
+        )}
       </div>
     </div>
   );
 }
-

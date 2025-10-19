@@ -41,14 +41,24 @@ exports.capturePayment = async ({ paymentIntentId, cardNumber, exp, cvc, idempot
     providerMessage
   };
 
-  // Trigger webhook
+
+  // Schedule webhook asynchronously, detached from request
   setTimeout(async () => {
+    console.log("--- 🕵️‍♂️ Webhook Task Started ---");
     const eventType = status === 'succeeded' ? 'payment.succeeded' : 'payment.failed';
-    await axios.post(`${process.env.BASE_URL}/webhook`, {
-      type: eventType,
-      data: payment
-    }).catch(() => {});
-  }, 800);
+    const webhookUrl = `${process.env.BASE_URL}/api/payment/webhook`;
+
+    try {
+      console.log("🌍 Sending webhook to:", webhookUrl);
+      await axios.post(webhookUrl, {
+        type: eventType,
+        data: payment,
+      });
+      console.log("✅ Webhook sent successfully!");
+    } catch (err) {
+      console.error("❌ Webhook sending failed:", err.message);
+    }
+  }, 0);
 
   return payment;
 };

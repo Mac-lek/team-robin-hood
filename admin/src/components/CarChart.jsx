@@ -1,25 +1,22 @@
-import React from "react";
+import { useMemo } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
-
-
+import { useCars } from "../contexts/CarContext";
 
 const DEFAULT_DATA = [
-  { name: "SUV", value: 33 },
-  { name: "Sienna", value: 15 },
-  { name: "Hilux", value: 16 },
-  { name: "Buses", value: 12 },
-  { name: "Highlander", value: 11 },
-  { name: "Camry", value: 9 },
+  { name: "SUV", value: 6 },
+  { name: "Sedan", value: 4 },
+  { name: "Hatchback", value: 3 },
+  { name: "Truck", value: 2 },
+  { name: "Coupe", value: 1 },
 ];
 
-
 const DEFAULT_COLORS = [
-  "#4F6DBA", // SUV (blue)
-  "#6DA5D9", // Sienna (light blue)
-  "#EF7D32", // Hilux (orange)
-  "#F1B60C", // Buses (yellow)
-  "#A7A7A7", // Highlander (gray)
-  "#5FA646", // Camry (green)
+  "#4F6DBA",
+  "#6DA5D9",
+  "#EF7D32",
+  "#F1B60C",
+  "#A7A7A7",
+  "#5FA646",
 ];
 
 function Legend({ items, colors }) {
@@ -32,57 +29,102 @@ function Legend({ items, colors }) {
             style={{ background: colors[i % colors.length] }}
             aria-hidden
           />
-          <span className="text-slate-900 font-medium tracking-wide">{item.name}</span>
+          <span className="text-slate-900 font-medium tracking-wide">
+            {item.name}
+            <span className="ml-2 text-sm font-normal text-slate-600">
+              {item.value} {item.value === 1 ? "car" : "cars"}
+            </span>
+          </span>
         </div>
       ))}
     </div>
   );
 }
 
+const formatSegmentLabel = (value = "") =>
+  value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+
 export default function CarChart({
-  title = "CARS",
-  data = DEFAULT_DATA,
+  title = "Fleet Distribution",
   colors = DEFAULT_COLORS,
 }) {
+  const { cars, isLoading } = useCars();
+
+  const chartData = useMemo(() => {
+    if (!cars || cars.length === 0) {
+      return null;
+    }
+
+    const counter = cars.reduce((acc, car) => {
+      const key = car?.carType || "other";
+      acc[key] = (acc[key] || 0) + 1;
+      return acc;
+    }, {});
+
+    return Object.entries(counter)
+      .map(([name, value]) => ({
+        name: formatSegmentLabel(name),
+        value,
+      }))
+      .sort((a, b) => b.value - a.value);
+  }, [cars]);
+
+  const data = chartData ?? DEFAULT_DATA;
+
   return (
-    <div className="w-full p-4 md:p-6 rounded-xl">
-      <div className="mx-auto max-w-5xl grid gap-6 md:grid-cols-[minmax(280px,1fr)_auto] items-center">
-        <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-2 md:p-4">
-          <h2 className="text-center text-slate-700 font-semibold tracking-wide mb-2">{title}</h2>
-          <div className="w-full h-[280px] md:h-[320px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-			  <Tooltip
-				formatter={(_, _name, item) => {
-					const label = item?.payload?.name ?? "";
-					const pct = item?.payload?.value ?? 0;
-					return [`${pct}%`, label];
-				}}
-				cursor={{ fill: "rgba(0,0,0,0.04)" }}
-			  />
-                <Pie
-                  data={data}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius={50}
-                  outerRadius={110}
-                  paddingAngle={2}
-                  startAngle={90}
-                  endAngle={-270}
-                  stroke="#ffffff"
-                  strokeWidth={3}
-                >
-                  {data.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+    <div className="w-full rounded-xl bg-white p-4 md:p-6 shadow-lg border border-slate-200">
+      <h2 className="mb-4 text-lg font-semibold text-[#0C3B2E] tracking-wide text-center md:text-left">
+        {title}
+      </h2>
+
+      <div className="mx-auto max-w-5xl grid gap-6 md:grid-cols-[minmax(260px,1fr)_auto] items-center">
+        <div className="w-full h-[280px] md:h-[320px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Tooltip
+                formatter={(value, _label, entry) => {
+                  const name = entry?.payload?.name ?? "Segment";
+                  return [`${value} ${value === 1 ? "car" : "cars"}`, name];
+                }}
+                cursor={{ fill: "rgba(0,0,0,0.04)" }}
+              />
+              <Pie
+                data={data}
+                dataKey="value"
+                nameKey="name"
+                innerRadius={55}
+                outerRadius={115}
+                paddingAngle={2}
+                startAngle={90}
+                endAngle={-270}
+                stroke="#ffffff"
+                strokeWidth={3}
+              >
+                {data.map((_, index) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={colors[index % colors.length]}
+                  />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
         </div>
+
         <Legend items={data} colors={colors} />
       </div>
+
+      {isLoading && (
+        <p className="mt-4 text-center text-sm text-slate-500">
+          Loading fleet statistics…
+        </p>
+      )}
+
+      {!isLoading && chartData === null && (
+        <p className="mt-4 text-center text-sm text-slate-500">
+          Add vehicles to populate the fleet chart.
+        </p>
+      )}
     </div>
   );
 }
-

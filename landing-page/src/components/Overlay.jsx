@@ -1,6 +1,7 @@
 import { useRef, useState, useMemo } from "react";
 import { FaCalendar, FaSearch } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 function todayISO() {
   const d = new Date();
@@ -185,10 +186,14 @@ export function BookingForm() {
 
 
   return (
-    <form
+    <motion.form
       className="w-full rounded-2xl bg-white py-4 md:py-5 shadow-xl ring-1 ring-black/5"
       onSubmit={handleSubmit}
       noValidate
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
     >
       <div className="max-w-[90%] mx-auto grid md:grid-cols-5 gap-3">
         <div className="flex flex-col gap-5">
@@ -253,7 +258,7 @@ export function BookingForm() {
           </button>
         </div>
       </div>
-    </form>
+    </motion.form>
   );
 }
 

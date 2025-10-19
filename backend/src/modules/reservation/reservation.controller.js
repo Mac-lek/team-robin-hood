@@ -19,6 +19,13 @@ exports.getAvailableCars = async (req, res) => {
         const pageInt = parseInt(page, 10);
         const limitInt = parseInt(limit, 10);
 
+        if (new Date(startDate) > new Date(endDate)) {
+        return res.status(400).json({
+            status: 'error',
+            message: 'End date must be after start date.',
+        });
+        }
+
         //Find cars available in that time range
         const {rows: cars, count } = await Car.scope(
             ({method: ['availableIn', startDate, endDate] })
@@ -36,12 +43,13 @@ exports.getAvailableCars = async (req, res) => {
                                     FROM reservations AS r
                                     WHERE
                                         r.car_id = "Car"."id"
-                                        AND r.status = 'soft'
-                                        AND (r.start_date, r.end_date) OVERLAPS ('${startDate}'::DATE, '${endDate}'::DATE)
-                                )
-                                THEN 'SOFT_HOLD'
-                                ELSE 'AVAILABLE'
-                            END
+                                        AND r.status IN ('confirmed', 'pending')
+                                        AND (r.start_date, r.end_date)
+                                        OVERLAPS ('${startDate}'::DATE, '${endDate}'::DATE)
+                                    )
+                                    THEN 'UNAVAILABLE'
+                                    ELSE 'AVAILABLE'
+                                END
                         )`),
                         'availabilityStatus'
                     ]
@@ -67,7 +75,7 @@ exports.getAvailableCars = async (req, res) => {
             photos: car.photos,
         }));
 
-        res.json({
+        res.status(200).json({
             cars: simplifiedCars,
             total: count,
             page: pageInt,
@@ -277,14 +285,17 @@ exports.createReservation = async (req, res) => {
                 transaction
             });
 
-            finalStatus = 'confirmed';
+            finalStatus = 'pending';
             reservationType = 'personal_account';
+
+            const fifteenMinutesLater = new Date(Date.now() + 15 * 60 * 1000);
 
             reservation = await Reservation.create({
                 ...reservationData,
                 status: finalStatus,
                 reservationType,
                 paymentStatus: 'unpaid',
+                expiresAt: fifteenMinutesLater
             }, { transaction });
         }
 
@@ -319,14 +330,10 @@ exports.createReservation = async (req, res) => {
 
         // Cache reservation
         try {
-            const cacheKey = `user:${user.id}:reservation:${reservation.id}`;
-            const reservationDetailsForCache = {
-                ...reservation.toJSON(),
-                car: { make: car.make, model: car.model, year: car.year },
-                customer: { firstName: user.firstName, lastName: user.lastName, email: user.email }
-            };
-            const cacheExpirySeconds = (new Date(endDate).getTime() - Date.now()) / 1000;
-            await redisClient.set(cacheKey, JSON.stringify(reservationDetailsForCache), { EX: Math.round(cacheExpirySeconds) });
+            const cacheKey = `reservation:${reservation.id}`;
+            const isGuest = reservation.reservationType === 'guest';
+            const expiryInSeconds = isGuest ? 12 * 60 * 60 : 15 * 60; // 12 hours or 15 minutes
+            await redisClient.set(cacheKey, JSON.stringify(reservation.toJSON()), { EX:expiryInSeconds });
         } catch (cacheError) {
             console.error("Failed to cache reservation:", cacheError);
         }
@@ -361,7 +368,7 @@ exports.createReservation = async (req, res) => {
         return res.status(201).json({
             message: isGuest
                 ? "Soft reservation created. Complete sign up & payment within 12 hours to confirm your booking."
-                : "Reservation created successfully.",
+                : "Reservation created. Please complete payment within 15 minutes to confirm your booking.",
             reservation,
             discountApplied: promoCode?.toUpperCase() === 'KONNECT'
         });
@@ -519,6 +526,13 @@ exports.updateReservation = async (req, res) => {
             const startDate = newDetails.startDate || reservation.startDate;
             const endDate = newDetails.endDate || reservation.endDate;
 
+            if (new Date(endDate) < new Date(startDate)) {
+                await transaction.rollback();
+                return res.status(400).json({
+                    message: "End date cannot be earlier than start date."
+                });
+             }
+
             const conflict = await Reservation.findOne({
                 where: {
                     id: { [Op.ne]: id }, // Exclude the current reservation from the check
@@ -558,4 +572,60 @@ exports.updateReservation = async (req, res) => {
     }
 };
 
+exports.getReservationById = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const localUser = req.user;
+
+        if (!localUser) {
+            return res.status(401).json({ message: "Authentication required." });
+        }
+
+        const userId = localUser.id;
+
+
+        const cacheKey = `user:${userId}:reservation:${id}`;
+
+        //. Check cache first
+        const cachedReservation = await redisClient.get(cacheKey);
+        if (cachedReservation) {
+            return res.json(JSON.parse(cachedReservation));
+        }
+
+        //  If not in cache, query the database
+        const reservation = await Reservation.findOne({
+            where: { 
+                id, userId
+            },
+            include: [
+                {
+                    model: Car,
+                    as: 'car',
+                    attributes: ['id', 'make', 'model', 'year', 'photos', 'location']
+                },
+                {
+                    model: User,
+                    as: 'user',
+                    attributes: ['id', 'firstName', 'lastName', 'email']
+                }
+            ]
+        });
+
+        if (!reservation) {
+            return res.status(404).json({ message: "Reservation not found or you do not have permission to view it." });
+        }
+
+        const cacheExpirySeconds = (new Date(reservation.endDate).getTime() - Date.now()) / 1000;
+        const finalExpiry = cacheExpirySeconds > 0 ? Math.round(cacheExpirySeconds) : 3600; // 1 hour
+
+        await redisClient.set(cacheKey, JSON.stringify(reservation), { EX: finalExpiry });
+
+        
+        res.json(reservation);
+
+    } catch (error) {
+        console.error("Error fetching reservation by ID:", error);
+        res.status(500).json({ message: "Failed to retrieve reservation details." });
+    }
+};
 

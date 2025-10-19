@@ -12,6 +12,8 @@ class CarResponseDto {
     this.status = car.status;
     this.location = car.location;
     this.createdAt = car.createdAt;
+    this.tag = car.tag;
+    this.photos = car.photos;
   }
 }
 module.exports = CarResponseDto;

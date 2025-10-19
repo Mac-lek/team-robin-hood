@@ -123,36 +123,6 @@ export function Header({
         </div>
         
         <div className="flex items-center gap-5 relative">
-          <div className="relative" ref={dropdownRef}>
-            <button
-              onClick={toggleDropdown}
-              className="flex items-center justify-center h-9 w-9 rounded-full hover:bg-[#0C3B2E]/10 transition-colors"
-              aria-label="Quick actions"
-              aria-expanded={isDropdownOpen}
-            >
-              <FaPlus className="text-[#0C3B2E]" />
-            </button>
-            
-            {/* Dropdown Menu */}
-            {isDropdownOpen && (
-              <div className="absolute left-0 -translate-x-1/2 mt-2 w-max bg-white rounded-lg shadow-lg py-2 z-50 border border-gray-100">
-                <div 
-                  onClick={() => handleAction(onAddCar)}
-                  className="px-4 py-3 text-sm text-[#0C3B2E] hover:bg-[#0C3B2E]/5 cursor-pointer flex items-center gap-2"
-                >
-                  <FaPlus className="text-xs" />
-                  <span>Add Car</span>
-                </div>
-                <div 
-                  onClick={() => handleAction(onCreateReservation)}
-                  className="px-4 py-3 text-sm text-[#0C3B2E] hover:bg-[#0C3B2E]/5 cursor-pointer flex items-center gap-2"
-                >
-                  <FaPlus className="text-xs" />
-                  <span>Create Reservation</span>
-                </div>
-              </div>
-            )}
-          </div>
           
           <button
             type="button"

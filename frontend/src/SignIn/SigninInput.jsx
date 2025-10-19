@@ -5,10 +5,12 @@ import EmailModal from '../modals/EmailModal';
 import SignInSuccessModal from '../modals/SignInSuccessModal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
+import { useAuth } from '../contexts/AuthContext';
 
 const SigninInput = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { login } = useAuth();
   
   const [showPassword, setShowPassword] = useState(true);
   const [showEmailModal, setShowEmailModal] = useState(false);
@@ -36,7 +38,6 @@ const carId = searchParams.get('id');
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    console.log(formData);
 
     try {
       const response = await axios.post(
@@ -47,9 +48,7 @@ const carId = searchParams.get('id');
 
       const { accessToken, message, localUser } = response.data;
 
-      // Store the token and user data
-      localStorage.setItem('accessToken', accessToken);
-      localStorage.setItem('localUser', JSON.stringify(localUser));
+      login(localUser, accessToken);
 
       // Show success message
       toast.success(message || 'Sign in successful!');
