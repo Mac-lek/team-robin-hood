@@ -1,6 +1,6 @@
 // Data Transfer Object for Car Creation
 class CreateCarDto {
-  constructor({ make, model, year, rules, color, licensePlate, vin, mileage, transmission, fuelType, dailyRate, carType, location, description, tags, photos = [],
+  constructor({ make, model, year, rules, color, licensePlate, vin, mileage, transmission, fuelType, dailyRate, carType, location, description, tag, photos = [],
    }) {
     this.make = make;
     this.model = model;
