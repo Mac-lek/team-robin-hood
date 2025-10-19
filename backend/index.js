@@ -43,23 +43,19 @@ const corsOptions = {
       .map((value) => value.trim())
       .filter(Boolean);
 
-    // Allow requests without an origin header (like mobile apps or curl)
-    if (!origin) {
-      return callback(null, true);
-    }
-
+    if (!origin) return callback(null, true); // Allow mobile/curl
     if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
-
-const corsOptions = {
-  origin: '*', // ✅ Allow all origins for testing
+    const msg = `CORS policy does not allow access from origin: ${origin}`;
+    return callback(new Error(msg), false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 };
 
-app.use(cors(corsOptions))
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
