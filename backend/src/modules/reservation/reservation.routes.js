@@ -1,13 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const { getAvailableCars, getCarById,createReservation, updateReservation, getUserReservations, confirmReservation, getReservationById } = require('./reservation.controller');
+const { getAvailableCars, getCarById,createReservation, updateReservation, getUserReservations, getReservationById } = require('./reservation.controller');
 const {
     validateGetAvailableCars,
     validateGetCarById,
     validateCreateReservation,
     validateGetUserReservations,
-    validateUpdateReservationParams,
-    validateUpdateReservationBody,
+    validateUpdateReservation,
+    validateGetReservationById,
 } = require('../../middleware/validationMiddleware');
 const {  requireAuth, identifyUser } = require('../../middleware/auth');
 
@@ -32,8 +32,7 @@ router.get(
 router.patch(
     '/:id',
     requireAuth,
-    validateUpdateReservationParams,
-    validateUpdateReservationBody,
+    validateUpdateReservation,
     updateReservation
 );
 
@@ -51,16 +50,11 @@ router.post(
     createReservation
 );
 
-router.post(
-    '/confirm-reservation',
-    requireAuth,
-    confirmReservation
-);
 
 router.get(
     '/:id', 
     requireAuth,
-    validateUpdateReservationParams,
+    validateGetReservationById,
     getReservationById
 );
 

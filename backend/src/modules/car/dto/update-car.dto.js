@@ -19,6 +19,7 @@ class UpdateCarDto {
   status, 
   location, 
   description, 
+  tag,
   photos = [] 
 }) {
     this.make = make;
@@ -37,6 +38,7 @@ class UpdateCarDto {
     this.status = status;
     this.location = location;
     this.description = description;
+    this.tag  = tag;
     this.photos = photos;
   }
 }
