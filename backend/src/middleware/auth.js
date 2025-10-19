@@ -55,32 +55,48 @@ exports.requireAuth = async (req, res, next) => {
  */
 exports.identifyUser = async (req, res, next) => {
   try {
-    const token = req.cookies?.supabase_access_token || req.headers.authorization?.split(' ')[1];
-    
-    // If no token, it's a guest. Proceed without a user object.
+    const token =
+      req.cookies?.supabase_access_token ||
+      req.headers.authorization?.split(' ')[1];
+
     if (!token) {
+      // No token = guest
       return next();
     }
 
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-            return next();
-        }
+    const { data, error } = await supabase.auth.getUser(token);
 
-        const localUser = await User.findOne({ where: { supabaseId: user.id } });
+    if (error || !data?.user) {
+      // Invalid token, proceed as guest (don’t block)
+      console.warn('Supabase token invalid, continuing as guest');
+      return next();
+    }
 
-        if (localUser) {
-            req.userId = user.id; // Supabase UUID
-            req.user = localUser;   
-        }
-        console.log('identifyUser -> req.user:', req.user && req.user.id)
-        next(); 
+    const supabaseUser = data.user;
+
+    // Look up local user
+    const localUser = await User.findOne({
+      where: { supabaseId: supabaseUser.id },
+    });
+
+    if (localUser) {
+      req.user = localUser; // Always attach the local DB user object
+      req.userId = localUser.id; // Consistent with requireAuth
+      req.supabaseId = supabaseUser.id;
+      console.log('identifyUser ✅ Found local user:', localUser.id);
+    } else {
+      console.warn('Supabase user found, but no matching local user');
+    }
+
+    next();
   } catch (err) {
-    console.error("identifyUser middleware error:", err);
-    res.status(500).json({ error: 'User identification middleware failed' });
+    console.error('identifyUser middleware error:', err);
+    return res
+      .status(500)
+      .json({ error: 'User identification middleware failed' });
   }
 };
+
 
 
 /**
