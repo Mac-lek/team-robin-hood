@@ -1,4 +1,5 @@
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { motion } from 'framer-motion';
 import { useCars } from '../contexts/CarContext';
 
 const statusBadgeStyles = {
@@ -42,9 +43,27 @@ const Fleet = () => {
     }
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.08, delayChildren: 0.05 },
+    },
+  };
+
+  const cardVariants = {
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0 },
+  };
+
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <motion.div
+        className="flex flex-wrap items-center justify-between gap-4"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
         <div>
           <h1 className="text-2xl font-bold text-[#0C3B2E]">Fleet</h1>
           <p className="text-sm text-[#0C3B2E]/70">
@@ -58,7 +77,7 @@ const Fleet = () => {
         >
           Add Vehicle
         </button>
-      </div>
+      </motion.div>
 
       {error && (
         <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -100,16 +119,23 @@ const Fleet = () => {
           </button>
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <motion.div
+          className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+        >
           {cars.map((car) => {
             const statusStyle = statusBadgeStyles[car.status] || 'bg-[#0C3B2E]/10 text-[#0C3B2E]';
             const dailyRate = formatCurrency(car.dailyRate);
             const imageSrc = car.photos?.[0] || '/Car1.png';
 
             return (
-              <article
+              <motion.article
                 key={car.id}
-                className="flex flex-col rounded-3xl border border-[#0C3B2E]/10 bg-white shadow-sm transition hover:border-[#0C3B2E]/30 hover:shadow-lg"
+                variants={cardVariants}
+                whileHover={{ y: -6, boxShadow: "0 18px 35px -18px rgba(12,59,46,0.4)" }}
+                className="flex flex-col rounded-3xl border border-[#0C3B2E]/10 bg-white shadow-sm"
               >
                 <div className="relative h-40 w-full overflow-hidden rounded-3xl rounded-b-none bg-[#0C3B2E]/5">
                   <img
@@ -175,10 +201,10 @@ const Fleet = () => {
                     </button>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       )}
     </section>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FiTrash2, FiUpload, FiX, FiPlus } from 'react-icons/fi';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const TRANSMISSIONS = ['automatic', 'manual'];
 const FUEL_TYPES = ['gasoline', 'diesel', 'electric', 'hybrid', 'other'];
@@ -172,21 +173,28 @@ export default function AddCarModal({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="addcar-title"
-    >
-      <div className="absolute inset-0" onClick={onClose} />
-      <form
-        ref={dialogRef}
-        onSubmit={handleSubmit}
-        className="relative z-10 w-full max-w-4xl rounded-3xl bg-white shadow-2xl ring-1 ring-black/10"
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="addcar-title"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <div className="absolute inset-0" onClick={onClose} />
+          <motion.form
+            ref={dialogRef}
+            onSubmit={handleSubmit}
+            className="relative z-10 w-full max-w-4xl rounded-3xl bg-white shadow-2xl ring-1 ring-black/10"
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
         <header className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
           <h2 id="addcar-title" className="text-lg font-semibold text-[#0C3B2E]">
             {mode === 'edit' ? 'Edit Vehicle' : 'Add New Vehicle'}
@@ -316,8 +324,10 @@ export default function AddCarModal({
             </button>
           </div>
         </footer>
-      </form>
-    </div>
+          </motion.form>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 

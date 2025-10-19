@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 
 export default function CarTile({ title, price, imageSrc, fit = "cover", onSelect }) {
   const imgFitClass = fit === "contain" ? "object-contain" : "object-cover";
@@ -11,7 +12,11 @@ export default function CarTile({ title, price, imageSrc, fit = "cover", onSelec
   };
 
   return (
-    <div className="flex h-full flex-col max-w-[500px] p-4 shadow-md rounded-lg hover:scale-105 transition-all">
+    <motion.div
+      whileHover={{ y: -6, scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      className="flex h-full flex-col max-w-[500px] p-4 shadow-md rounded-lg bg-white/90"
+    >
       <div className="overflow-hidden rounded-lg aspect-[4/3] bg-white flex items-center justify-center">
         <img
           src={imageSrc}
@@ -40,7 +45,6 @@ export default function CarTile({ title, price, imageSrc, fit = "cover", onSelec
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
-

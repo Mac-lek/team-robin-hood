@@ -1,5 +1,6 @@
 import { FaTimes } from "react-icons/fa";
 import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
 
 const AutoChoiceModal = ({
   isOpen,
@@ -32,15 +33,22 @@ const AutoChoiceModal = ({
   const authenticatedView = mode === "authenticated";
 
   return (
-    <div
+    <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-sm"
       aria-hidden={!isOpen}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
     >
-      <div
+      <motion.div
         ref={modalRef}
         className="relative w-[90%] max-w-lg rounded-xl border border-gray-200 bg-white px-8 py-10 shadow-xl"
         role="dialog"
         aria-modal="true"
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 10 }}
+        transition={{ duration: 0.2 }}
       >
         <button
           onClick={onClose}
@@ -99,8 +107,8 @@ const AutoChoiceModal = ({
             </>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 
