@@ -532,7 +532,7 @@ exports.updateReservation = async (req, res) => {
                     message: "End date cannot be earlier than start date."
                 });
              }
-
+git
             const conflict = await Reservation.findOne({
                 where: {
                     id: { [Op.ne]: id }, // Exclude the current reservation from the check
