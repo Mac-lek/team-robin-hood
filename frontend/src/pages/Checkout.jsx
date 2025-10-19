@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import {Footer} from "../components/Footer";
+import { toast } from "react-toastify";
+import { Footer } from "../components/Footer";
 import { FaLongArrowAltDown } from "react-icons/fa";
 import ConfirmModal from "../modals/ConfirmModal";
 import Header from "../components/Header";
@@ -18,6 +19,8 @@ export default function Checkout() {
   const [showModal, setShowModal] = useState(false);
   const [reservation, setReservation] = useState(null);
   const [car, setCar] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [modalContent, setModalContent] = useState(null);
 
   // Refs for focusing invalid fields
   const nameRef = useRef(null);
@@ -70,7 +73,7 @@ export default function Checkout() {
     setZip(digits);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const allFilled =
       nameOnCard.trim() &&
@@ -90,7 +93,56 @@ export default function Checkout() {
     const zipValid = /^\d+$/.test(zip);
 
     if (allFilled && nameValid && cardValid && expValid && cvvValid && billingValid && countryValid && zipValid) {
-      setShowModal(true);
+      if (!reservation?.id) {
+        toast.error("We could not find your reservation details. Please try again.");
+        return;
+      }
+
+      if (!isAuthenticated || !token) {
+        toast.error("Please sign in again to complete your payment.");
+        return;
+      }
+
+      if (!baseUrl) {
+        toast.error("Payment service is unavailable. Please try again later.");
+        return;
+      }
+
+      try {
+        setIsSubmitting(true);
+        const payload = {
+          cardNumber,
+          exp: expiration,
+          cvc: cvv,
+        };
+        const response = await axios.post(
+          `${baseUrl}/api/payment/reservations/${reservation.id}/pay`,
+          payload,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const { message, status } = response.data || {};
+        setModalContent({
+          title: status === "processing" ? "Payment Processing" : "Payment Update",
+          subtitle: message || "We are processing your payment request.",
+          description: "You will receive a notification once the payment completes.",
+          ctaLabel: "Got it",
+        });
+        setShowModal(true);
+      } catch (error) {
+        const apiMessage =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          "Payment failed. Please check your card details and try again.";
+        toast.error(apiMessage);
+        console.error("Payment error:", error);
+      } finally {
+        setIsSubmitting(false);
+      }
     } else {
       const focusAndScroll = (ref) => {
         if (ref?.current) {
@@ -114,7 +166,7 @@ export default function Checkout() {
       } else if (!zip.trim() || !zipValid) {
         focusAndScroll(zipRef);
       }
-      console.error("Please complete all fields with valid values");
+      toast.error("Please complete all fields with valid values.");
     }
   };
 
@@ -122,7 +174,7 @@ export default function Checkout() {
   const searchParams = new URLSearchParams(window.location.search);
   const carId = searchParams.get('id');
   const baseUrl = import.meta.env.VITE_BACKEND_URL;
-  const { user, guestInfo, isAuthenticated } = useAuth();
+  const { user, guestInfo, isAuthenticated, token } = useAuth();
   // retrieve car details 
   
    useEffect(() => {
@@ -140,6 +192,7 @@ export default function Checkout() {
 
 
   if (!reservation || !car) return <p>Loading...</p>;
+  console.log(reservation)
   const contact = isAuthenticated ? user : guestInfo || {};
 
   return (
@@ -312,7 +365,7 @@ export default function Checkout() {
 						<div className="flex flex-col gap-4">
 							<div className="flex-1 w-[100%] overflow-hidden rounded-lg">
 								<img
-									src={car.image?.[0] || "/default-car.png"}
+									src={Array.isArray(car.photos) && car.photos.length ? car.photos[0] : "/placeholder-car.jpg"}
 									alt={car.model || "Car"}
 									className="w-full h-full object-contain"
 								/>
@@ -394,9 +447,14 @@ export default function Checkout() {
 
                 <button
                   type="submit"
-                  className="w-full col-span-2 bg-[#C9A36A] hover:bg-[#C9A36A]/90 text-white font-semibold py-3 rounded-lg transition"
+                  disabled={isSubmitting}
+                  className={`w-full col-span-2 text-white font-semibold py-3 rounded-lg transition ${
+                    isSubmitting
+                      ? "bg-[#C9A36A]/70 cursor-not-allowed"
+                      : "bg-[#C9A36A] hover:bg-[#C9A36A]/90"
+                  }`}
                 >
-                  Place Order
+                  {isSubmitting ? "Processing..." : "Place Order"}
                 </button>
               </form>
             </div>
@@ -406,7 +464,7 @@ export default function Checkout() {
               <div className="flex gap-4">
                 <div className="w-1/2 overflow-hidden rounded-lg">
                   <img
-					src={car.image?.[0] || "/default-car.png"}
+					src={Array.isArray(car.photos) && car.photos.length ? car.photos[0] : "/placeholder-car.jpg"}
 					alt={car.model || "Car"}
 					className="w-full h-full object-contain"
 					/>
@@ -453,7 +511,17 @@ export default function Checkout() {
         </div>
       </main>
       <Footer />
-      <ConfirmModal isOpen={showModal} onClose={() => setShowModal(false)} />
+      <ConfirmModal
+        isOpen={showModal}
+        onClose={() => {
+          setShowModal(false);
+          setModalContent(null);
+        }}
+        title={modalContent?.title}
+        subtitle={modalContent?.subtitle}
+        description={modalContent?.description}
+        ctaLabel={modalContent?.ctaLabel}
+      />
     </>
   );
 }

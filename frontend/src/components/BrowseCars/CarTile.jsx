@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 
-export default function CarTile({ title, price, imageSrc, fit = "cover", onSelect }) {
+export default function CarTile({ title, price, imageSrc, tag, status, fit = "cover", onSelect }) {
   const imgFitClass = fit === "contain" ? "object-contain" : "object-cover";
 
   const handleClick = (e) => {
@@ -17,7 +17,17 @@ export default function CarTile({ title, price, imageSrc, fit = "cover", onSelec
       whileTap={{ scale: 0.98 }}
       className="flex h-full flex-col max-w-[500px] p-4 shadow-md rounded-lg bg-white/90"
     >
-      <div className="overflow-hidden rounded-lg aspect-[4/3] bg-white flex items-center justify-center">
+      <div className="relative overflow-hidden rounded-lg aspect-[4/3] bg-white flex items-center justify-center">
+        {status ? (
+          <span className="absolute left-3 top-3 inline-flex items-center rounded-full bg-black/70 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+            {status}
+          </span>
+        ) : null}
+        {tag ? (
+          <span className="absolute right-3 top-3 inline-flex items-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#064F3B]">
+            {tag}
+          </span>
+        ) : null}
         <img
           src={imageSrc}
           loading="lazy"

@@ -339,10 +339,10 @@ exports.createReservation = async (req, res) => {
         }
 
         // Send Notifications
-
+        let signupToken;
         if (isGuest) {
             // 1. Generate the secure signup token for the guest
-            const signupToken = jwt.sign(
+            signupToken = jwt.sign(
                 {
                     userId: user.id,
                     reservationId: reservation.id
@@ -370,7 +370,8 @@ exports.createReservation = async (req, res) => {
                 ? "Soft reservation created. Complete sign up & payment within 12 hours to confirm your booking."
                 : "Reservation created. Please complete payment within 15 minutes to confirm your booking.",
             reservation,
-            discountApplied: promoCode?.toUpperCase() === 'KONNECT'
+            discountApplied: promoCode?.toUpperCase() === 'KONNECT',
+            signupToken
         });
 
     }catch (error) {
@@ -532,7 +533,6 @@ exports.updateReservation = async (req, res) => {
                     message: "End date cannot be earlier than start date."
                 });
              }
-
             const conflict = await Reservation.findOne({
                 where: {
                     id: { [Op.ne]: id }, // Exclude the current reservation from the check

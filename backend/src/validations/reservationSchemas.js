@@ -1,4 +1,6 @@
 const Joi = require('joi');
+const today = new Date();
+today.setHours(0, 0, 0, 0);
 
 const getAvailableCarsSchema = Joi.object({
     pickupLocation: Joi.string().trim().min(3).required(),
@@ -20,7 +22,7 @@ const idParamSchema = Joi.object({
 // --- Schema for GUESTS ---
 const guestReservationSchema = Joi.object({
     carId: Joi.number().integer().positive().required(),
-    startDate: Joi.date().iso().min('now').required(),
+    startDate: Joi.date().iso().min(today).required(),
     endDate: Joi.date().iso().min(Joi.ref('startDate')).required(),
     pickupLocation: Joi.string().trim().min(3).required(),
     dropoffLocation: Joi.string().trim().min(3).required(),
@@ -37,17 +39,17 @@ const guestReservationSchema = Joi.object({
 // --- Schema for LOGGED-IN USERS ---
 const loggedInUserReservationSchema = Joi.object({
     carId: Joi.number().integer().positive().required(),
-    startDate: Joi.date().iso().min('now').required(),
+    startDate: Joi.date().iso().min(today).required(),
     endDate: Joi.date().iso().min(Joi.ref('startDate')).required(),
     pickupLocation: Joi.string().trim().min(3).required(),
     dropoffLocation: Joi.string().trim().min(3).required(),
     specialRequests: Joi.string().trim().optional().allow(''),
     firstName: Joi.string().optional().allow(''),
-  lastName: Joi.string().optional().allow(''),
-  email: Joi.string().email().optional().allow(''),
-  phoneNumber: Joi.string().optional().allow(''),
-  driverLicenseNumber: Joi.string().optional().allow(''),
-  promoCode: Joi.string().optional()
+    lastName: Joi.string().optional().allow(''),
+    email: Joi.string().email().optional().allow(''),
+    phoneNumber: Joi.string().optional().allow(''),
+    driverLicenseNumber: Joi.string().optional().allow(''),
+    promoCode: Joi.string().optional().allow('')
 }).unknown(false);
 
 // Schema for PATCH /reservations/:id

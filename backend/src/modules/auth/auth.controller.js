@@ -39,7 +39,12 @@ exports.signup = async (req, res) => {
         if (existingUser) {
             // Case 1: Guest trying to upgrade to full customer
             if (existingUser.accountType === 'guest') {
-                let { data, error } = await supabase.auth.signUp({ email, password });
+                let { data, error } = await supabase.auth.signUp({ 
+                  email, 
+                  password, 
+                  options: {
+                    emailRedirectTo: `${process.env.WEBSITE_URL}/signin`
+                } });
 
                 // If the Supabase account already exists, sign in instead of failing
                 if (error && error.message.toLowerCase().includes('already registered')) {
@@ -81,7 +86,12 @@ exports.signup = async (req, res) => {
         }
 
         // 🧩 Case 3: Fresh new user (no guest record)
-        let { data, error } = await supabase.auth.signUp({ email, password });
+        let { data, error } = await supabase.auth.signUp({ 
+          email, 
+          password, 
+          options: {
+            emailRedirectTo: `${process.env.WEBSITE_URL}/signin`}
+        });
         if (error && error.message.toLowerCase().includes('already registered')) {
             const loginResult = await supabase.auth.signInWithPassword({ email, password });
             if (loginResult.error) return res.status(400).json({ error: loginResult.error.message });
@@ -263,7 +273,7 @@ exports.forgotPassword = async (req, res) => {
         if (!email) return res.status(400).json({ error: 'Email is required' });
 
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: `${process.env.CLIENT_URL}/reset-password`
+            redirectTo: `${process.env.WEBSITE_URL}/reset-password`
         });
 
         if (error) return res.status(400).json({ error: error.message });
