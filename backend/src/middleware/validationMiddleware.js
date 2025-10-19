@@ -8,15 +8,31 @@ const {
 } = require('../validations/reservationSchemas');
 
 
+// Small helper for uniform Joi error formatting
+const formatJoiErrors = (error) =>
+  error.details.map((d) => ({
+    field: d.path.join('.'),
+    message: d.message.replace(/['"]/g, ''),
+  }));
 
+// Generic validator for params/query/body
 const validate = (schema, property) => (req, res, next) => {
-  const { error } = schema.validate(req[property], { abortEarly: false });
+  const { error } = schema.validate(req[property], {
+    abortEarly: false,
+    allowUnknown: false,
+  });
+
   if (error) {
-      const details = error.details.map(d => d.message).join('. ');
-      return res.status(400).json({ message: `Invalid input: ${details}` });
+    return res.status(400).json({
+      status: 'error',
+      message: 'Validation failed',
+      errors: formatJoiErrors(error),
+    });
   }
+
   next();
 };
+
 
 const validateCreateReservation = (req, res, next) => {
   const localUser = req.user;
@@ -30,8 +46,11 @@ const validateCreateReservation = (req, res, next) => {
     const { error } = schema.validate(req.body, { abortEarly: false, allowUnknown: false });
 
     if (error) {
-        const errorMessages = error.details.map(detail => detail.message.replace(/['"]/g, '')).join('. ');
-        return res.status(400).json({ message: `Invalid input: ${errorMessages}` });
+      return res.status(400).json({
+        status: 'error',
+        message: 'Validation failed',
+        errors: formatJoiErrors(error),
+      });
     }
 
     next();
@@ -39,14 +58,26 @@ const validateCreateReservation = (req, res, next) => {
 
 
 const validateUpdateReservation = (req, res, next) => {
-  const { error: paramsError } = Joi.object({ id: Joi.number().integer().positive().required() }).validate(req.params);
+  const { error: paramsError } = idParamSchema.validate(req.params, { abortEarly: false });
   if (paramsError) {
-      return res.status(400).json({ message: `Invalid ID: ${paramsError.details.map(d => d.message).join('. ')}` });
+    return res.status(400).json({
+      status: 'error',
+      message: 'Invalid reservation ID',
+      errors: formatJoiErrors(paramsError),
+    });
   }
 
-  const { error: bodyError } = updateReservationSchema.validate(req.body);
+  const { error: bodyError } = updateReservationSchema.validate(req.body, {
+    abortEarly: false,
+    allowUnknown: false,
+  });
+
   if (bodyError) {
-      return res.status(400).json({ message: `Invalid input: ${bodyError.details.map(d => d.message).join('. ')}` });
+    return res.status(400).json({
+      status: 'error',
+      message: 'Validation failed',
+      errors: formatJoiErrors(bodyError),
+    });
   }
 
   next();
@@ -58,6 +89,6 @@ module.exports = {
   validateGetCarById: validate(idParamSchema, 'params'),
   validateCreateReservation,
   validateGetUserReservations: validate(getUserReservationsSchema, 'query'),
-  validateUpdateReservationParams: validate(idParamSchema, 'params'),
-  validateUpdateReservationBody: validate(updateReservationSchema, 'body')
+  validateUpdateReservation,
+  validateGetReservationById: validate(idParamSchema, 'params'),
 };
