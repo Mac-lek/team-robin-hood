@@ -19,6 +19,13 @@ exports.getAvailableCars = async (req, res) => {
         const pageInt = parseInt(page, 10);
         const limitInt = parseInt(limit, 10);
 
+        if (new Date(startDate) > new Date(endDate)) {
+        return res.status(400).json({
+            status: 'error',
+            message: 'End date must be after start date.',
+        });
+        }
+
         //Find cars available in that time range
         const {rows: cars, count } = await Car.scope(
             ({method: ['availableIn', startDate, endDate] })
@@ -36,12 +43,13 @@ exports.getAvailableCars = async (req, res) => {
                                     FROM reservations AS r
                                     WHERE
                                         r.car_id = "Car"."id"
-                                        AND r.status = 'soft'
-                                        AND (r.start_date, r.end_date) OVERLAPS ('${startDate}'::DATE, '${endDate}'::DATE)
-                                )
-                                THEN 'SOFT_HOLD'
-                                ELSE 'AVAILABLE'
-                            END
+                                        AND r.status IN ('confirmed', 'pending')
+                                        AND (r.start_date, r.end_date)
+                                        OVERLAPS ('${startDate}'::DATE, '${endDate}'::DATE)
+                                    )
+                                    THEN 'UNAVAILABLE'
+                                    ELSE 'AVAILABLE'
+                                END
                         )`),
                         'availabilityStatus'
                     ]
@@ -67,7 +75,7 @@ exports.getAvailableCars = async (req, res) => {
             photos: car.photos,
         }));
 
-        res.json({
+        res.status(200).json({
             cars: simplifiedCars,
             total: count,
             page: pageInt,
@@ -517,6 +525,13 @@ exports.updateReservation = async (req, res) => {
         if (newDetails.startDate || newDetails.endDate) {
             const startDate = newDetails.startDate || reservation.startDate;
             const endDate = newDetails.endDate || reservation.endDate;
+
+            if (new Date(endDate) < new Date(startDate)) {
+                await transaction.rollback();
+                return res.status(400).json({
+                    message: "End date cannot be earlier than start date."
+                });
+             }
 
             const conflict = await Reservation.findOne({
                 where: {
