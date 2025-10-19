@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import ConfirmModal from "../modals/ConfirmModal";
 import axios from "axios";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function InputField() {
   const [showModal, setShowModal] = useState(false);
@@ -18,22 +19,30 @@ export default function InputField() {
   });
 
   const searchParams = new URLSearchParams(window.location.search);
-  const isGuest = searchParams.get("guest") === "true";
+  const isGuestParam = searchParams.get("guest") === "true";
   const carId = searchParams.get("id");
   const navigate = useNavigate();
+  const { user, guestInfo, isAuthenticated, updateGuestInfo, token } = useAuth();
+  const isGuestFlow = !isAuthenticated || isGuestParam;
 
   useEffect(() => {
-    const localUser = JSON.parse(localStorage.getItem("localUser"));
-    if (!isGuest && localUser) {
+    if (!isGuestFlow && user) {
       setFormData({
-        firstName: localUser.firstName || "",
-        lastName: localUser.lastName || "",
-        email: localUser.email || "",
-        phoneNumber: localUser.phoneNumber || "",
-        driverLicenseNumber: localUser.driverLicenseNumber || "",
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        phoneNumber: user.phoneNumber || "",
+        driverLicenseNumber: user.driverLicenseNumber || "",
       });
+      return;
     }
-  }, [isGuest]);
+    if (isGuestFlow && guestInfo) {
+      setFormData((prev) => ({
+        ...prev,
+        ...guestInfo,
+      }));
+    }
+  }, [isGuestFlow, user, guestInfo]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -56,9 +65,9 @@ export default function InputField() {
       return;
     }
 
-	if (isGuest)  {
-		localStorage.setItem("localUser", JSON.stringify(formData));
-	}
+    if (isGuestFlow) {
+      updateGuestInfo(formData);
+    }
     setShowModal(true);
   };
 
@@ -92,13 +101,11 @@ specialRequests: formData.specialRequests || "",
 
       };
 
-	  console.log(isGuest	)
-	  console.log(requestData)
-      const headers = isGuest
+      const headers = isGuestFlow
         ? { "Content-Type": "application/json" }
         : {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            Authorization: `Bearer ${token}`,
           };
 
       const response = await axios.post(apiUrl, requestData, { headers });
@@ -108,7 +115,7 @@ specialRequests: formData.specialRequests || "",
         response.data.message
       );
 
-	  if(isGuest){
+	  if(isGuestFlow){
 		setShowModal(false);
 		setShowConfirmModal(true);
 	  } else navigate(`/checkout?id=${carId}`);

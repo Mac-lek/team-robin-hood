@@ -6,6 +6,7 @@ import { BrowserRouter } from "react-router-dom";
 import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { AuthProvider } from './contexts/AuthContext.jsx';
 
 (async () => {
 	try {
@@ -31,14 +32,16 @@ import 'react-toastify/dist/ReactToastify.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <App />
-	<ToastContainer 
-	 className="custom-toast"
-	position="top-right" 
-	autoClose={3000} 
-	hideProgressBar={true} 
-	closeOnClick={true} 
-	pauseOnHover={true}
-	/>
+    <AuthProvider>
+      <App />
+      <ToastContainer
+        className="custom-toast"
+        position="top-right"
+        autoClose={3000}
+        hideProgressBar={true}
+        closeOnClick={true}
+        pauseOnHover={true}
+      />
+    </AuthProvider>
   </BrowserRouter>,
 )

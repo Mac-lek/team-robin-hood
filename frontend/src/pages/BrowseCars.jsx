@@ -8,6 +8,7 @@ import axios from 'axios';
 import AutoChoiceModal from "../modals/AutoChoiceModal";
 import { toast } from 'react-toastify';
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
@@ -23,21 +24,25 @@ export default function BrowseCars() {
   
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [currentCar, setCurrentCar] = useState(null);
+  const [modalMode, setModalMode] = useState("guest");
+  const { isAuthenticated } = useAuth();
 
 	// Handle car selection
 	const handleCarSelect = (car) => {
 		if (!isFormValid()) {
 			toast.error('Please complete the form first');
 			return;
-		};
+		}
 	setCurrentCar(car.id);
+	setModalMode(isAuthenticated ? "authenticated" : "guest");
 	setShowAuthModal(true);
 	};
 
 	// Handle modal close
-	const handleModalClose = () => {
+const handleModalClose = () => {
 	setShowAuthModal(false);
 	setCurrentCar(null);
+	setModalMode("guest");
 	};
 
   // Tabs for car categories
@@ -256,16 +261,18 @@ export default function BrowseCars() {
         <AutoChoiceModal
           isOpen={showAuthModal}
           onClose={handleModalClose}
-          car={currentCar}
+          mode={modalMode}
           onSignIn={() => {
-            //navigate to signin with car id;
+            handleModalClose();
             navigate(`/signin?id=${currentCar}`);
           }}
           onContinueAsGuest={() => {
-            // Handle continue as guest
-            console.log('Continue as guest with car:', currentCar);
-            // You can add guest checkout logic here
-			navigate(`/disclaimer?id=${currentCar}`);
+            handleModalClose();
+            navigate(`/disclaimer?id=${currentCar}`);
+          }}
+          onUseAccount={() => {
+            handleModalClose();
+            navigate(`/reserve?id=${currentCar}`);
           }}
         />
       )}
