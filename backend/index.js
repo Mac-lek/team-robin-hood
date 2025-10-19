@@ -36,26 +36,29 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 // ------------------ MIDDLEWARE ------------------
-// const allowedOrigins = [
-//   'https://admin-carconnectt.pages.dev',
-//   'https://carconnectt.pages.dev'
-// ];
-
-
 const corsOptions = {
-  origin: '*',  // Allow all origins for testing
-  // origin: (origin, callback) => {
-  //   // Allow requests without origin (like mobile apps, curl, or Postman)
-  //   if (!origin) return callback(null, true);
+  origin: (origin, callback) => {
+    const allowedOriginsEnv = process.env.CORS_ALLOWED_ORIGINS || '';
+    const allowedOrigins = allowedOriginsEnv
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
 
-  //   if (!allowedOrigins.includes(origin)) {
-  //     const msg = 'CORS policy does not allow access from this origin.';
-  //     return callback(new Error(msg), false);
-  //   }
+    // Allow requests without an origin header (like mobile apps or curl)
+    if (!origin) {
+      return callback(null, true);
+    }
 
-  //   return callback(null, true);
-  // },
+    if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    const message = `CORS policy does not allow access from origin ${origin}.`;
+    return callback(new Error(message), false);
+  },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 };
 
 app.use((req, res, next) => {
@@ -70,7 +73,6 @@ app.use((req, res, next) => {
     next();
   });
 });
-app.use(cors());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use(morgan('dev')); // logs HTTP requests
 app.use(bodyParser.json()); // parse JSON bodies

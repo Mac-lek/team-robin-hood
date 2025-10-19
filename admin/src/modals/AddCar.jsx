@@ -4,6 +4,7 @@ import { FiTrash2, FiUpload, FiX, FiPlus } from 'react-icons/fi';
 const TRANSMISSIONS = ['automatic', 'manual'];
 const FUEL_TYPES = ['gasoline', 'diesel', 'electric', 'hybrid', 'other'];
 const CAR_TYPES = ['sedan', 'suv', 'hatchback', 'truck', 'coupe', 'convertible', 'van', 'wagon', 'other'];
+const TAG_TYPES = ['economy', 'business', 'luxury', 'family', 'lifestyle'];
 const LOCATIONS = ['Ibadan', 'Ogun', 'Lekki', 'Ajah', 'Awoyaya', 'Mile 2', 'Ikeja', 'Lagos'];
 const INITIAL_FORM = {
   make: '',
@@ -17,6 +18,7 @@ const INITIAL_FORM = {
   fuelType: 'gasoline',
   dailyRate: '',
   carType: 'sedan',
+  tag: 'economy',
   location: '',
   description: '',
 };
@@ -33,6 +35,7 @@ const toFormState = (car) => ({
   fuelType: car?.fuelType ?? 'gasoline',
   dailyRate: car?.dailyRate?.toString?.() ?? '',
   carType: car?.carType ?? 'sedan',
+  tag: car?.tag ?? 'economy',
   location: car?.location ?? '',
   description: car?.description ?? '',
 });
@@ -44,6 +47,7 @@ export default function AddCarModal({
   onError,
   mode = 'create',
   initialCar,
+  isLoading = false,
 }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [photos, setPhotos] = useState([]);
@@ -125,21 +129,22 @@ export default function AddCarModal({
 
   const requiresPhoto = mode === 'create';
 
+  const requiredFields = useMemo(() => {
+    if (mode === 'create') {
+      return ['make', 'model', 'year', 'color', 'licensePlate', 'vin', 'mileage', 'dailyRate', 'location', 'tag'];
+    }
+    return ['make', 'model', 'year', 'dailyRate', 'location', 'tag'];
+  }, [mode]);
+
   const disabled = useMemo(() => {
-    const requiredFilled =
-      form.make.trim() &&
-      form.model.trim() &&
-      form.year.trim() &&
-      form.color.trim() &&
-      form.licensePlate.trim() &&
-      form.vin.trim() &&
-      form.mileage.trim() &&
-      form.dailyRate.trim() &&
-      form.location.trim();
+    const requiredFilled = requiredFields.every((field) => {
+      const value = form[field];
+      return typeof value === 'number' ? true : Boolean(String(value || '').trim());
+    });
 
     const missingPhotos = requiresPhoto && photos.length === 0;
-    return submitting || !requiredFilled || missingPhotos;
-  }, [form, photos, submitting, requiresPhoto]);
+    return submitting || isLoading || !requiredFilled || missingPhotos;
+  }, [form, photos, submitting, requiresPhoto, requiredFields, isLoading]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -148,13 +153,15 @@ export default function AddCarModal({
     setError('');
 
     try {
-      await onSubmit?.({
+      const payload = {
         ...form,
-        year: Number(form.year),
-        mileage: Number(form.mileage),
-        dailyRate: Number(form.dailyRate),
+        year: form.year ? Number(form.year) : undefined,
+        mileage: form.mileage ? Number(form.mileage) : undefined,
+        dailyRate: form.dailyRate ? Number(form.dailyRate) : undefined,
         photos: photos.length ? photos : undefined,
-      });
+      };
+
+      await onSubmit?.(payload);
       onClose?.();
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to save car';
@@ -195,6 +202,11 @@ export default function AddCarModal({
         </header>
 
         <div className="max-h-[80vh] overflow-y-auto px-6 py-5 space-y-6">
+          {mode === 'edit' && isLoading && (
+            <div className="rounded-xl border border-[#0C3B2E]/10 bg-[#0C3B2E]/5 px-4 py-3 text-sm text-[#0C3B2E]">
+              Loading car details…
+            </div>
+          )}
           {/* Images Section */}
 			<section>
 			<h3 className="text-sm font-semibold text-[#0C3B2E] uppercase tracking-wide">
@@ -260,6 +272,7 @@ export default function AddCarModal({
               <SelectField label="Transmission" name="transmission" value={form.transmission} onChange={handleInputChange} options={TRANSMISSIONS} />
               <SelectField label="Fuel Type" name="fuelType" value={form.fuelType} onChange={handleInputChange} options={FUEL_TYPES} />
               <SelectField label="Car Type" name="carType" value={form.carType} onChange={handleInputChange} options={CAR_TYPES} />
+              <SelectField label="Tag" name="tag" value={form.tag} onChange={handleInputChange} options={TAG_TYPES} />
               <SelectField label="Location" name="location" value={form.location} onChange={handleInputChange} options={LOCATIONS} />
             </div>
             <div className="space-y-2">
