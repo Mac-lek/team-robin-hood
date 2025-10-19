@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { getAvailableCars, getCarById,createReservation, updateReservation, getUserReservations, confirmReservation } = require('./reservation.controller');
+const { getAvailableCars, getCarById,createReservation, updateReservation, getUserReservations, confirmReservation, getReservationById } = require('./reservation.controller');
 const {
     validateGetAvailableCars,
     validateGetCarById,
@@ -57,5 +57,11 @@ router.post(
     confirmReservation
 );
 
+router.get(
+    '/:id', 
+    requireAuth,
+    validateUpdateReservationParams,
+    getReservationById
+);
 
 module.exports = router;
