@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { RiShareBoxLine } from "react-icons/ri";
 import { faqs } from "../data/helpData";
 
 export function HelpSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+
   return (
     <div id="help" className="max-w-[90%] mx-auto lg:container items-center my-10">
       <section className="grid md:grid-cols-2 gap-8 p-8 bg-[#F2F2F2] rounded-[20px] shadow-lg w-full">
@@ -20,31 +23,52 @@ export function HelpSection() {
           </div>
         </div>
 
-        <div className="space-y-8">
-          <div className="w-full bg-[#317764] text-white flex flex-col gap-2 px-6 py-8 rounded-[10px]">
-            <div className="flex justify-between items-start">
-              <h4 className="text-lg md:text-xl font-bold">
-                How can I rent a car from your website?
-              </h4>
-              <RiShareBoxLine className="w-5 h-5 flex-shrink-0" />
-            </div>
-            <p className="text-sm md:text-base">
-              Renting a car is quick and easy. Search, choose your car,
-              and book online in minutes. Pay securely.
-            </p>
-          </div>
+        <div className="flex flex-col gap-4 md:gap-5">
+          {faqs.map((faq, index) => {
+            const isActive = index === activeIndex;
 
-          <div>
-            {faqs.map((faq, index) => (
-              <div
-                key={index}
-                className="bg-[#E6E6E6] py-3 px-5 mb-5 rounded-[10px] flex justify-between items-center hover:bg-[#DADADA] transition"
-              >
-                <h4 className="text-base md:text-lg font-semibold">{faq}</h4>
-                <RiShareBoxLine className="w-5 h-5 text-[#317764]" />
-              </div>
-            ))}
-          </div>
+            const answerLines = Array.isArray(faq.answer) ? faq.answer : [faq.answer];
+
+            return (
+              <button
+                key={faq.question}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className={`w-full rounded-[10px] transition text-left focus:outline-none ${
+                  isActive
+                    ? "bg-[#317764] text-white flex flex-col gap-2 px-6 py-8"
+                    : "bg-[#E6E6E6] py-3 px-5 flex justify-between items-center hover:bg-[#DADADA] text-[#344f1f]"
+                }`}
+                aria-expanded={isActive}
+                >
+                  {isActive ? (
+                    <>
+                      <div className="flex justify-between items-start gap-4">
+                        <h4 className="text-lg md:text-xl font-bold">
+                          {faq.question}
+                        </h4>
+                        <RiShareBoxLine className="w-5 h-5 flex-shrink-0 text-white" />
+                      </div>
+                    {answerLines.map((line, lineIndex) => (
+                      <p
+                        key={`${faq.question}-${lineIndex}`}
+                        className={`text-sm md:text-base ${lineIndex > 0 ? "mt-2" : ""}`}
+                      >
+                        {line}
+                      </p>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    <span className="text-base md:text-lg font-semibold">
+                      {faq.question}
+                    </span>
+                    <RiShareBoxLine className="w-5 h-5 text-[#317764]" />
+                  </>
+                )}
+              </button>
+            );
+          })}
         </div>
       </section>
     </div>

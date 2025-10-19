@@ -4,6 +4,7 @@ import { FaLongArrowAltDown } from "react-icons/fa";
 import ConfirmModal from "../modals/ConfirmModal";
 import Header from "../components/Header";
 import axios from "axios";
+import { useAuth } from "../contexts/AuthContext";
 
 
 export default function Checkout() {
@@ -89,7 +90,6 @@ export default function Checkout() {
     const zipValid = /^\d+$/.test(zip);
 
     if (allFilled && nameValid && cardValid && expValid && cvvValid && billingValid && countryValid && zipValid) {
-      console.log("Completed");
       setShowModal(true);
     } else {
       const focusAndScroll = (ref) => {
@@ -122,6 +122,7 @@ export default function Checkout() {
   const searchParams = new URLSearchParams(window.location.search);
   const carId = searchParams.get('id');
   const baseUrl = import.meta.env.VITE_BACKEND_URL;
+  const { user, guestInfo, isAuthenticated } = useAuth();
   // retrieve car details 
   
    useEffect(() => {
@@ -131,18 +132,15 @@ export default function Checkout() {
       setReservation(parsedReservation);
 
       const carId = parsedReservation.carId || new URLSearchParams(window.location.search).get("id");
-console.log(carId)
       axios.get(`${baseUrl}/api/cars/${carId}`)
-        .then(res => {setCar(res.data); console.log(res.data)})
+        .then(res => setCar(res.data))
         .catch(err => console.error("Failed to fetch car details", err));
     }
   }, []);
 
 
   if (!reservation || !car) return <p>Loading...</p>;
-  const localUser = JSON.parse(localStorage.getItem("localUser"));
-
-// console.log(car)
+  const contact = isAuthenticated ? user : guestInfo || {};
 
   return (
     <>
@@ -345,8 +343,10 @@ console.log(carId)
 									<img src="/logo.png" />
 								</div>
 								<div>
-									<p className="font-medium text-gray-800">{localUser.firstName} {localUser.lastName}</p>
-									<p className="text-sm text-gray-500">{localUser.email}</p>
+									<p className="font-medium text-gray-800">
+                    {contact?.firstName || "Guest"} {contact?.lastName || ""}
+                  </p>
+									<p className="text-sm text-gray-500">{contact?.email || "guest@carconnect.com"}</p>
 								</div>
 							</div>
 
@@ -432,8 +432,10 @@ console.log(carId)
                   <img src="/logo.png" />
                 </div>
                 <div>
-                  <p className="font-medium text-gray-800">{localUser.firstName} {localUser.lastName}</p>
-                  <p className="text-sm text-gray-500">{localUser.email}</p>
+                  <p className="font-medium text-gray-800">
+                    {contact?.firstName || "Guest"} {contact?.lastName || ""}
+                  </p>
+                  <p className="text-sm text-gray-500">{contact?.email || "guest@carconnect.com"}</p>
                 </div>
               </div>
 

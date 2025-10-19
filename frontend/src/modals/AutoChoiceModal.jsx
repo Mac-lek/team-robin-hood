@@ -1,7 +1,14 @@
 import { FaTimes } from "react-icons/fa";
 import { useEffect, useRef } from "react";
 
-export default function AutoChoiceModal({ isOpen, onClose, onSignIn, onContinueAsGuest }) {
+const AutoChoiceModal = ({
+  isOpen,
+  onClose,
+  mode = "guest",
+  onSignIn,
+  onContinueAsGuest,
+  onUseAccount,
+}) => {
   const modalRef = useRef(null);
 
   useEffect(() => {
@@ -12,57 +19,89 @@ export default function AutoChoiceModal({ isOpen, onClose, onSignIn, onContinueA
     };
 
     if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener("mousedown", handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
+  const authenticatedView = mode === "authenticated";
+
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center z-50 bg-black/10 bg-opacity-50 backdrop-blur-sm transition-all duration-300 ease-in-out"
-      aria-labelledby="modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 backdrop-blur-sm"
       aria-hidden={!isOpen}
-      onClick={(e) => e.stopPropagation()}
     >
       <div
         ref={modalRef}
-        className="bg-white rounded-lg shadow-xl w-[90%] max-w-lg px-8 py-12 relative border border-gray-300 transition-transform transform"
+        className="relative w-[90%] max-w-lg rounded-xl border border-gray-200 bg-white px-8 py-10 shadow-xl"
         role="dialog"
         aria-modal="true"
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-600 hover:text-gray-800 focus:outline-none"
           aria-label="Close modal"
+          className="absolute right-4 top-4 text-gray-500 transition hover:text-gray-800 focus:outline-none"
         >
-          <FaTimes size={24} />
+          <FaTimes size={20} />
         </button>
 
-        <h2 id="modal-title" className="text-2xl font-semibold text-center text-gray-800 mb-8">
-          Choose an Option
+        <h2 className="mb-4 text-center text-2xl font-semibold text-gray-800">
+          {authenticatedView
+            ? "How would you like to continue?"
+            : "Choose an Option"}
         </h2>
 
-        <button
-          onClick={onSignIn}
-          className="w-full py-3 mb-6 text-white font-semibold rounded-lg bg-[#C9A36A] transition-all duration-300 hover:bg-[#b99757] focus:ring-4 focus:ring-[#C9A36A]/50 focus:outline-none"
-        >
-          Sign up / Login
-        </button>
+        <p className="mb-8 text-center text-sm text-gray-600">
+          {authenticatedView
+            ? "You’re signed in. Use your account details or continue as a guest."
+            : "Sign in for the fastest checkout or continue as a guest."}
+        </p>
 
-        <p className="text-center text-gray-600 mb-6">Or</p>
-
-        <button
-          onClick={onContinueAsGuest}
-          className="w-full py-3 bg-gray-400 text-white font-semibold rounded-lg transition-all duration-300 hover:bg-gray-500 focus:ring-4 focus:ring-gray-400/50 focus:outline-none"
-        >
-          Continue as Guest
-        </button>
+        <div className="space-y-4">
+          {authenticatedView ? (
+            <>
+              <button
+                type="button"
+                onClick={onUseAccount}
+                className="w-full rounded-lg bg-[#064F3B] py-3 text-white font-semibold transition hover:bg-[#053729] focus:outline-none focus:ring-4 focus:ring-[#064F3B]/40"
+              >
+                Use My Account
+              </button>
+              <button
+                type="button"
+                onClick={onContinueAsGuest}
+                className="w-full rounded-lg bg-[#C9A36A] py-3 text-white font-semibold transition hover:bg-[#b99757] focus:outline-none focus:ring-4 focus:ring-[#C9A36A]/40"
+              >
+                Continue as Guest
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="w-full rounded-lg bg-[#C9A36A] py-3 text-white font-semibold transition hover:bg-[#b99757] focus:outline-none focus:ring-4 focus:ring-[#C9A36A]/40"
+              >
+                Sign in / Create Account
+              </button>
+              <button
+                type="button"
+                onClick={onContinueAsGuest}
+                className="w-full rounded-lg bg-gray-500 py-3 text-white font-semibold transition hover:bg-gray-600 focus:outline-none focus:ring-4 focus:ring-gray-400/40"
+              >
+                Continue as Guest
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
-}
+};
+
+export default AutoChoiceModal;

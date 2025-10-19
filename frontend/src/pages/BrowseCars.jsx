@@ -8,6 +8,7 @@ import axios from 'axios';
 import AutoChoiceModal from "../modals/AutoChoiceModal";
 import { toast } from 'react-toastify';
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
 
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
@@ -23,21 +24,25 @@ export default function BrowseCars() {
   
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [currentCar, setCurrentCar] = useState(null);
+  const [modalMode, setModalMode] = useState("guest");
+  const { isAuthenticated } = useAuth();
 
 	// Handle car selection
 	const handleCarSelect = (car) => {
 		if (!isFormValid()) {
 			toast.error('Please complete the form first');
 			return;
-		};
+		}
 	setCurrentCar(car.id);
+	setModalMode(isAuthenticated ? "authenticated" : "guest");
 	setShowAuthModal(true);
 	};
 
 	// Handle modal close
-	const handleModalClose = () => {
+const handleModalClose = () => {
 	setShowAuthModal(false);
 	setCurrentCar(null);
+	setModalMode("guest");
 	};
 
   // Tabs for car categories
@@ -51,11 +56,16 @@ export default function BrowseCars() {
   ];
   const [activeTab, setActiveTab] = useState('all');
 
+  const tomorrow = new Date();
+	tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const formatDate = (date) => date.toISOString().split("T")[0];
+
   // Form state
   const defaultPickupAddress = searchParams.get('pickupLocation') || 'Lagos';
   const defaultDropoffAddress = searchParams.get('dropoffLocation') || 'Lagos';
-  const defaultPickupAt = searchParams.get('pickupDate') || new Date().toISOString().split('T')[0];
-  const defaultDropoffAt = searchParams.get('dropoffDate') || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+  const defaultPickupAt = searchParams.get('pickupDate') || formatDate(tomorrow);
+  const defaultDropoffAt = searchParams.get('dropoffDate') || formatDate(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000));
   const [pickupAddress, setPickupAddress] = useState(defaultPickupAddress);
   const [dropoffAddress, setDropoffAddress] = useState(defaultDropoffAddress);
   const [pickupAt, setPickupAt] = useState(defaultPickupAt);
@@ -251,16 +261,18 @@ export default function BrowseCars() {
         <AutoChoiceModal
           isOpen={showAuthModal}
           onClose={handleModalClose}
-          car={currentCar}
+          mode={modalMode}
           onSignIn={() => {
-            //navigate to signin with car id;
+            handleModalClose();
             navigate(`/signin?id=${currentCar}`);
           }}
           onContinueAsGuest={() => {
-            // Handle continue as guest
-            console.log('Continue as guest with car:', currentCar);
-            // You can add guest checkout logic here
-			navigate(`/disclaimer?id=${currentCar}`);
+            handleModalClose();
+            navigate(`/disclaimer?id=${currentCar}`);
+          }}
+          onUseAccount={() => {
+            handleModalClose();
+            navigate(`/reserve?id=${currentCar}`);
           }}
         />
       )}

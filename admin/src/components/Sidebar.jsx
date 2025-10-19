@@ -15,7 +15,7 @@ const linkBase =
 const activePill =
   "bg-[#09E9AC] text-[#064F3B] font-bold";
 
-export function Sidebar({ openSidebar, onClose }) {
+export function Sidebar({ openSidebar, onClose, onLogout }) {
   const NavItems = ({ onItemClick }) => (
     <nav className="space-y-1 text-xl">
       <NavLink
@@ -100,7 +100,13 @@ export function Sidebar({ openSidebar, onClose }) {
         Help &amp; Center
       </NavLink>
 
-      <button className={`${linkBase} w-full text-left hover:bg-black/5`} onClick={onItemClick}>
+      <button
+        className={`${linkBase} w-full text-left hover:bg-black/5`}
+        onClick={() => {
+          onItemClick?.();
+          onLogout?.();
+        }}
+      >
         <FiLogOut />
         Log Out
       </button>
