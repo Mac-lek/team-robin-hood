@@ -8,6 +8,7 @@ import { useAuth } from "../contexts/AuthContext";
 import EditProfileModal from "../modals/EditProfileModal";
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
+const ADMIN_URL = import.meta.env.VITE_ADMIN_URL;
 
 const MyProfile = () => {
   const navigate = useNavigate();
@@ -144,6 +145,14 @@ const MyProfile = () => {
           >
             Edit Profile
           </button>
+          {user?.accountType === "admin" && ADMIN_URL && (
+            <a
+              href={ADMIN_URL}
+              className="mt-2 inline-flex items-center gap-2 rounded-md border border-[#064F3B]/20 px-3 py-1 text-sm font-semibold text-[#064F3B] transition hover:border-[#064F3B] hover:bg-[#064F3B]/5"
+            >
+              Admin Page
+            </a>
+          )}
         </div>
       </div>
 
