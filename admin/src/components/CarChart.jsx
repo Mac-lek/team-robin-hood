@@ -69,7 +69,7 @@ export default function CarChart({
       .sort((a, b) => b.value - a.value);
   }, [cars]);
 
-  const data = chartData ?? DEFAULT_DATA;
+  const data = chartData;
 
   return (
     <div className="w-full rounded-xl bg-white p-4 md:p-6 shadow-lg border border-slate-200">
@@ -77,42 +77,48 @@ export default function CarChart({
         {title}
       </h2>
 
-      <div className="mx-auto max-w-5xl grid gap-6 md:grid-cols-[minmax(260px,1fr)_auto] items-center">
-        <div className="w-full h-[280px] md:h-[320px]">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Tooltip
-                formatter={(value, _label, entry) => {
-                  const name = entry?.payload?.name ?? "Segment";
-                  return [`${value} ${value === 1 ? "car" : "cars"}`, name];
-                }}
-                cursor={{ fill: "rgba(0,0,0,0.04)" }}
-              />
-              <Pie
-                data={data}
-                dataKey="value"
-                nameKey="name"
-                innerRadius={55}
-                outerRadius={115}
-                paddingAngle={2}
-                startAngle={90}
-                endAngle={-270}
-                stroke="#ffffff"
-                strokeWidth={3}
-              >
-                {data.map((_, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={colors[index % colors.length]}
-                  />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+      {data && data.length > 0 ? (
+        <div className="mx-auto max-w-5xl grid gap-6 md:grid-cols-[minmax(260px,1fr)_auto] items-center">
+          <div className="w-full h-[280px] md:h-[320px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Tooltip
+                  formatter={(value, _label, entry) => {
+                    const name = entry?.payload?.name ?? "Segment";
+                    return [`${value} ${value === 1 ? "car" : "cars"}`, name];
+                  }}
+                  cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                />
+                <Pie
+                  data={data}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={55}
+                  outerRadius={115}
+                  paddingAngle={2}
+                  startAngle={90}
+                  endAngle={-270}
+                  stroke="#ffffff"
+                  strokeWidth={3}
+                >
+                  {data.map((_, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={colors[index % colors.length]}
+                    />
+                  ))}
+                </Pie>
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
 
-        <Legend items={data} colors={colors} />
-      </div>
+          <Legend items={data} colors={colors} />
+        </div>
+      ) : (
+        <div className="mx-auto flex h-[280px] w-full items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
+          No fleet data yet. Add vehicles to populate the chart.
+        </div>
+      )}
 
       {isLoading && (
         <p className="mt-4 text-center text-sm text-slate-500">
@@ -120,7 +126,7 @@ export default function CarChart({
         </p>
       )}
 
-      {!isLoading && chartData === null && (
+      {!isLoading && (!data || data.length === 0) && (
         <p className="mt-4 text-center text-sm text-slate-500">
           Add vehicles to populate the fleet chart.
         </p>

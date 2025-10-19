@@ -20,7 +20,7 @@ const INITIAL_FORM = {
   dailyRate: '',
   carType: 'sedan',
   tag: 'economy',
-  location: '',
+  location: 'Ibadan',
   description: '',
 };
 
