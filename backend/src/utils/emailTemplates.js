@@ -520,18 +520,100 @@ ${EMAIL_CONFIG.companyName}
 };
 
 
-// Future templates (commented out for now)
-/*
-// Template for payment success
+// Template for successful payment
 const getPaymentSuccessTemplate = (data) => {
-  // Implementation for payment success email
+  const { firstName, amount, reservationId, carDetails, paymentDate } = data;
+
+  const content = `
+    <h2>💳 Payment Successful!</h2>
+    <p>Hi ${firstName},</p>
+    <p>Your payment of <strong>₦${amount.toLocaleString()}</strong> for your reservation has been successfully processed.</p>
+
+    <div class="reservation-id">
+        Reservation ID: #${reservationId}
+    </div>
+
+    <div class="car-details">
+        <h3>🚗 BOOKED VEHICLE</h3>
+        <div class="detail-row">
+            <span class="detail-label">Vehicle:</span>
+            <span class="detail-value">${carDetails.year} ${carDetails.make} ${carDetails.model}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Payment Date:</span>
+            <span class="detail-value">${paymentDate}</span>
+        </div>
+    </div>
+
+    <div class="warning-box">
+        <h4>✅ Next Steps</h4>
+        <p>Your booking is now confirmed. You will receive pickup details shortly.</p>
+    </div>
+
+    <div style="text-align: center;">
+        <a href="${EMAIL_CONFIG.websiteUrl}/dashboard?reservation=${reservationId}" 
+           class="cta-button">View My Reservation</a>
+    </div>
+  `;
+
+  return {
+    subject: `💳 Payment Confirmation - Reservation #${reservationId}`,
+    html: getBaseTemplate(content, 'Payment Confirmation'),
+    text: `
+Hi ${firstName},
+
+Your payment of ₦${amount.toLocaleString()} for Reservation #${reservationId} was successful.
+
+Vehicle: ${carDetails.year} ${carDetails.make} ${carDetails.model}
+Date: ${paymentDate}
+
+Your booking is now confirmed. You can view your reservation on your dashboard:
+${EMAIL_CONFIG.websiteUrl}/dashboard?reservation=${reservationId}
+
+Thank you for choosing ${EMAIL_CONFIG.companyName}.
+    `
+  };
 };
 
-// Template for payment failure
+// Template for failed payment
 const getPaymentFailureTemplate = (data) => {
-  // Implementation for payment failure email
+  const { firstName, amount, reservationId, failureReason } = data;
+
+  const content = `
+    <h2>❌ Payment Failed</h2>
+    <p>Hi ${firstName},</p>
+    <p>Unfortunately, your payment of <strong>₦${amount.toLocaleString()}</strong> for Reservation #${reservationId} was not successful.</p>
+
+    <div class="warning-box">
+        <h4>Reason:</h4>
+        <p>${failureReason || 'Unknown error occurred while processing your payment.'}</p>
+    </div>
+
+    <div style="text-align: center;">
+        <a href="${EMAIL_CONFIG.websiteUrl}/payment?reservation=${reservationId}" 
+           class="cta-button">Retry Payment</a>
+    </div>
+
+    <p>If you continue to experience issues, please contact our support team.</p>
+  `;
+
+  return {
+    subject: `❌ Payment Failed - Reservation #${reservationId}`,
+    html: getBaseTemplate(content, 'Payment Failed'),
+    text: `
+Hi ${firstName},
+
+Your payment of ₦${amount.toLocaleString()} for Reservation #${reservationId} failed.
+
+Reason: ${failureReason || 'Unknown error occurred.'}
+
+Retry your payment here: ${EMAIL_CONFIG.websiteUrl}/payment?reservation=${reservationId}
+
+If you continue having issues, please contact our support team at ${EMAIL_CONFIG.supportEmail}.
+    `
+  };
 };
-*/
+
 
 module.exports = {
   EMAIL_CONFIG,
@@ -540,6 +622,6 @@ module.exports = {
   getLoggedInUserReservationTemplate,
   getGuestReservationOverrideTemplate,
   getWelcomeEmailTemplate,
-  // getPaymentSuccessTemplate,
-  // getPaymentFailureTemplate,
+  getPaymentSuccessTemplate,
+  getPaymentFailureTemplate,
 };

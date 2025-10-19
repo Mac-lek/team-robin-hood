@@ -9,6 +9,12 @@ const {
   // getPaymentFailureTemplate, 
 } = require('../../utils/emailTemplates');
 
+const { 
+  getPaymentSuccessTemplate,
+  getPaymentFailureTemplate
+} = require('../../utils/emailTemplates');
+
+
 // Generic notification publisher
 async function publishNotification(notification) {
   try {
@@ -112,16 +118,55 @@ async function publishLoggedInUserReservation(reservationData) {
   }
 }
 
-// Future payment notification builders (commented out for now)
-/*
-async function publishPaymentSuccess(reservationData) {
-  // Implementation for payment success notifications
+// Publish success notification
+async function publishPaymentSuccess(data) {
+  try {
+    const template = getPaymentSuccessTemplate(data);
+    const notification = {
+      type: 'payment_success',
+      to: data.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      reservationId: data.reservationId,
+      userId: data.userId,
+      metadata: {
+        status: 'confirmed',
+        amount: data.amount
+      }
+    };
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish payment success notification:', error);
+  }
 }
 
-async function publishPaymentFailure(reservationData) {
-  // Implementation for payment failure notifications
+// Publish failure notification
+async function publishPaymentFailure(data) {
+  try {
+    const template = getPaymentFailureTemplate(data);
+    const notification = {
+      type: 'payment_failure',
+      to: data.email,
+      sent_via: 'email',
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+      reservationId: data.reservationId,
+      userId: data.userId,
+      metadata: {
+        status: 'failed',
+        reason: data.failureReason
+      }
+    };
+    await publishNotification(notification);
+    return notification;
+  } catch (error) {
+    console.error('Failed to publish payment failure notification:', error);
+  }
 }
-*/
 
 // Helper function to build reservation data for notifications
 function buildReservationNotificationData(reservation, car, user, reservationType) {
@@ -251,6 +296,6 @@ module.exports = {
   publishGuestReservationOverride,
   publishWelcomeEmail,
   buildWelcomeNotificationData,
-  // publishPaymentSuccess,
-  // publishPaymentFailure,
+  publishPaymentSuccess,
+  publishPaymentFailure
 };
