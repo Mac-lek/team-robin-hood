@@ -9,6 +9,7 @@ import AutoChoiceModal from "../modals/AutoChoiceModal";
 import { toast } from 'react-toastify';
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
+import { motion, AnimatePresence } from "framer-motion";
 
 
 const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
@@ -76,6 +77,19 @@ const handleModalClose = () => {
     page: 1,
     limit: 8
   });
+
+  const listVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.08, delayChildren: 0.1 },
+    },
+  };
+
+  const placeholderVariants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0 },
+  };
 
   // Fetch cars based on filters
   const fetchCars = async () => {
@@ -161,6 +175,11 @@ const handleModalClose = () => {
       <HeroSection />
 
       <section className="max-w-[90%] mx-auto w-full flex flex-col py-12 gap-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+        >
         <BookingForm
           pickupAddress={pickupAddress}
           setPickupAddress={setPickupAddress}
@@ -172,8 +191,14 @@ const handleModalClose = () => {
           setDropoffAt={setDropoffAt}
           onApply={handleApplyFilters}
         />
+        </motion.div>
 
-        <div className="flex items-center font-bold justify-between gap-2 overflow-x-auto px-3 md:px-0">
+        <motion.div
+          className="flex items-center font-bold justify-between gap-2 overflow-x-auto px-3 md:px-0"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.1 }}
+        >
           {tabs.map((tab) => {
             const isActive = tab.id === activeTab;
             return (
@@ -190,22 +215,28 @@ const handleModalClose = () => {
               </button>
             );
           })}
-        </div>
+        </motion.div>
 
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8">
+          <motion.div
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8"
+            variants={listVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {Array.from({ length: 8 }).map((_, index) => (
-              <div
+              <motion.div
                 key={index}
+                variants={placeholderVariants}
                 className="h-[320px] animate-pulse rounded-2xl border border-slate-100 bg-white p-4 shadow-sm"
               >
                 <div className="mb-4 h-40 rounded-xl bg-slate-200" />
                 <div className="mb-2 h-4 w-3/4 rounded bg-slate-200" />
                 <div className="mb-6 h-4 w-1/2 rounded bg-slate-200" />
                 <div className="h-10 rounded bg-slate-200" />
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : error ? (
           <div className="rounded-3xl border border-red-200 bg-red-50 p-4 text-red-600">
             {error}
@@ -215,7 +246,12 @@ const handleModalClose = () => {
             No cars available matching your criteria.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8">
+          <motion.div
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 md:gap-8"
+            variants={listVariants}
+            initial="hidden"
+            animate="visible"
+          >
             {cars
               .filter(car => activeTab === 'all' || car.tag?.toLowerCase() === activeTab.toLowerCase())
               .map((car) => (
@@ -251,31 +287,33 @@ const handleModalClose = () => {
                 </button>
               </div>
             )}
-          </div>
+          </motion.div>
         )}
       </section>
 
       <Footer />
-      
-      {showAuthModal && (
-        <AutoChoiceModal
-          isOpen={showAuthModal}
-          onClose={handleModalClose}
-          mode={modalMode}
-          onSignIn={() => {
-            handleModalClose();
-            navigate(`/signin?id=${currentCar}`);
-          }}
-          onContinueAsGuest={() => {
-            handleModalClose();
-            navigate(`/disclaimer?id=${currentCar}`);
-          }}
-          onUseAccount={() => {
-            handleModalClose();
-            navigate(`/reserve?id=${currentCar}`);
-          }}
-        />
-      )}
+
+      <AnimatePresence>
+        {showAuthModal && (
+          <AutoChoiceModal
+            isOpen={showAuthModal}
+            onClose={handleModalClose}
+            mode={modalMode}
+            onSignIn={() => {
+              handleModalClose();
+              navigate(`/signin?id=${currentCar}`);
+            }}
+            onContinueAsGuest={() => {
+              handleModalClose();
+              navigate(`/disclaimer?id=${currentCar}`);
+            }}
+            onUseAccount={() => {
+              handleModalClose();
+              navigate(`/reserve?id=${currentCar}`);
+            }}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
