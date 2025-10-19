@@ -1,7 +1,7 @@
 import { Footer } from "../components/Footer";
 import HeroSection from "../CarReservation/HeroSection";
 import CarTile from "../components/BrowseCars/CarTile";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { BookingForm } from "../components/BrowseCars/CarFilter";
 import Header from "../components/Header";
 import axios from 'axios';
@@ -169,6 +169,14 @@ const handleModalClose = () => {
 	return false;
   };
 
+  const filteredCars = useMemo(
+    () =>
+      cars.filter(
+        (car) => activeTab === "all" || car.tag?.toLowerCase() === activeTab.toLowerCase()
+      ),
+    [cars, activeTab]
+  );
+
   return (
     <>
       <Header />
@@ -241,7 +249,7 @@ const handleModalClose = () => {
           <div className="rounded-3xl border border-red-200 bg-red-50 p-4 text-red-600">
             {error}
           </div>
-        ) : cars.length === 0 ? (
+        ) : filteredCars.length === 0 ? (
           <div className="col-span-full rounded-3xl border border-dashed border-[#064F3B]/30 bg-white p-10 text-center text-sm text-[#064F3B]/70">
             No cars available matching your criteria.
           </div>
@@ -251,43 +259,45 @@ const handleModalClose = () => {
             variants={listVariants}
             initial="hidden"
             animate="visible"
+            key={`${activeTab}-${filters.page}`}
           >
-            {cars
-              .filter(car => activeTab === 'all' || car.tag?.toLowerCase() === activeTab.toLowerCase())
-              .map((car) => (
-                <CarTile
-                  key={car.id}
-                  title={`${car.make} ${car.model} ${car.year}`}
-                  price={`${formatPrice(parseFloat(car.dailyRate))}/day`}
-                  imageSrc={car.photos?.[0] || '/placeholder-car.jpg'}
-                  fit="cover"
-                  onSelect={() => handleCarSelect(car)}
-                />
-              ))}
-            
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex justify-center mt-10 gap-2 col-span-full">
-                <button
-                  onClick={() => handlePageChange(filters.page - 1)}
-                  disabled={filters.page === 1}
-                  className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
-                >
-                  Previous
-                </button>
-                <span className="px-4 py-2">
-                  Page {filters.page} of {totalPages}
-                </span>
-                <button
-                  onClick={() => handlePageChange(filters.page + 1)}
-                  disabled={filters.page >= totalPages}
-                  className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
-                >
-                  Next
-                </button>
-              </div>
-            )}
+            {filteredCars.map((car) => (
+              <CarTile
+                key={car.id}
+                title={`${car.make} ${car.model} ${car.year}`}
+                price={`${formatPrice(parseFloat(car.dailyRate))}/day`}
+                imageSrc={
+                  Array.isArray(car.photos) && car.photos.length ? car.photos[0] : "/placeholder-car.jpg"
+                }
+                tag={car.tag ? car.tag.toUpperCase() : undefined}
+                status={car.status ? car.status.toUpperCase() : undefined}
+                fit="cover"
+                onSelect={() => handleCarSelect(car)}
+              />
+            ))}
           </motion.div>
+        )}
+
+        {filteredCars.length > 0 && (
+          <div className="flex justify-center mt-10 gap-2">
+            <button
+              onClick={() => handlePageChange(filters.page - 1)}
+              disabled={filters.page === 1}
+              className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="px-4 py-2">
+              Page {filters.page} of {totalPages}
+            </span>
+            <button
+              onClick={() => handlePageChange(filters.page + 1)}
+              disabled={filters.page >= totalPages}
+              className="px-4 py-2 rounded-md border border-gray-300 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
         )}
       </section>
 

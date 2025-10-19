@@ -128,7 +128,7 @@ const Fleet = () => {
           {cars.map((car) => {
             const statusStyle = statusBadgeStyles[car.status] || 'bg-[#0C3B2E]/10 text-[#0C3B2E]';
             const dailyRate = formatCurrency(car.dailyRate);
-            const imageSrc = car.photos?.[0] || '/Car1.png';
+            const imageSrc = Array.isArray(car.photos) && car.photos.length ? car.photos[0] : '/Car1.png';
 
             return (
               <motion.article
@@ -173,14 +173,14 @@ const Fleet = () => {
                       <dd className="capitalize">{car.color || '—'}</dd>
                     </div>
                     <div>
-                      <dt className="font-semibold text-[#0C3B2E]">Daily rate</dt>
-                      <dd>{dailyRate}</dd>
-                    </div>
-                    <div>
-                      <dt className="font-semibold text-[#0C3B2E]">Tag</dt>
+                     <dt className="font-semibold text-[#0C3B2E]">Daily rate</dt>
+                     <dd>{dailyRate}</dd>
+                   </div>
+                   <div>
+                     <dt className="font-semibold text-[#0C3B2E]">Tag</dt>
                       <dd className="capitalize">{car.tag || 'economy'}</dd>
-                    </div>
-                  </dl>
+                   </div>
+                 </dl>
 
                   <div className="mt-auto flex items-center justify-between gap-3">
                     <button
