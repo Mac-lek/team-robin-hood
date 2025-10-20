@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import EmailModal from '../modals/EmailModal';
-import SignInSuccessModal from '../modals/SignInSuccessModal';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useAuth } from '../contexts/AuthContext';
@@ -14,7 +13,6 @@ const SigninInput = () => {
   
   const [showPassword, setShowPassword] = useState(true);
   const [showEmailModal, setShowEmailModal] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
 
@@ -28,9 +26,9 @@ const SigninInput = () => {
 	setShowEmailModal(true);
 	};
 
-
-
-  const handleCloseSuccess = () => setShowSuccess(false);
+  const handlePasswordResetSent = () => {
+    setShowEmailModal(false);
+  };
 
   const searchParams = new URLSearchParams(window.location.search);
 const carId = searchParams.get('id');
@@ -80,8 +78,7 @@ const carId = searchParams.get('id');
           />
         </div>
 
-		{showEmailModal && <EmailModal onSubmit={handlePassword} onClose={() => setShowEmailModal(false)} />}
-        {showSuccess && <SignInSuccessModal onClose={handleCloseSuccess} />}
+		{showEmailModal && <EmailModal onSubmit={handlePasswordResetSent} onClose={() => setShowEmailModal(false)} />}
 
         <div className="order-2 md:order-1 w-full md:w-1/2 flex flex-col justify-center">
           <form onSubmit={handleSubmit} className="flex flex-col gap-6 md:gap-8">
