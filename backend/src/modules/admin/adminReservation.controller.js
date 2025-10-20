@@ -58,7 +58,7 @@ exports.getAllReservations = async ( req, res ) => {
         { 
           model: Car,
           as: 'car',
-          attributes: ['id', 'brand', 'model', 'year', 'licensePlate', 'photos']
+          attributes: ['id', 'make', 'model', 'year', 'licensePlate', 'photos']
         },
         {
           model: User,
