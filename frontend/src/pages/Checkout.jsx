@@ -190,9 +190,19 @@ export default function Checkout() {
     }
   }, []);
 
+  const formatReservationDate = (value) => {
+    if (!value) return "";
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return value;
+    return parsed.toLocaleString(undefined, {
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   if (!reservation || !car) return <p>Loading...</p>;
-  console.log(reservation)
   const contact = isAuthenticated ? user : guestInfo || {};
 
   return (
@@ -374,7 +384,7 @@ export default function Checkout() {
 								<div className="flex items-center gap-2">
 									<div className="w-3 h-3 bg-black"></div>
 									<p>
-										{reservation.startDate} {reservation.pickupLocation}
+										{formatReservationDate(reservation.startDate)} {reservation.pickupLocation}
 									</p>
 								</div>
 								<div className="flex justify-center">
@@ -383,7 +393,7 @@ export default function Checkout() {
 								<div className="flex items-center gap-2">
 									<div className="w-3 h-3 bg-gray-500"></div>
 									<p>
-										{reservation.endDate} {reservation.dropoffLocation}
+										{formatReservationDate(reservation.endDate)} {reservation.dropoffLocation}
 									</p>
 								</div>
 								
@@ -473,14 +483,14 @@ export default function Checkout() {
                 <div className="w-1/2 flex flex-col gap-2">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-black"></div>
-                    <p>{reservation.startDate} {reservation.pickupLocation}</p>
+                    <p>{formatReservationDate(reservation.startDate)} {reservation.pickupLocation}</p>
                   </div>
                   <div className="flex justify-center">
                     <FaLongArrowAltDown className="h-10 w-10" />
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-gray-500"></div>
-                    <p>{reservation.endDate} {reservation.dropoffLocation}</p>
+                    <p>{formatReservationDate(reservation.endDate)} {reservation.dropoffLocation}</p>
                   </div>
                 </div>
               </div>

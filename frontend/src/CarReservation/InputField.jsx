@@ -5,6 +5,80 @@ import ConfirmModal from "../modals/ConfirmModal";
 import axios from "axios";
 import { useAuth } from "../contexts/AuthContext";
 
+const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const TWO_HOURS = 2 * 60 * 60 * 1000;
+
+const isValidDate = (value) => value instanceof Date && !Number.isNaN(value.getTime());
+
+const toStartDateIso = (dateString) => {
+  if (!dateString) return null;
+  if (dateString.includes("T")) {
+    const parsed = new Date(dateString);
+    return isValidDate(parsed) ? parsed.toISOString() : null;
+  }
+  const [year, month, day] = dateString.split("-").map(Number);
+  if ([year, month, day].some((part) => Number.isNaN(part))) return null;
+
+  const now = new Date();
+  const defaultTime = new Date(year, month - 1, day, 9, 0, 0, 0);
+  const dayEnd = new Date(year, month - 1, day, 23, 59, 59, 999);
+
+  let candidate = defaultTime;
+  if (candidate <= now) {
+    const nowWithBuffer = new Date(now.getTime() + FIFTEEN_MINUTES);
+    candidate = nowWithBuffer > dayEnd ? dayEnd : nowWithBuffer;
+  }
+
+  if (candidate <= now) {
+    candidate = new Date(now.getTime() + 60 * 1000);
+  }
+
+  return candidate.toISOString();
+};
+
+const toEndDateIso = (dateString, startIso) => {
+  if (!dateString) return null;
+  if (dateString.includes("T")) {
+    const parsed = new Date(dateString);
+    return isValidDate(parsed) ? parsed.toISOString() : null;
+  }
+  const [year, month, day] = dateString.split("-").map(Number);
+  if ([year, month, day].some((part) => Number.isNaN(part))) return null;
+
+  const now = new Date();
+  const defaultTime = new Date(year, month - 1, day, 17, 0, 0, 0);
+  const dayEnd = new Date(year, month - 1, day, 23, 59, 59, 999);
+  const startDate = startIso ? new Date(startIso) : null;
+
+  let candidate = defaultTime;
+
+  if (isValidDate(startDate) && candidate <= startDate) {
+    const startWithBuffer = new Date(startDate.getTime() + TWO_HOURS);
+    candidate = startWithBuffer > dayEnd ? dayEnd : startWithBuffer;
+  }
+
+  const isSameDayAsNow =
+    year === now.getFullYear() &&
+    month === now.getMonth() + 1 &&
+    day === now.getDate();
+
+  if (isSameDayAsNow && candidate <= now) {
+    const nowWithBuffer = new Date(now.getTime() + FIFTEEN_MINUTES);
+    candidate = nowWithBuffer > dayEnd ? dayEnd : nowWithBuffer;
+  }
+
+  if (isValidDate(startDate) && candidate <= startDate) {
+    const startWithSafety = new Date(startDate.getTime() + FIFTEEN_MINUTES);
+    candidate = startWithSafety > dayEnd ? dayEnd : startWithSafety;
+  }
+
+  if (candidate <= now) {
+    candidate = new Date(now.getTime() + FIFTEEN_MINUTES);
+  }
+
+  return candidate.toISOString();
+};
+
 export default function InputField() {
   const [showModal, setShowModal] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -89,16 +163,23 @@ export default function InputField() {
       const { pickupAddress, dropoffAddress, pickupAt, dropoffAt } =
         storedReservation;
 
+      const startDateIso = toStartDateIso(pickupAt);
+      const endDateIso = toEndDateIso(dropoffAt, startDateIso);
+
+      if (!startDateIso || !endDateIso) {
+        toast.error("Please select a valid pickup and drop-off date.");
+        return;
+      }
+
       const requestData = {
         carId: Number(carId),
-        startDate: pickupAt,
-        endDate: dropoffAt,
+        startDate: startDateIso,
+        endDate: endDateIso,
         pickupLocation: pickupAddress,
         dropoffLocation: dropoffAddress,
         ...formData,
-		promoCode: formData.promoCode || "",
-specialRequests: formData.specialRequests || "",
-
+        promoCode: formData.promoCode || "",
+        specialRequests: formData.specialRequests || "",
       };
 
       const headers = isGuestFlow
@@ -110,15 +191,17 @@ specialRequests: formData.specialRequests || "",
 
       const response = await axios.post(apiUrl, requestData, { headers });
 
-		localStorage.setItem("reservation", JSON.stringify(response.data.reservation));
+      localStorage.setItem("reservation", JSON.stringify(response.data.reservation));
       toast.success(
         response.data.message
       );
 
-	  if(isGuestFlow){
-		setShowModal(false);
-		setShowConfirmModal(true);
-	  } else navigate(`/checkout?id=${carId}`);
+      if (isGuestFlow) {
+        setShowModal(false);
+        setShowConfirmModal(true);
+      } else {
+        navigate(`/checkout?id=${carId}`);
+      }
     } catch (error) {
       console.error("Reservation error:", error);
       const message =
