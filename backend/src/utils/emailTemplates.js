@@ -284,7 +284,7 @@ ${EMAIL_CONFIG.companyName}
 
 // Template for guest reminder (6 hours remaining)
 const getGuestReminderTemplate = (data) => {
-    const { firstName, carDetails, reservationDetails, totalCost, timeRemaining } = data;
+    const { firstName, carDetails, reservationDetails, totalCost, timeRemaining, signupToken  } = data;
     const completeSignupUrl = `${EMAIL_CONFIG.websiteUrl}/complete-signup?token=${signupToken}`; // ✅ CORRECTED SECURE LINK
 
   

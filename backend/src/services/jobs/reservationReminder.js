@@ -67,7 +67,8 @@ const scheduleGuestReminders = () => {
                 {
                     userId: reservation.user.id,
                     reservationId: reservation.id
-                },
+                }, 
+                process.env.JWT_SECRET,
                 { expiresIn: '6h' } // Token should be valid for at least the remaining time
             );
 
