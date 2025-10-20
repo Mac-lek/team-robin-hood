@@ -8,6 +8,7 @@ import Payment from './pages/Payment';
 import Report from './pages/Report';
 import Login from './pages/Login';
 import Logout from './pages/Logout';
+import Users from './pages/Users';
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
           <Route path="/fleets" element={<Fleet />} />
           <Route path="/payments" element={<Payment />} />
           <Route path="/reports" element={<Report />} />
+          <Route path="/users" element={<Users />} />
           <Route path="/logout" element={<Logout />} />
         </Route>
       </Route>

@@ -3,6 +3,7 @@ import {
   FiHelpCircle,
   FiLogOut,
   FiX,
+  FiUsers,
 } from "react-icons/fi";
 import { MdOutlineDashboard, MdOutlineSettings } from "react-icons/md";
 import { IoCarSport } from "react-icons/io5";
@@ -72,6 +73,17 @@ export function Sidebar({ openSidebar, onClose, onLogout }) {
       >
         <PiChartLineUpBold />
         Report
+      </NavLink>
+
+      <NavLink
+        to="/users"
+        className={({ isActive }) =>
+          `${linkBase} ${isActive ? activePill : "hover:bg-black/5"}`
+        }
+        onClick={onItemClick}
+      >
+        <FiUsers />
+        Users
       </NavLink>
     </nav>
   );

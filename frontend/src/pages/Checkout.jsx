@@ -6,6 +6,7 @@ import ConfirmModal from "../modals/ConfirmModal";
 import Header from "../components/Header";
 import axios from "axios";
 import { useAuth } from "../contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const CURRENCY_FORMATTER = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -97,7 +98,8 @@ export default function Checkout() {
   const searchParams = new URLSearchParams(window.location.search);
   const carId = searchParams.get('id');
   const baseUrl = import.meta.env.VITE_BACKEND_URL;
-  const { user, guestInfo, isAuthenticated, token } = useAuth();
+  const { user, guestInfo, isAuthenticated, token, logout } = useAuth();
+  const navigate = useNavigate();
   const effectiveToken = useMemo(
     () => token || localStorage.getItem("accessToken"),
     [token]
@@ -333,11 +335,18 @@ export default function Checkout() {
         setShowModal(true);
         startPaymentPolling();
       } catch (error) {
-        const apiMessage =
-          error.response?.data?.message ||
-          error.response?.data?.error || error.response?.data?.errors[0].message ||
-          "Payment failed. Please check your card details and try again.";
-        toast.error(apiMessage);
+        if (error.response?.status === 401) {
+          toast.info("Your session has expired. Please sign in again to complete payment.");
+          logout();
+          navigate("/signin", { replace: true });
+        } else {
+          const apiMessage =
+            error.response?.data?.message ||
+            error.response?.data?.error ||
+            error.response?.data?.errors?.[0]?.message ||
+            "Payment failed. Please check your card details and try again.";
+          toast.error(apiMessage);
+        }
         console.error("Payment error:", error);
       } finally {
         setIsSubmitting(false);
