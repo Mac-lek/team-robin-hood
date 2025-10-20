@@ -65,6 +65,7 @@ const BookingHistory = () => {
   const [editTargetId, setEditTargetId] = useState(null);
   const [editReservation, setEditReservation] = useState(null);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [isCancelling, setIsCancelling] = useState({});
 
   const authHeaders = useMemo(
     () => ({
@@ -223,6 +224,66 @@ const BookingHistory = () => {
     }
   };
 
+  const handleCancelReservation = useCallback(
+    async (reservationId) => {
+      if (!reservationId) return;
+
+      const confirmed = window.confirm(
+        "Are you sure you want to cancel this reservation? This action cannot be undone."
+      );
+      if (!confirmed) return;
+
+      setIsCancelling((prev) => ({ ...prev, [reservationId]: true }));
+      try {
+        await axios.post(
+          `${API_BASE_URL}/api/reservations/${reservationId}/cancel`,
+          {},
+          { headers: authHeaders }
+        );
+
+        toast.success(`Reservation #${reservationId} cancelled successfully.`);
+
+        setReservations((prev) =>
+          prev.map((entry) =>
+            entry.id === reservationId
+              ? { ...entry, status: "canceled", paymentStatus: entry.paymentStatus || "unpaid" }
+              : entry
+          )
+        );
+
+        setDetailsMap((prev) =>
+          prev[reservationId]
+            ? {
+                ...prev,
+                [reservationId]: {
+                  ...prev[reservationId],
+                  status: "canceled",
+                  paymentStatus: prev[reservationId].paymentStatus || "unpaid",
+                },
+              }
+            : prev
+        );
+      } catch (error) {
+        console.error("Failed to cancel reservation:", error);
+        if (error.response?.status === 401) {
+          toast.info("Please sign in again to continue.");
+          logout();
+          navigate("/signin", { replace: true });
+          return;
+        }
+        const message =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Unable to cancel reservation. Please try again.";
+        toast.error(message);
+      } finally {
+        setIsCancelling((prev) => ({ ...prev, [reservationId]: false }));
+      }
+    },
+    [authHeaders, navigate, logout]
+  );
+
   return (
     <>
       <Header />
@@ -275,6 +336,12 @@ const BookingHistory = () => {
                 const carLabel = car
                   ? `${car.make || ""} ${car.model || ""} ${car.year || ""}`.trim() || "Vehicle"
                   : "Vehicle";
+                const normalizedStatus = (status || "").toLowerCase();
+                const normalizedPayment = (paymentStatus || "").toLowerCase();
+                const canCancelReservationFlag =
+                  normalizedStatus !== "canceled" && normalizedPayment !== "paid";
+                const canEditReservationFlag = normalizedStatus !== "canceled";
+                const isCancelLoading = Boolean(isCancelling[reservationId]);
 
                 return (
                   <div
@@ -398,14 +465,30 @@ const BookingHistory = () => {
                             </div>
 
                             <div className="flex flex-wrap gap-3">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEdit(reservationId)}
-                                className="inline-flex items-center gap-2 rounded-lg bg-[#C9A36A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#b99757]"
-                              >
-                                <FaEdit />
-                                Edit reservation
-                              </button>
+                              {canEditReservationFlag ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEdit(reservationId)}
+                                  className="inline-flex items-center gap-2 rounded-lg bg-[#C9A36A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#b99757]"
+                                >
+                                  <FaEdit />
+                                  Edit reservation
+                                </button>
+                              ) : null}
+                              {canCancelReservationFlag ? (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCancelReservation(reservationId)}
+                                  disabled={isCancelLoading}
+                                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition text-white ${
+                                    isCancelLoading
+                                      ? "bg-red-400 cursor-not-allowed"
+                                      : "bg-red-500 hover:bg-red-600"
+                                  }`}
+                                >
+                                  {isCancelLoading ? "Cancelling…" : "Cancel reservation"}
+                                </button>
+                              ) : null}
                             </div>
                           </div>
                         ) : (
