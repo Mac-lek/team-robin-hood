@@ -15,16 +15,17 @@ const InputField = () => {
     lastName: "",
     email: "",
     password: "",
+    accountType: "customer",
   });
 
   const searchParams = new URLSearchParams(window.location.search);
   const carId = searchParams.get("id");
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: type === "checkbox" ? (checked ? "admin" : "customer") : value,
     }));
   };
 
@@ -194,6 +195,18 @@ const InputField = () => {
                 )}
               </span>
             </div>
+
+            <label className="flex items-center gap-2 text-sm text-[#3A3A3A] font-medium">
+              <input
+                type="checkbox"
+                name="accountType"
+                value="admin"
+                checked={formData.accountType === "admin"}
+                onChange={handleChange}
+                className="h-4 w-4 rounded border-gray-300 text-[#C9A36A] focus:ring-[#C9A36A]"
+              />
+              Create admin account (testing only)
+            </label>
 
             <button
               type="submit"
