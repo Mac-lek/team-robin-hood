@@ -84,7 +84,7 @@ export default function Users() {
           <table className="w-full table-auto text-left text-sm text-[#064F3B]">
             <thead className="bg-[#064F3B] text-[#F5E7D9] uppercase">
               <tr>
-                <th className="px-4 py-3">Name</th>
+                <th className="px-4 py-3">User Id</th>
                 <th className="px-4 py-3">Name</th>
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Phone</th>
