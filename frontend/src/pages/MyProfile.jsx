@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaLessThan, FaRegUser, FaCamera, FaChevronRight, FaSignOutAlt } from "react-icons/fa";
-import axios from "axios";
+import { FaLessThan, FaRegUser, FaCamera, FaChevronRight } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { SignupFooter } from "../SignUp/SignupFooter";
 import { useAuth } from "../contexts/AuthContext";
 import EditProfileModal from "../modals/EditProfileModal";
 
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL;
 const ADMIN_URL = import.meta.env.VITE_ADMIN_URL;
 
 const MyProfile = () => {
@@ -15,10 +13,6 @@ const MyProfile = () => {
   const { user, token, isAuthenticated, logout } = useAuth();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
-  const [reservations, setReservations] = useState([]);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-  const [historyError, setHistoryError] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -31,59 +25,22 @@ const MyProfile = () => {
     : "Guest User";
   const email = user?.email || "Email not provided";
 
-  const fetchReservations = async () => {
+  const handleBookingHistory = () => {
     if (!token) {
-      setHistoryError("Please sign in to view your booking history.");
-      setReservations([]);
+      toast.info("Please sign in to view your booking history.");
+      navigate("/signin", { replace: true });
       return;
     }
-
-    setIsLoadingHistory(true);
-    setHistoryError("");
-
-    try {
-      const response = await axios.get(`${API_BASE_URL}/api/reservations/my-reservations`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      const payload = response.data;
-      const list = Array.isArray(payload?.reservations)
-        ? payload.reservations
-        : Array.isArray(payload?.data)
-        ? payload.data
-        : Array.isArray(payload)
-        ? payload
-        : [];
-
-      setReservations(list);
-      if (!list.length) {
-        setHistoryError("You have no reservations yet.");
-      }
-    } catch (error) {
-      console.error("Failed to load reservations:", error);
-      const message =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
-        "Unable to load booking history.";
-      if (error.response?.status === 401) {
-        toast.info("Please sign in again to continue.");
-        logout();
-        navigate("/signin", { replace: true });
-      } else {
-        setHistoryError(message);
-        setReservations([]);
-      }
-    } finally {
-      setIsLoadingHistory(false);
-    }
+    navigate("/reservations");
   };
 
-  const handleBookingHistory = () => {
-    const next = !showHistory;
-    setShowHistory(next);
-    if (next && !reservations.length && !historyError) {
-      fetchReservations();
+  const handlePaymentHistory = () => {
+    if (!token) {
+      toast.info("Please sign in to view your payment history.");
+      navigate("/signin", { replace: true });
+      return;
     }
+    navigate("/payments");
   };
 
   const handleLogout = () => {
@@ -95,6 +52,10 @@ const MyProfile = () => {
     {
       name: "Booking History",
       onClick: handleBookingHistory,
+    },
+    {
+      name: "Payment History",
+      onClick: handlePaymentHistory,
     },
     { name: "Downloads" },
     { name: "Languages" },
@@ -167,41 +128,8 @@ const MyProfile = () => {
             className="flex items-center justify-between text-left"
           >
             <span>{item.name}</span>
-            <FaChevronRight
-              className={`transition-transform ${
-                item.name === "Booking History" && showHistory ? "rotate-90" : ""
-              }`}
-            />
+            <FaChevronRight className="transition-transform hover:translate-x-1" />
           </button>
-
-          {item.name === "Booking History" && showHistory && (
-            <div className="rounded-lg border border-[#064F3B]/20 bg-white p-4 text-sm shadow-sm">
-              {isLoadingHistory ? (
-                <p className="text-[#064F3B]">Loading your bookings…</p>
-              ) : historyError ? (
-                <p className="text-red-600">{historyError}</p>
-              ) : !reservations.length ? (
-                <p className="text-[#064F3B]">You have no reservations yet.</p>
-              ) : (
-                reservations.map((reservation) => (
-                  <div
-                    key={reservation.id || reservation.bookingId}
-                    className="mb-4 last:mb-0 rounded-md border border-[#064F3B]/15 bg-[#F8FAF8] p-3"
-                  >
-                    <p className="font-semibold text-[#064F3B]">
-                      {reservation.car?.make} {reservation.car?.model} {reservation.car?.year}
-                    </p>
-                    <p className="text-[#064F3B]/70">
-                      Pickup: {reservation.pickupLocation || "N/A"} • {reservation.startDate}
-                    </p>
-                    <p className="text-[#064F3B]/70">
-                      Dropoff: {reservation.dropoffLocation || "N/A"} • {reservation.endDate}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-          )}
         </div>
       ))}
 

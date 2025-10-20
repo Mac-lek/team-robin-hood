@@ -6,7 +6,7 @@ const data = [
     "bookingDate": "20/9/2025",
     "noOfDays": 4,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -16,7 +16,7 @@ const data = [
     "bookingDate": "20/9/2025",
     "noOfDays": 5,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "PH"
   },
   {
@@ -26,7 +26,7 @@ const data = [
     "bookingDate": "20/9/2025",
     "noOfDays": 3,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -36,7 +36,7 @@ const data = [
     "bookingDate": "20/9/2025",
     "noOfDays": 3,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "OYO"
   },
   {
@@ -46,7 +46,7 @@ const data = [
     "bookingDate": "28/9/2025",
     "noOfDays": 4,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -56,7 +56,7 @@ const data = [
     "bookingDate": "30/9/2025",
     "noOfDays": 4,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "LAG"
   },
   {
@@ -66,7 +66,7 @@ const data = [
     "bookingDate": "30/9/2025",
     "noOfDays": 2,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -76,7 +76,7 @@ const data = [
     "bookingDate": "30/9/2025",
     "noOfDays": 1,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "PH"
   },
   {
@@ -86,7 +86,7 @@ const data = [
     "bookingDate": "30/9/2025",
     "noOfDays": 1,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -96,7 +96,7 @@ const data = [
     "bookingDate": "30/9/2025",
     "noOfDays": 3,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -106,7 +106,7 @@ const data = [
     "bookingDate": "30/9/2025",
     "noOfDays": 2,
     "paymentStatus": "Unsuccessful",
-    "balance": "$200",
+    "balance": "₦200",
     "state": "EGU"
   },
   {
@@ -116,7 +116,7 @@ const data = [
     "bookingDate": "31/9/2025",
     "noOfDays": 2,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "LAG"
   },
   {
@@ -126,7 +126,7 @@ const data = [
     "bookingDate": "31/9/2025",
     "noOfDays": 4,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "LAG"
   },
   {
@@ -136,7 +136,7 @@ const data = [
     "bookingDate": "31/9/2025",
     "noOfDays": 3,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "PH"
   },
   {
@@ -146,7 +146,7 @@ const data = [
     "bookingDate": "31/9/2025",
     "noOfDays": 5,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "KANO"
   },
   {
@@ -156,7 +156,7 @@ const data = [
     "bookingDate": "01/10/2025",
     "noOfDays": 3,
     "paymentStatus": "Pending",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -166,7 +166,7 @@ const data = [
     "bookingDate": "01/10/2025",
     "noOfDays": 3,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "FCT"
   },
   {
@@ -176,7 +176,7 @@ const data = [
     "bookingDate": "01/10/2025",
     "noOfDays": 4,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "EGU"
   },
   {
@@ -185,7 +185,7 @@ const data = [
     "bookingDate": "01/10/2025",
     "noOfDays": 2,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "LAG"
   },
   {
@@ -195,7 +195,7 @@ const data = [
     "bookingDate": "30/10/2025",
     "noOfDays": 1,
     "paymentStatus": "Successful",
-    "balance": "$0.00",
+    "balance": "₦0.00",
     "state": "KANO"
   }
 ]

@@ -12,9 +12,9 @@ const formatCurrency = (value) => {
   if (value === null || value === undefined) return '—';
   const numeric = Number(value);
   if (Number.isNaN(numeric)) return value;
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-NG', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'NGN',
     maximumFractionDigits: 0,
   }).format(numeric);
 };

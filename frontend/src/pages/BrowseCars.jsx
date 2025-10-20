@@ -152,11 +152,15 @@ const handleModalClose = () => {
 
   // Format price with currency
   const formatPrice = (amount) => {
-    return new Intl.NumberFormat('en-US', {
+    const numeric = Number(amount);
+    if (Number.isNaN(numeric)) {
+      return `₦${amount}`;
+    }
+    return new Intl.NumberFormat('en-NG', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'NGN',
       minimumFractionDigits: 2
-    }).format(amount);
+    }).format(numeric);
   };
 
   //validate if all necessary fields are filled

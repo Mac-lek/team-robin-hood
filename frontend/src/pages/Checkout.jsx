@@ -7,6 +7,20 @@ import Header from "../components/Header";
 import axios from "axios";
 import { useAuth } from "../contexts/AuthContext";
 
+const CURRENCY_FORMATTER = new Intl.NumberFormat("en-NG", {
+  style: "currency",
+  currency: "NGN",
+  minimumFractionDigits: 2,
+});
+
+const formatCurrency = (value) => {
+  const numeric = Number(value);
+  if (Number.isNaN(numeric)) {
+    return `₦${value ?? "0"}`;
+  }
+  return CURRENCY_FORMATTER.format(numeric);
+};
+
 
 export default function Checkout() {
   const [nameOnCard, setNameOnCard] = useState("");
@@ -591,16 +605,16 @@ export default function Checkout() {
 								Promo code
 							</div>
 
-							<div className="flex flex-col font-semibold border-gray-200 border-b py-5">
-								<div className="flex justify-end">
-									<span>{car.dailyRate}</span>
-								</div>
-							</div>
+				<div className="flex flex-col font-semibold border-gray-200 border-b py-5">
+					<div className="flex justify-end">
+						<span>{formatCurrency(reservation.totalCost)}</span>
+					</div>
+				</div>
 
-							<div className="flex justify-between items-center font-bold py-5">
-								<span>Total Charges</span>
-								<span>${car.dailyRate}</span>
-							</div>
+				<div className="flex justify-between items-center font-bold py-5">
+					<span>Total Charges</span>
+					<span>{formatCurrency(reservation.totalCost)}</span>
+				</div>
 						</div>
 					</div>
 				</div>
@@ -681,15 +695,15 @@ export default function Checkout() {
                 </div>
               </div>
 
-              <div className="flex justify-between items-center font-bold py-5">
-                <span>Daily Rate</span>
-                <span>${car.dailyRate}</span>
-              </div>
+			  <div className="flex justify-between items-center font-bold py-5">
+				<span>Daily Rate</span>
+				<span>{formatCurrency(reservation.totalCost)}</span>
+			  </div>
 
-              <div className="flex justify-between items-center font-bold py-5">
-                <span>Total Charges</span>
-                <span>${car.dailyRate}</span>
-              </div>
+			  <div className="flex justify-between items-center font-bold py-5">
+				<span>Total Charges</span>
+				<span>{formatCurrency(reservation.totalCost)}</span>
+			  </div>
             </div>
           </div>
         </div>

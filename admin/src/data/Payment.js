@@ -7,7 +7,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 4,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -18,7 +18,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 5,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "PH"
   },
   {
@@ -29,7 +29,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 3,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -40,7 +40,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 3,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "OYO"
   },
   {
@@ -51,7 +51,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 4,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -62,7 +62,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 4,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "LAG"
   },
   {
@@ -73,7 +73,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 2,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -84,7 +84,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 1,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "PH"
   },
   {
@@ -95,7 +95,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 1,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -106,7 +106,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 3,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -117,7 +117,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 2,
     paymentStatus: "Unsuccessful",
-    balance: "$200",
+    balance: "₦200",
     state: "EGU"
   },
   {
@@ -128,7 +128,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 2,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "LAG"
   },
   {
@@ -139,7 +139,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 4,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "LAG"
   },
   {
@@ -150,7 +150,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 3,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "PH"
   },
   {
@@ -161,7 +161,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 5,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "KANO"
   },
   {
@@ -172,7 +172,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 3,
     paymentStatus: "Pending",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -183,7 +183,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 3,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "FCT"
   },
   {
@@ -193,7 +193,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 4,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "EGU"
   },
   {
@@ -204,7 +204,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 2,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "LAG"
   },
   {
@@ -215,7 +215,7 @@ const bookings = [
     reference: "...x5y",
     noOfDays: 1,
     paymentStatus: "Successful",
-    balance: "$0.00",
+    balance: "₦0.00",
     state: "KANO"
   }
 ];
