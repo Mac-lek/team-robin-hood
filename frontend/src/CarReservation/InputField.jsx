@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import ConfirmModal from "../modals/ConfirmModal";
 import axios from "axios";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -81,7 +80,6 @@ const toEndDateIso = (dateString, startIso) => {
 
 export default function InputField() {
   const [showModal, setShowModal] = useState(false);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -190,15 +188,23 @@ export default function InputField() {
           };
 
       const response = await axios.post(apiUrl, requestData, { headers });
+      const { reservation: reservationData, signupToken } = response.data;
 
-      localStorage.setItem("reservation", JSON.stringify(response.data.reservation));
+      const persistedReservation = signupToken
+        ? { ...reservationData, signupToken }
+        : reservationData;
+
+      localStorage.setItem("reservation", JSON.stringify(persistedReservation));
+      if (signupToken) {
+        localStorage.setItem("guestSignupToken", signupToken);
+      }
       toast.success(
         response.data.message
       );
 
       if (isGuestFlow) {
         setShowModal(false);
-        setShowConfirmModal(true);
+        navigate(`/complete-guest-signup?id=${carId}&guest=true&token=${response.data.signupToken}`);
       } else {
         navigate(`/checkout?id=${carId}`);
       }
@@ -228,13 +234,6 @@ export default function InputField() {
           When and Where
         </p>
       </div>
-
-		<ConfirmModal isOpen={showConfirmModal} 
-			onClose={() => {
-				setShowConfirmModal(false);
-				navigate(`/cars`);
-			}} 
-		/>
 
       {showModal && (
         <div
@@ -289,7 +288,7 @@ export default function InputField() {
 
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-5 max-w-[80%] md:max-w-[80%] mx-auto md:mt-10"
+        className="w-full max-w-4xl mx-auto mt-5 grid grid-cols-1 gap-6 px-4 sm:px-0 md:grid-cols-2 md:gap-8 md:mt-10"
       >
         {[
           { label: "First Name", name: "firstName", type: "text" },
@@ -303,7 +302,7 @@ export default function InputField() {
           },
           { label: "Promo Code (optional)", name: "promoCode", type: "text" },
         ].map((field) => (
-          <div key={field.name}>
+          <div key={field.name} className="w-full">
             <label className="block text-sm font-semibold text-[#344f1f] mb-2">
               {field.label}
             </label>
@@ -319,22 +318,22 @@ export default function InputField() {
             />
           </div>
         ))}
-		<div className="col-span-2 h-[100px]">
-			<textarea 
-				name="specialRequests"
-				value={formData.specialRequests}
-				onChange={handleChange}
-				placeholder="Enter your special requests (optional)"
-				className="text-[#555] bg-[#f2f2f2] w-full h-full px-4 py-2 rounded-md outline-none
+        <div className="w-full h-[140px] md:col-span-2">
+          <textarea
+            name="specialRequests"
+            value={formData.specialRequests}
+            onChange={handleChange}
+            placeholder="Enter your special requests (optional)"
+            className="text-[#555] bg-[#f2f2f2] w-full h-full px-4 py-2 rounded-md outline-none
 				border border-transparent focus:border-[#C9A36A] focus:ring-2 focus:ring-[#C9A36A] 
 				transition-all duration-200 placeholder:text-gray-400"
-			/>
-		</div>
+          />
+        </div>
 
-        <div className="justify-center md:justify-start md:col-span-2 flex gap-5 md:gap-10 mt-6">
+        <div className="flex flex-col gap-4 md:flex-row md:justify-start md:col-span-2 md:gap-10 mt-6">
           <button
             type="submit"
-            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] 
+            className="w-full md:w-[208px] h-[48px] md:h-[54px] 
             text-white font-semibold rounded-[10px] bg-[#C9A36A] transition-colors duration-300 hover:bg-[#b99757]"
           >
             Save
@@ -342,7 +341,7 @@ export default function InputField() {
           <button
             type="button"
             onClick={() => navigate("/cars")}
-            className="w-[127px] h-[43px] md:w-[208px] md:h-[54px] p-[10px] border 
+            className="w-full md:w-[208px] h-[48px] md:h-[54px] border 
             rounded-[10px] bg-gray-100 text-[#3a3a3a] font-semibold hover:bg-gray-300"
           >
             Cancel

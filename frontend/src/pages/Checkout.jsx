@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { toast } from "react-toastify";
 import { Footer } from "../components/Footer";
 import { FaLongArrowAltDown } from "react-icons/fa";
@@ -21,6 +21,12 @@ export default function Checkout() {
   const [car, setCar] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalContent, setModalContent] = useState(null);
+  const [guestReservationToken, setGuestReservationToken] = useState(null);
+  const [paymentState, setPaymentState] = useState(null);
+  const pollTimeoutRef = useRef(null);
+  const reservationId = reservation?.id;
+  const MAX_POLL_ATTEMPTS = 12;
+  const POLL_INTERVAL_MS = 5000;
 
   // Refs for focusing invalid fields
   const nameRef = useRef(null);
@@ -73,6 +79,184 @@ export default function Checkout() {
     setZip(digits);
   };
 
+  // check if car id is present in url
+  const searchParams = new URLSearchParams(window.location.search);
+  const carId = searchParams.get('id');
+  const baseUrl = import.meta.env.VITE_BACKEND_URL;
+  const { user, guestInfo, isAuthenticated, token } = useAuth();
+  const effectiveToken = useMemo(
+    () => token || localStorage.getItem("accessToken"),
+    [token]
+  );
+  // retrieve car details
+
+  useEffect(() => {
+    const storedReservationRaw = localStorage.getItem("reservation");
+    if (!storedReservationRaw) return;
+
+    try {
+      let parsedReservation = JSON.parse(storedReservationRaw);
+      const reservationSignupToken = parsedReservation?.signupToken || null;
+      const storedGuestToken = localStorage.getItem("guestSignupToken");
+      const derivedCarId = parsedReservation.carId || carId;
+
+      if (isAuthenticated && effectiveToken) {
+        let modified = false;
+        if (reservationSignupToken) {
+          delete parsedReservation.signupToken;
+          modified = true;
+        }
+        if (storedGuestToken) {
+          localStorage.removeItem("guestSignupToken");
+          modified = true;
+        }
+        if (modified) {
+          localStorage.setItem("reservation", JSON.stringify(parsedReservation));
+        }
+        setGuestReservationToken(null);
+      } else {
+        setGuestReservationToken(reservationSignupToken || storedGuestToken || null);
+      }
+
+      setReservation(parsedReservation);
+
+      if (derivedCarId) {
+        axios
+          .get(`${baseUrl}/api/cars/${derivedCarId}`)
+          .then((res) => setCar(res.data))
+          .catch((err) => console.error("Failed to fetch car details", err));
+      }
+    } catch (error) {
+      console.error("Failed to parse reservation from storage:", error);
+    }
+  }, [isAuthenticated, effectiveToken, baseUrl, carId]);
+
+  const stopPaymentPolling = useCallback(() => {
+    if (pollTimeoutRef.current) {
+      clearTimeout(pollTimeoutRef.current);
+      pollTimeoutRef.current = null;
+    }
+  }, []);
+
+  const pollPaymentStatus = useCallback(
+    async (attempt = 0) => {
+      if (!reservationId || !effectiveToken) {
+        stopPaymentPolling();
+        return;
+      }
+
+      try {
+        const { data } = await axios.get(
+          `${baseUrl}/api/reservations/${reservationId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${effectiveToken}`,
+            },
+          }
+        );
+
+        if (data) {
+          setReservation(data);
+          localStorage.setItem("reservation", JSON.stringify(data));
+          if (data.car) {
+            setCar(data.car);
+          }
+        }
+
+        const paymentStatus = (data?.paymentStatus || "").toLowerCase();
+        const reservationStatus = (data?.status || "").toLowerCase();
+        const succeeded =
+          paymentStatus === "paid" ||
+          paymentStatus === "succeeded" ||
+          reservationStatus === "confirmed";
+        const failed =
+          paymentStatus === "failed" || paymentStatus === "declined";
+
+        if (succeeded) {
+          stopPaymentPolling();
+          setPaymentState("succeeded");
+          setModalContent({
+            title: "Payment Confirmed",
+            subtitle: "Your reservation is now confirmed.",
+            description:
+              "We’ve emailed your confirmation details. You can review your trip in My Reservations.",
+            ctaLabel: "Great!",
+          });
+          setShowModal(true);
+          return;
+        }
+
+        if (failed) {
+          stopPaymentPolling();
+          setPaymentState("failed");
+          setModalContent({
+            title: "Payment Failed",
+            subtitle:
+              "We couldn’t confirm your payment. No charges were made.",
+            description:
+              "Please try again with a different card or contact support if the issue persists.",
+            ctaLabel: "Try Again",
+          });
+          setShowModal(true);
+          toast.error("Payment failed. Please try another card.");
+          return;
+        }
+
+        if (attempt + 1 < MAX_POLL_ATTEMPTS) {
+          pollTimeoutRef.current = setTimeout(
+            () => pollPaymentStatus(attempt + 1),
+            POLL_INTERVAL_MS
+          );
+        } else {
+          stopPaymentPolling();
+          setPaymentState("pending");
+          setModalContent({
+            title: "Payment Pending",
+            subtitle: "We’re still waiting for confirmation.",
+            description:
+              "We’ll email you as soon as we have an update. You can safely close this window and check back later.",
+            ctaLabel: "Okay",
+          });
+          setShowModal(true);
+		  navigate(`/cars`);
+        }
+      } catch (error) {
+        console.error("Payment status polling error:", error);
+        if (attempt + 1 < MAX_POLL_ATTEMPTS) {
+          pollTimeoutRef.current = setTimeout(
+            () => pollPaymentStatus(attempt + 1),
+            POLL_INTERVAL_MS
+          );
+        } else {
+          stopPaymentPolling();
+          setPaymentState("error");
+          setModalContent({
+            title: "Status Unavailable",
+            subtitle: "We couldn’t verify the payment status.",
+            description:
+              "Please check your email for any updates or refresh this page in a few minutes.",
+            ctaLabel: "Close",
+          });
+          setShowModal(true);
+        }
+      }
+    },
+    [reservationId, effectiveToken, baseUrl, stopPaymentPolling]
+  );
+
+  const startPaymentPolling = useCallback(() => {
+    if (!reservationId || !effectiveToken) return;
+    setPaymentState("processing");
+    stopPaymentPolling();
+    pollPaymentStatus(0);
+  }, [reservationId, effectiveToken, stopPaymentPolling, pollPaymentStatus]);
+
+  useEffect(() => {
+    return () => {
+      stopPaymentPolling();
+    };
+  }, [stopPaymentPolling]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const allFilled =
@@ -93,12 +277,12 @@ export default function Checkout() {
     const zipValid = /^\d+$/.test(zip);
 
     if (allFilled && nameValid && cardValid && expValid && cvvValid && billingValid && countryValid && zipValid) {
-      if (!reservation?.id) {
+      if (!reservationId) {
         toast.error("We could not find your reservation details. Please try again.");
         return;
       }
 
-      if (!isAuthenticated || !token) {
+      if (!effectiveToken) {
         toast.error("Please sign in again to complete your payment.");
         return;
       }
@@ -116,11 +300,11 @@ export default function Checkout() {
           cvc: cvv,
         };
         const response = await axios.post(
-          `${baseUrl}/api/payment/reservations/${reservation.id}/pay`,
+          `${baseUrl}/api/payment/reservations/${reservationId}/pay`,
           payload,
           {
             headers: {
-              Authorization: `Bearer ${token}`,
+              Authorization: `Bearer ${effectiveToken}`,
             },
           }
         );
@@ -129,10 +313,11 @@ export default function Checkout() {
         setModalContent({
           title: status === "processing" ? "Payment Processing" : "Payment Update",
           subtitle: message || "We are processing your payment request.",
-          description: "You will receive a notification once the payment completes.",
+          description: "We’ll keep this window updated as soon as we hear back from our payment partner.",
           ctaLabel: "Got it",
         });
         setShowModal(true);
+        startPaymentPolling();
       } catch (error) {
         const apiMessage =
           error.response?.data?.message ||
@@ -170,26 +355,6 @@ export default function Checkout() {
     }
   };
 
-  // check if car id is present in url
-  const searchParams = new URLSearchParams(window.location.search);
-  const carId = searchParams.get('id');
-  const baseUrl = import.meta.env.VITE_BACKEND_URL;
-  const { user, guestInfo, isAuthenticated, token } = useAuth();
-  // retrieve car details 
-  
-   useEffect(() => {
-    const storedReservation = localStorage.getItem("reservation");
-    if (storedReservation) {
-      const parsedReservation = JSON.parse(storedReservation);
-      setReservation(parsedReservation);
-
-      const carId = parsedReservation.carId || new URLSearchParams(window.location.search).get("id");
-      axios.get(`${baseUrl}/api/cars/${carId}`)
-        .then(res => setCar(res.data))
-        .catch(err => console.error("Failed to fetch car details", err));
-    }
-  }, []);
-
   const formatReservationDate = (value) => {
     if (!value) return "";
     const parsed = new Date(value);
@@ -203,12 +368,21 @@ export default function Checkout() {
   };
 
   if (!reservation || !car) return <p>Loading...</p>;
+  const isGuestReservation = Boolean(guestReservationToken && !isAuthenticated);
+  const isProcessingPayment = paymentState === "processing";
   const contact = isAuthenticated ? user : guestInfo || {};
 
   return (
     <>
       <Header />
-      <main className="relative max-w-[90%] mx-auto">
+      <main className="relative max-w-[90%] mt-28 mx-auto">
+        {isGuestReservation && !isAuthenticated ? (
+          <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg mt-8">
+            This reservation was started as a guest. Complete your signup from
+            the email we sent to continue seamlessly, then return here to finish
+            payment.
+          </div>
+        ) : null}
         <div className="my-28 flex items-center ">
           <div className="w-full max-w-7xl bg-white rounded-2xl grid md:grid-cols-2 gap-6">
             <div>
@@ -457,14 +631,14 @@ export default function Checkout() {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isProcessingPayment}
                   className={`w-full col-span-2 text-white font-semibold py-3 rounded-lg transition ${
-                    isSubmitting
+                    isSubmitting || isProcessingPayment
                       ? "bg-[#C9A36A]/70 cursor-not-allowed"
                       : "bg-[#C9A36A] hover:bg-[#C9A36A]/90"
                   }`}
                 >
-                  {isSubmitting ? "Processing..." : "Place Order"}
+                  {isSubmitting || isProcessingPayment ? "Processing..." : "Place Order"}
                 </button>
               </form>
             </div>
