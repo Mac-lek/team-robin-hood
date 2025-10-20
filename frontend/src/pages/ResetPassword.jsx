@@ -44,7 +44,7 @@ const ResetPassword = () => {
     try {
       setLoading(true);
       const response = await axios.post(
-        `${import.meta.env.VITE_BACKEND_URL}/api/auth/new-password`,
+        `${import.meta.env.VITE_BACKEND_URL}/api/auth/reset-password`,
         {
           password: formData.password,
           access_token,
@@ -57,7 +57,7 @@ const ResetPassword = () => {
       );
 
       toast.success(response.data.message || "Password reset successful!");
-      navigate("/cars");
+      navigate("/signin");
     } catch (error) {
       console.error("Password reset error:", error);
       const message =

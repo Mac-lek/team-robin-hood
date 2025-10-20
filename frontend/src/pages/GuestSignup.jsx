@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function CompleteGuestSignup() {
   const [password, setPassword] = useState("");
@@ -9,8 +10,10 @@ export default function CompleteGuestSignup() {
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const token = searchParams.get("token");
+  const carId = searchParams.get("id");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,13 +25,40 @@ export default function CompleteGuestSignup() {
 
     try {
       setLoading(true);
-      const res = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/api/auth/complete-guest-signup`, {
+      const res = await axios.post(
+        `${import.meta.env.VITE_BACKEND_URL}/api/auth/complete-guest-signup`,
+        {
         password,
         token,
-      });
+        }
+      );
 
       toast.success("Account created successfully!");
-      navigate("/signin");
+      const { token: accessToken, user } = res.data || {};
+
+      if (accessToken && user) {
+        login(user, accessToken);
+      }
+
+      localStorage.removeItem("guestSignupToken");
+      const storedReservationRaw = localStorage.getItem("reservation");
+      if (storedReservationRaw) {
+        try {
+          const parsedReservation = JSON.parse(storedReservationRaw);
+          if (parsedReservation && parsedReservation.signupToken) {
+            delete parsedReservation.signupToken;
+            localStorage.setItem("reservation", JSON.stringify(parsedReservation));
+          }
+        } catch (storageError) {
+          console.error("Failed to sanitize reservation cache:", storageError);
+        }
+      }
+
+      if (carId) {
+        navigate(`/checkout?id=${carId}`);
+      } else {
+        navigate("/checkout");
+      }
     } catch (error) {
       toast.error(error.response?.data?.message || "Signup failed. Try again.");
     } finally {

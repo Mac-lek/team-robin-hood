@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import ConfirmModal from "../modals/ConfirmModal";
 import axios from "axios";
 import { useAuth } from "../contexts/AuthContext";
 
@@ -81,7 +80,6 @@ const toEndDateIso = (dateString, startIso) => {
 
 export default function InputField() {
   const [showModal, setShowModal] = useState(false);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -190,15 +188,23 @@ export default function InputField() {
           };
 
       const response = await axios.post(apiUrl, requestData, { headers });
+      const { reservation: reservationData, signupToken } = response.data;
 
-      localStorage.setItem("reservation", JSON.stringify(response.data.reservation));
+      const persistedReservation = signupToken
+        ? { ...reservationData, signupToken }
+        : reservationData;
+
+      localStorage.setItem("reservation", JSON.stringify(persistedReservation));
+      if (signupToken) {
+        localStorage.setItem("guestSignupToken", signupToken);
+      }
       toast.success(
         response.data.message
       );
 
       if (isGuestFlow) {
         setShowModal(false);
-        setShowConfirmModal(true);
+        navigate(`/complete-guest-signup?id=${carId}&guest=true&token=${response.data.signupToken}`);
       } else {
         navigate(`/checkout?id=${carId}`);
       }
@@ -228,13 +234,6 @@ export default function InputField() {
           When and Where
         </p>
       </div>
-
-		<ConfirmModal isOpen={showConfirmModal} 
-			onClose={() => {
-				setShowConfirmModal(false);
-				navigate(`/cars`);
-			}} 
-		/>
 
       {showModal && (
         <div
