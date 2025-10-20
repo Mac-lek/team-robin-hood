@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import CarChart from "../components/CarChart";
 import RevenueChart from "../components/RevenueChart";
 import { useCars } from "../contexts/CarContext";
+import { useAdminReservations } from "../hooks/useAdminReservations";
 
 const formatCount = (value, isLoading) => {
   if (isLoading) return "Loading…";
@@ -10,6 +11,10 @@ const formatCount = (value, isLoading) => {
 
 export default function Dashboard() {
   const { cars, isLoading } = useCars();
+  const {
+    reservations,
+    isLoading: isLoadingReservations,
+  } = useAdminReservations();
 
   const totalCars = cars.length;
   const totalAvailable = cars.filter((car) => car.status === "available").length;
@@ -92,37 +97,53 @@ export default function Dashboard() {
         >
           <h4 className="mb-5 shrink-0 text-[#064F3B]">Upcoming Reservations</h4>
           <div className="flex-1 overflow-auto space-y-3 shadow-lg border border-slate-200 p-5 rounded-xl">
-            {Array.from({ length: 50 }, (_, i) => ({
-              id: i + 1,
-              model: `SUV ${2010 + ((i * 3) % 15)}`,
-              user: i % 5 === 0 ? "Returning User" : "Guest User",
-              date: new Date(2025, 9, 1 + (i % 28)).toLocaleDateString(undefined, {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              }),
-            })).map((item) => (
-              <motion.div
-                key={item.id}
-                className="flex items-center justify-between gap-5 rounded-xl border border-gray-200 p-3"
-                whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 200, damping: 20 }}
-              >
-                <div>
-                  <p>Model: {item.model}</p>
-                  <p>User: {item.user}</p>
-                  <p>Date: {item.date}</p>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <button className="rounded-full bg-[#70AD47] px-3 py-1 text-white">
-                    Confirm
-                  </button>
-                  <button className="rounded-full bg-[#ED7D31] px-3 py-1 text-white">
-                    Cancel
-                  </button>
-                </div>
-              </motion.div>
-            ))}
+            {isLoadingReservations ? (
+              <div className="text-center text-sm text-[#064F3B]">Loading reservations…</div>
+            ) : !reservations.length ? (
+              <div className="text-center text-sm text-[#064F3B]">No reservations found.</div>
+            ) : (
+              reservations
+                .filter((reservation) => {
+                  const start = reservation.startDate ? new Date(reservation.startDate) : null;
+                  if (!start || Number.isNaN(start.getTime())) return false;
+                  return start >= new Date();
+                })
+                .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+                .slice(0, 20)
+                .map((reservation) => {
+                  const car = reservation.car || reservation.Car || {};
+                  const user = reservation.user || reservation.User || {};
+                  const startLabel = reservation.startDate
+                    ? new Date(reservation.startDate).toLocaleString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : "—";
+
+                  return (
+                    <motion.div
+                      key={reservation.id}
+                      className="flex items-center justify-between gap-5 rounded-xl border border-gray-200 p-3"
+                      whileHover={{ scale: 1.01 }}
+                      transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                    >
+                      <div>
+                        <p>Model: {car.make} {car.model} {car.year}</p>
+                        <p>User: {user.firstName} {user.lastName}</p>
+                        <p>Date: {startLabel}</p>
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <span className="rounded-full bg-[#70AD47]/15 px-3 py-1 text-xs font-semibold text-[#70AD47] uppercase">
+                          {reservation.status}
+                        </span>
+                      </div>
+                    </motion.div>
+                  );
+                })
+            )}
           </div>
         </motion.div>
       </div>
