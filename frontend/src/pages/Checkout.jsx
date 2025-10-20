@@ -607,13 +607,13 @@ export default function Checkout() {
 
 				<div className="flex flex-col font-semibold border-gray-200 border-b py-5">
 					<div className="flex justify-end">
-						<span>{formatCurrency(car.dailyRate)}</span>
+						<span>{formatCurrency(reservation.totalCost)}</span>
 					</div>
 				</div>
 
 				<div className="flex justify-between items-center font-bold py-5">
 					<span>Total Charges</span>
-					<span>{formatCurrency(car.dailyRate)}</span>
+					<span>{formatCurrency(reservation.totalCost)}</span>
 				</div>
 						</div>
 					</div>
@@ -697,12 +697,12 @@ export default function Checkout() {
 
 			  <div className="flex justify-between items-center font-bold py-5">
 				<span>Daily Rate</span>
-				<span>{formatCurrency(car.dailyRate)}</span>
+				<span>{formatCurrency(reservation.totalCost)}</span>
 			  </div>
 
 			  <div className="flex justify-between items-center font-bold py-5">
 				<span>Total Charges</span>
-				<span>{formatCurrency(car.dailyRate)}</span>
+				<span>{formatCurrency(reservation.totalCost)}</span>
 			  </div>
             </div>
           </div>
