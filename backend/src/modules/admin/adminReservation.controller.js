@@ -1,4 +1,4 @@
-const { Reservation, Car } = require('../../models');
+const { Reservation, Car, User } = require('../../models');
 const { publishNotificationSafe } = require('../../services/notifications/notificationPublisher');
 
 exports.cancelReservationByOwner = async (req, res) => {
@@ -48,5 +48,44 @@ exports.reassignReservation = async (req, res) => {
     res.json({ message: 'Reservation reassigned successfully', reservation });
   } catch (err) {
     res.status(500).json({ message: 'Failed to reassign reservation' });
+  }
+};
+
+exports.getAllReservations = async ( req, res ) => {
+  try {
+    const reservations = await Reservation.findall({
+      include: [ 
+        { 
+          model: Car,
+          as: 'user',
+          attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber']
+        }
+      ],
+      order: [['createdAt', 'DESC']]
+    });
+
+    if (!reservations.length) {
+      return res.status(404).json({ message: 'No reservations found.' });
+    }
+
+    res.json({
+      total: reservations.length,
+      reservations: reservations.map(r => ({
+        id: r.id,
+        car: r.car,
+        user: r.user,
+        status: r.status,
+        startDate: r.startDate,
+        endDate: r.endDate,
+        totalCost: r.totalCost,
+        pickupLocation: r.pickupLocation,
+        dropoffLocation: r.dropoffLocation,
+        specialRequests: r.specialRequests,
+        createdAt: r.createdAt,
+      })),
+    });
+  } catch (error) {
+    console.error('Error fetching all reservations:', error);
+    res.status(500).json({ message: 'Failed to fetch reservations.' });
   }
 };
