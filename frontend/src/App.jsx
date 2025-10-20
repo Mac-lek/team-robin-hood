@@ -13,6 +13,7 @@ import TermsCondition from "./pages/TermsCondition"
 import ResetPassword from "./pages/ResetPassword"
 import GuestSignup from "./pages/GuestSignup"
 import BookingHistory from "./pages/BookingHistory"
+import PaymentHistory from "./pages/PaymentHistory"
 
 /**
  * Every Image used in the project is stored in the public folder
@@ -39,8 +40,9 @@ function App() {
 				<Route path="/profile" element={<MyProfile />} />
 				<Route path="/editprofile" element={<EditProfile />} />
 				<Route path="/disclaimer" element={<Disclaimer />} />
-				<Route path="/checkout" element={<Checkout />} />
-				<Route path="/reservations" element={<BookingHistory />} />
+			<Route path="/checkout" element={<Checkout />} />
+			<Route path="/reservations" element={<BookingHistory />} />
+			<Route path="/payments" element={<PaymentHistory />} />
 				<Route path="/refund" element={<Refund />} />
 				<Route path="/privacy" element={<Privacy />} />
 				<Route path="/terms" element={<TermsCondition />} />

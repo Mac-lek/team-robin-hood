@@ -34,6 +34,15 @@ const MyProfile = () => {
     navigate("/reservations");
   };
 
+  const handlePaymentHistory = () => {
+    if (!token) {
+      toast.info("Please sign in to view your payment history.");
+      navigate("/signin", { replace: true });
+      return;
+    }
+    navigate("/payments");
+  };
+
   const handleLogout = () => {
     logout();
     toast.success("Signed out successfully.");
@@ -43,6 +52,10 @@ const MyProfile = () => {
     {
       name: "Booking History",
       onClick: handleBookingHistory,
+    },
+    {
+      name: "Payment History",
+      onClick: handlePaymentHistory,
     },
     { name: "Downloads" },
     { name: "Languages" },

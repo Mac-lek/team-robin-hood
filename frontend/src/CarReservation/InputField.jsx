@@ -221,16 +221,16 @@ export default function InputField() {
   };
 
   return (
-    <section className="pt-10 pb-40 md:pb-30 relative">
-      <div className="bg-[#e2e2e2] px-8 py-4 mb-15 rounded-lg text-center max-w-[60%] md:max-w-[40%] mx-auto">
+    <section className="pt-10 pb-40 md:pb-30 relative max-w-[90%] w-full mx-auto">
+      <div className="bg-[#e2e2e2] px-8 py-4 mb-15 rounded-lg text-center mx-auto">
         <h2 className="font-semibold text-2xl sm:text-3xl lg:text-4xl pb-2">
           Great choice !!!
         </h2>
         <p className="text-sm sm:text-base">Kindly fill in your details</p>
       </div>
 
-      <div className="flex justify-center items-center mb-10 md:mb-14 bg-[#e2dede] font-medium rounded-sm w-[160px] h-[38px] md:w-[182px] md:h-[43px] p-[10px] mx-auto md:mx-0 md:ml-[10%]">
-        <p className="text-[17px] justify-center items-center">
+      <div className="w-max mb-10 md:mb-14 bg-[#e2dede] font-medium rounded-sm md:h-[43px] p-[10px]">
+        <p className="text-[17px]">
           When and Where
         </p>
       </div>
@@ -288,8 +288,9 @@ export default function InputField() {
 
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-4xl mx-auto mt-5 grid grid-cols-1 gap-6 px-4 sm:px-0 md:grid-cols-2 md:gap-8 md:mt-10"
+        className="w-full mt-5 grid grid-cols-1 gap-6 px-4 sm:px-0 md:grid-cols-2 md:gap-8 md:mt-10"
       >
+		
         {[
           { label: "First Name", name: "firstName", type: "text" },
           { label: "Last Name", name: "lastName", type: "text" },
