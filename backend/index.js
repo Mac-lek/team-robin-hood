@@ -11,7 +11,7 @@ require("./src/config/redisConfig");
 dotenv.config();
 
 const { scheduleGuestReminders, scheduleReservationExpiry } = require('./src/services/jobs/reservationReminder');
-
+const { autoCompleteReservations } = require("./src/services/jobs/completeReservation");
 
 // Import RabbitMQ connection
 const { connectRabbitMQ } = require('./src/utils/rabbitmq');

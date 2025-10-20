@@ -53,10 +53,15 @@ exports.reassignReservation = async (req, res) => {
 
 exports.getAllReservations = async ( req, res ) => {
   try {
-    const reservations = await Reservation.findall({
+    const reservations = await Reservation.findAll({
       include: [ 
         { 
           model: Car,
+          as: 'car',
+          attributes: ['id', 'brand', 'model', 'year', 'licensePlate', 'photos']
+        },
+        {
+          model: User,
           as: 'user',
           attributes: ['id', 'firstName', 'lastName', 'email', 'phoneNumber']
         }
@@ -89,3 +94,4 @@ exports.getAllReservations = async ( req, res ) => {
     res.status(500).json({ message: 'Failed to fetch reservations.' });
   }
 };
+
