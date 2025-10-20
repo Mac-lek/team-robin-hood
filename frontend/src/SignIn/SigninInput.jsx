@@ -59,7 +59,7 @@ const carId = searchParams.get('id');
         navigate('/');
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Sign in failed. Please try again.';
+      const errorMessage = error.response?.data?.error || 'Sign in failed. Please try again.';
       toast.error(errorMessage);
     } finally {
       setLoading(false);

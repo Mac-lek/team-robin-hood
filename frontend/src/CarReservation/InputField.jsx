@@ -211,8 +211,7 @@ export default function InputField() {
     } catch (error) {
       console.error("Reservation error:", error);
       const message =
-        error.response?.data?.message ||
-        error.response?.data?.error ||
+        error.response?.data?.errors[0].message ||
         "Reservation failed. Please try again.";
       toast.error(message);
     } finally {

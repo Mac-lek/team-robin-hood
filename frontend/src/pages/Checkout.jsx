@@ -335,7 +335,7 @@ export default function Checkout() {
       } catch (error) {
         const apiMessage =
           error.response?.data?.message ||
-          error.response?.data?.error ||
+          error.response?.data?.error || error.response?.data?.errors[0].message ||
           "Payment failed. Please check your card details and try again.";
         toast.error(apiMessage);
         console.error("Payment error:", error);
