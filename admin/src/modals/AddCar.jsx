@@ -276,7 +276,7 @@ export default function AddCarModal({
               <TextField label="License Plate" name="licensePlate" value={form.licensePlate} onChange={handleInputChange} placeholder="ABC123" required />
               <TextField label="VIN" name="vin" value={form.vin} onChange={handleInputChange} placeholder="1HGCM82633A004352" required />
               <TextField label="Mileage" name="mileage" value={form.mileage} onChange={handleNumericChange} placeholder="15000" required />
-              <TextField label="Daily Rate (USD)" name="dailyRate" value={form.dailyRate} onChange={handleNumericChange} placeholder="50" required />
+              <TextField label="Daily Rate (NGN)" name="dailyRate" value={form.dailyRate} onChange={handleNumericChange} placeholder="50000" required />
               <SelectField label="Transmission" name="transmission" value={form.transmission} onChange={handleInputChange} options={TRANSMISSIONS} />
               <SelectField label="Fuel Type" name="fuelType" value={form.fuelType} onChange={handleInputChange} options={FUEL_TYPES} />
               <SelectField label="Car Type" name="carType" value={form.carType} onChange={handleInputChange} options={CAR_TYPES} />

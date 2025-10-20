@@ -8,19 +8,19 @@ const cars = [
     image: "col1.png",
     alt: "Toyota Hilux 2022",
     description: "Toyota Hilux 2022 200mk/h",
-    price: "$850/d",
+    price: "₦850/d",
   },
   {
     image: "col2.png",
     alt: "Toyota Camry 2022",
     description: "Toyota Camry 2022 200mk/h",
-    price: "$850/d",
+    price: "₦850/d",
   },
   {
     image: "col3.png",
     alt: "Mercedes Benz GLE 64",
     description: "Mercedes Benz GLE 64 240mk/h",
-    price: "$850/d",
+    price: "₦850/d",
   },
 ];
 
