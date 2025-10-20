@@ -641,81 +641,83 @@ exports.cancelReservation = async (req, res) => {
     try {
         transaction = await sequelize.transaction();
         // Find the reservation and ensure it belongs to the authenticated user
-        const reservation = await Reservation.findOne({
-            where: {
-                id: id,
-                userId: localUser.id
-            },
-            transaction,
+        const reservation = await Reservation.findByPk(id, {
             include: [
-                { model: Car, as: 'car', attributes: ['make', 'model', 'year'] }
-            ]
+                {
+                    model: Car, 
+                    as: 'car', 
+                    attributes: ['make', 'model', 'year'] 
+                }],
+            transaction,
         });
 
         if (!reservation) {
             await transaction.rollback();
-            return res.status(404).json({ message: "Reservation not found or you do not have permission to cancel it." });
+            return res.status(404).json({ message: "Reservation not found." });
         }
+        const isOwner = localUser.accountType === 'owner' && reservation.car?.ownerId === localUser.id;
+        const isAdmin = localUser.accountType === 'admin';
+        const isUser = reservation.userId === localUser.id;
 
-        // 2️⃣ Disallow canceling already canceled or completed reservations
-        if (['canceled', 'completed'].includes(reservation.status)) {
+        if (!isAdmin && !isOwner && !isUser) {
             await transaction.rollback();
-            return res.status(400).json({ message: `Cannot cancel a reservation that is already ${reservation.status}.` });
+            return res.status(403).json({ message: "You do not have permission to cancel this reservation." });
         }
 
-        // Restrict canceling confirmed bookings after a certain time
-        if (reservation.status === 'confirmed') {
-        const startDate = new Date(reservation.startDate);
-        const now = new Date();
-
-        if (now >= startDate) {
+        // 2️⃣Disallow canceling already canceled or completed reservations
+        if (!['pending', 'soft'].includes(reservation.status)) {
             await transaction.rollback();
-            return res.status(400).json({ message: "You cannot cancel a reservation that has already started." });
+            return res.status(400).json({ message: "Only pending or soft reservations can be canceled." });
         }
+
+
+        await reservation.update(
+            {
+                status: 'canceled',
+                notes: literal(`CONCAT(COALESCE(notes, ''), ' | Canceled by user ID ${localUser.id} on ${new Date().toISOString()}')`)
+            },
+            { transaction }
+        );
+        await transaction.commit();
+
+        try {
+            await redisClient.del(`user:${localUser.id}:reservation:${id}`);
+            const keys = await redisClient.keys(`user:${localUser.id}:reservations:*`);
+            if (keys.length > 0) await redisClient.del(keys);
+        } catch (cacheError) {
+            console.error("Cache cleanup error:", cacheError);
+        }
+
+        // 6️⃣ (Optional) Notify the user or admin
+        try {
+            const notificationData = {
+                type: 'reservation_canceled',
+                userId: reservation.userId,
+                data: {
+                    reservationId: reservation.id,
+                    canceledBy: localUser.id,
+                    canceledByRole: localUser.accountType,
+                    carDetails: reservation.car
+                        ? `${reservation.car.make} ${reservation.car.model} (${reservation.car.year})`
+                        : 'Unknown car',
+                    canceledAt: new Date().toISOString(),
+                },
+            };
+
+            await publishNotificationSafe(notificationData);
+        } catch (notifyErr) {
+            console.warn("Failed to send cancellation notification:", notifyErr.message);
+        }
+
+        // 7️⃣ Respond
+        return res.status(200).json({
+            message: "Reservation canceled successfully.",
+            reservation
+        });
+
+    } catch (error) {
+        if (transaction) await transaction.rollback();
+        console.error("Error canceling reservation:", error);
+        res.status(500).json({ message: "Failed to cancel reservation.", error: error.message });
     }
-
-    await reservation.update(
-      {
-        status: 'canceled',
-        notes: literal(`CONCAT(COALESCE(notes, ''), ' | Canceled by user ID ${localUser.id} on ${new Date().toISOString()}')`)
-      },
-      { transaction }
-    );
-    await transaction.commit();
-     try {
-      await redisClient.del(`user:${localUser.id}:reservation:${id}`);
-      const keys = await redisClient.keys(`user:${localUser.id}:reservations:*`);
-      if (keys.length > 0) await redisClient.del(keys);
-    } catch (cacheError) {
-      console.error("Cache cleanup error:", cacheError);
-    }
-
-    // 6️⃣ (Optional) Notify the user or admin
-    try {
-      const notificationData = {
-        userId: localUser.id,
-        reservationId: reservation.id,
-        carDetails: reservation.car
-          ? `${reservation.car.make} ${reservation.car.model} (${reservation.car.year})`
-          : 'Unknown car',
-        status: reservation.status,
-        canceledAt: new Date().toLocaleString()
-      };
-
-      publishNotificationSafe(publishNotificationSafe, notificationData); // or custom publisher
-    } catch (notifyErr) {
-      console.warn("Failed to send cancellation notification:", notifyErr.message);
-    }
-
-    // 7️⃣ Respond
-    return res.status(200).json({
-      message: "Reservation canceled successfully.",
-      reservation
-    });
-
-  } catch (error) {
-    if (transaction) await transaction.rollback();
-    console.error("Error canceling reservation:", error);
-    res.status(500).json({ message: "Failed to cancel reservation.", error: error.message });
-  }
 };
