@@ -62,3 +62,57 @@ exports.updateProfile = async (req, res) => {
         res.status(500).json({ error: error.message });
     }
 };
+
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const localUser = req.user;
+
+    // Only admins can access this endpoint
+    if (!localUser || localUser.accountType !== 'admin') {
+      return res.status(403).json({ message: 'Access denied. Admins only.' });
+    }
+
+    // Optional query parameters: ?page=1&limit=10&search=john
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const offset = (page - 1) * limit;
+    const search = req.query.search || '';
+
+    const where = {};
+    if (search) {
+      where[Op.or] = [
+        { firstName: { [Op.iLike]: `%${search}%` } },
+        { lastName: { [Op.iLike]: `%${search}%` } },
+        { email: { [Op.iLike]: `%${search}%` } },
+        { phoneNumber: { [Op.iLike]: `%${search}%` } },
+      ];
+    }
+
+    const { count, rows: users } = await User.findAndCountAll({
+      where,
+      attributes: [
+        'id',
+        'firstName',
+        'lastName',
+        'email',
+        'phoneNumber',
+        'accountType',
+        'createdAt',
+      ],
+      limit,
+      offset,
+      order: [['createdAt', 'DESC']],
+    });
+
+    res.status(200).json({
+      total: count,
+      page,
+      pages: Math.ceil(count / limit),
+      users,
+    });
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ message: 'Failed to fetch users', error: error.message });
+  }
+};
