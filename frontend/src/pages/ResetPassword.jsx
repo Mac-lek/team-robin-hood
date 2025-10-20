@@ -17,8 +17,9 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
 
   // Extract access_token from URL params
-  const searchParams = new URLSearchParams(window.location.search);
-  const access_token = searchParams.get("access_token");
+  const hash = window.location.hash.substring(1);
+  const params = new URLSearchParams(hash);
+  const access_token = params.get("access_token");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -43,6 +44,7 @@ const ResetPassword = () => {
 
     try {
       setLoading(true);
+	  
       const response = await axios.post(
         `${import.meta.env.VITE_BACKEND_URL}/api/auth/reset-password`,
         {
