@@ -69,7 +69,11 @@ export default function CompleteGuestSignup() {
   return (
     <section className="min-h-screen flex flex-col justify-center items-center bg-gray-50 px-4">
       <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md text-center">
-        <h2 className="text-2xl font-semibold mb-6">Complete Your Signup</h2>
+        <h2 className="text-2xl font-semibold mb-4">Complete Your Signup</h2>
+        <p className="text-sm text-gray-600 mb-6">
+          We just need a password so we can keep your reservation and payment details safe.
+          This lets you come back to pay, track your booking, and access receipts in one place.
+        </p>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="password"
