@@ -1,6 +1,8 @@
 const { Op } = require('sequelize'); 
-const { Payment, Reservation } = require('../../models');
+const { Payment, User, Reservation } = require('../../models');
 const dummyService = require('./payment.service');
+const { publishPaymentSuccess, publishPaymentFailure } = require('../notifications/notificationPublisher');
+
 
 exports.payForReservation = async (req, res) => {
   try {
@@ -47,6 +49,24 @@ exports.payForReservation = async (req, res) => {
 		status: 'processing'
 		});
 	}
+
+  // Update payment and reservation on success
+    await payment.update({ status: 'succeeded', providerMessage: 'Payment confirmed.' });
+    await Reservation.update(
+      { status: 'confirmed', paymentStatus: 'paid' },
+      { where: { id: reservationId } }
+    );
+
+    //Send success email notification
+    await publishPaymentSuccess({
+      firstName: req.user.firstName,
+      email: req.user.email,
+      amount,
+      reservationId,
+      userId,
+      carDetails: reservation.carDetails || {}, // optional — can fetch car model data if linked
+      paymentDate: new Date().toLocaleString()
+    });
 
 	if (existingPayment.status === 'succeeded') {
 		return res.status(400).json({
@@ -96,6 +116,24 @@ exports.payForReservation = async (req, res) => {
 	
   } catch (error) {
     console.error('Error in payForReservation:', error);
+
+    // Handle failed payment 
+    if (payment) {
+      await payment.update({
+        status: 'failed',
+        providerMessage: error.message
+      });
+
+      // Send email notification about failure
+      await publishPaymentFailure({
+        firstName: req.user.firstName,
+        email: req.user.email,
+        amount: payment.amount,
+        reservationId: payment.reservationId,
+        userId: req.user.id,
+        failureReason: error.message
+      });
+    }
     res.status(500).json({ message: 'Payment failed.' });
   }
 };
