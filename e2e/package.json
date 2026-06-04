@@ -1,0 +1,30 @@
+{
+  "name": "togetha-e2e",
+  "version": "1.0.0",
+  "description": "Playwright E2E test suite for Togetha property management platform",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:report": "playwright show-report",
+    "test:auth": "playwright test tests/01-auth.spec.js",
+    "test:onboarding": "playwright test tests/02-onboarding.spec.js",
+    "test:dashboard": "playwright test tests/03-dashboard.spec.js",
+    "test:properties": "playwright test tests/04-properties.spec.js",
+    "test:leases": "playwright test tests/05-leases.spec.js",
+    "test:tenants": "playwright test tests/06-tenants.spec.js",
+    "test:finance": "playwright test tests/07-finance.spec.js",
+    "test:maintenance": "playwright test tests/08-maintenance.spec.js",
+    "test:documents": "playwright test tests/09-documents.spec.js",
+    "test:messaging": "playwright test tests/10-messaging.spec.js",
+    "test:compliance": "playwright test tests/11-compliance.spec.js",
+    "test:ai": "playwright test tests/12-ai.spec.js",
+    "test:listings": "playwright test tests/13-listings.spec.js",
+    "test:settings": "playwright test tests/14-settings.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "dotenv": "^16.4.5"
+  }
+}
